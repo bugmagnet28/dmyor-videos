@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
+@font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
+html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
+<script src="timeline.js"></script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
+<script>
+// "Motivation isn't why you quit" (choices series #8). Hook: the MOTIVATION booster drops away, the rocket stalls at its peak. Payoff: the PROOF stage ignites, to orbit.
+window.NCHARS = 1;
+(function () {
+var HK = TL.hk; function n(x) { return x + HK; }
+var RAMP0 = .3, RAMP1 = .64, SLOW = .045, HITT = 2.5;
+function speed(t) { if (t < RAMP0) return 1; if (t < RAMP1) { var k = (t - RAMP0) / (RAMP1 - RAMP0); k = k * k * (3 - 2 * k); return 1 + (SLOW - 1) * k; } return SLOW; }
+var TAUS = [], DT = 1 / 600; (function () { var tau = 0; for (var t = 0; t <= 3.2; t += DT) { TAUS.push(tau); tau += speed(t) * DT; } })();
+function tauAt(t) { return TAUS[Math.max(0, Math.min(TAUS.length - 1, Math.round(t / DT)))]; }
+var P0 = n(60.4);
+
+window.SCENES = function (L, chars, SC) {
+  var V = L.V, M = L.M, mesh = L.mesh, sm = L.sm, seg = L.seg, pop = L.pop, lerp = L.lerp, eout = L.eout, eio = L.eio, rad = L.rad, cl = L.cl, hash = L.hash, C = chars[0];
+  function put(S, s) { if (C.root.parent !== S) S.add(C.root); C.root.scale.setScalar(s || 1); C.root.visible = true; C.root.rotation.set(0, 0, 0); }
+  function band(txt, col, w) { var t = L.CT(512, 96), g = t.g; g.fillStyle = col; g.fillRect(0, 0, 512, 96); g.fillStyle = "#fff"; g.font = L.F(56); g.textAlign = "center"; g.fillText(txt, 256, 68); t.t.needsUpdate = true; return t.t; }
+  function flame() { var g = new THREE.Group(), o = mesh(new THREE.ConeGeometry(.14, .7, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xFB5607, transparent: true, opacity: .85, side: THREE.DoubleSide, depthWrite: false }), false), i = mesh(new THREE.ConeGeometry(.08, .45, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFE7A0, transparent: true, opacity: .95, side: THREE.DoubleSide, depthWrite: false }), false);
+    o.rotation.x = Math.PI; i.rotation.x = Math.PI; o.position.y = -.35; i.position.y = -.24; g.add(o, i); var pl = new THREE.PointLight(0xFFA040, 2, 3, 2); pl.position.y = -.3; g.add(pl); g.userData.set = function (k, t) { g.visible = k > .02; g.scale.set(k, k * (1 + .15 * Math.sin(t * 40)), k); pl.intensity = 2.5 * k; }; return g; }
+  // rocket: top stage (PROOF) + booster (MOTIVATION)
+  function rocket() { var R = new THREE.Group(), top = new THREE.Group(), boo = new THREE.Group(); R.add(top, boo);
+    var body = mesh(new THREE.CylinderGeometry(.16, .16, .7, 32), M(0xFFFFFF, .4)); body.position.y = .35; top.add(body); var nose = mesh(new THREE.ConeGeometry(.16, .35, 32), M(0xFF006E, .4)); nose.position.y = .875; top.add(nose);
+    var win = mesh(new THREE.CircleGeometry(.06, 24), M(0x8FD3FF, .2, .3), false); win.position.set(0, .5, .161); top.add(win); var pb = mesh(new THREE.CylinderGeometry(.162, .162, .14, 32, 1, true), M(0xffffff, .5, 0, { map: band("PROOF", "#06B888") })); pb.position.y = .16; top.add(pb);
+    [0, 1, 2].forEach(function (i) { var f = mesh(new THREE.BoxGeometry(.02, .22, .16), M(0xFF006E, .5)); var a = i / 3 * 6.28; f.position.set(Math.cos(a) * .19, .1, Math.sin(a) * .19); f.rotation.y = -a; top.add(f); });
+    var bb = mesh(new THREE.CylinderGeometry(.17, .19, .75, 32), M(0xFB5607, .45)); bb.position.y = -.38; boo.add(bb); var mb = mesh(new THREE.CylinderGeometry(.192, .192, .16, 32, 1, true), M(0xffffff, .5, 0, { map: band("MOTIVATION", "#14213D") })); mb.position.y = -.35; boo.add(mb);
+    var nz = mesh(new THREE.CylinderGeometry(.1, .15, .12, 24), M(0x3a3a3a, .4, .6)); nz.position.y = -.8; boo.add(nz); var f1 = flame(); f1.position.y = -.86; boo.add(f1); var f2 = flame(); f2.position.y = -.05; top.add(f2);
+    var nz2 = mesh(new THREE.CylinderGeometry(.08, .12, .08, 24), M(0x3a3a3a, .4, .6)); nz2.position.y = -.02; top.add(nz2);
+    R.userData = { top: top, boo: boo, f1: f1, f2: f2 }; return R; }
+  function smoke(S, N) { var ps = []; for (var i = 0; i < N; i++) { var s = mesh(new THREE.SphereGeometry(.12 + hash(i) * .12, 12, 10), M(0xFFFFFF, .9, 0, { transparent: true, opacity: .8 }), false); S.add(s); ps.push(s); } return ps; }
+  function pad(S) { var p = mesh(new THREE.CylinderGeometry(.6, .7, .2, 32), M(0x7D8DA0, .7)); p.position.y = .1; S.add(p); var tw = mesh(new THREE.BoxGeometry(.12, 2.0, .12), M(0xFFBE0B, .6)); tw.position.set(-.55, 1.0, 0); S.add(tw); }
+
+  // ===== hook: climbing; the MOTIVATION booster sputters and drops; it stalls at the peak, tilting
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 14, fog1: 60 }), c = L.cam(36), R = rocket(), sm2 = smoke(S, 18); S.add(R);
+    SC.hook = { S: S, c: c, u: function (t, A) { var tau = tauAt(Math.min(t, HITT + .3)), y = 1.2 + 9 * tau - (tau > .45 ? 10 * (tau - .45) * (tau - .45) * 9 : 0), sep = seg(tau, .43, .5);
+      R.position.set(0, y, 0); R.rotation.z = (tau > .47 ? (tau - .47) * 4 : 0) + (t > HITT ? (t - HITT) * .9 : 0); var u = R.userData; u.f1.userData.set(tau < .44 ? 1 : (1 - sep) * (.5 + .5 * Math.sin(t * 90)), t); u.f2.userData.set(0, t);
+      u.boo.position.set(sep * .25, -sep * 1.4 - (tau > .5 ? 6 * (tau - .5) * (tau - .5) * 20 : 0), 0); u.boo.rotation.z = -sep * .9;
+      sm2.forEach(function (s, i) { var k = ((tau * 6 + i / 18) % 1), base = R.position.clone().add(V(0, -1.1, 0)); s.position.set(base.x + (hash(i) - .5) * .5 * k, base.y - k * 1.6, (hash(i * 3) - .5) * .4 * k); s.scale.setScalar(.5 + k * 1.5); s.material.opacity = .7 * (1 - k) * (tau < .5 ? 1 : .3); });
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), tgt = R.position.clone().add(V(0, -.1, 0)), pp = tgt.clone().add(V(1.6, -.6, 5.2).lerp(V(.75, -.15, 2.0), z)); L.look(c, pp, tgt, 36);
+      R.updateMatrixWorld(true); A.focal = L.proj(c, u.top.localToWorld(V(0, -.05, 0))); A.boo = L.proj(c, u.boo.localToWorld(V(0, -.35, .2))); A.top = L.proj(c, u.top.localToWorld(V(0, .6, 0))); } }; })();
+  // ===== payoff: the PROOF stage ignites, to orbit
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 14, fog1: 60 }), c = L.cam(36), R = rocket(); S.add(R); R.userData.boo.visible = false; var sm2 = smoke(S, 14);
+    SC.pay = { S: S, c: c, u: function (t, A) { var p = t - P0, ig = seg(p, .2, .45), y = 5 + (p > .45 ? 6 * Math.pow(p - .45, 1.6) : 0); R.position.set(0, y, 0); R.rotation.z = lerp(.6, 0, eout(seg(p, .3, 1.0))); R.userData.f2.userData.set(ig * 1.3, t);
+      sm2.forEach(function (s, i) { var k = ((p * 1.5 + i / 14) % 1); s.position.set((hash(i) - .5) * .5 * k, y - .2 - k * 1.8, (hash(i * 3) - .5) * .3); s.scale.setScalar(.4 + k); s.material.opacity = .6 * (1 - k) * ig; });
+      L.look(c, V(1.2, y - .3, 4.2), V(0, y + .3, 0), 36); R.updateMatrixWorld(true); A.top = L.proj(c, R.userData.top.localToWorld(V(0, .9, 0))); } }; })();
+
+  // ===== you had plenty when you started (a full MOTIVATION gauge)
+  function gauge(label, col) { var g = new THREE.Group(), glass = mesh(new THREE.CylinderGeometry(.22, .22, 1.6, 32, 1, true), M(0xffffff, .1, 0, { transparent: true, opacity: .35, side: THREE.DoubleSide }), false); glass.position.y = .8; g.add(glass);
+    var fill = mesh(new THREE.CylinderGeometry(.2, .2, 1, 32), M(col, .4, 0, { emissive: col, emissiveIntensity: .25 })); g.add(fill); var cap = mesh(new THREE.CylinderGeometry(.26, .26, .08, 32), M(0x14213D, .5)); cap.position.y = 1.64; g.add(cap); var bs = mesh(new THREE.CylinderGeometry(.28, .3, .1, 32), M(0x14213D, .5)); bs.position.y = -.02; g.add(bs);
+    var lb = L.card([[label, 60]], .9, .2); lb.position.set(0, 1.85, 0); g.add(lb); g.userData.level = function (k) { k = Math.max(.01, k); fill.scale.y = 1.56 * k; fill.position.y = .02 + .78 * k; }; return g; }
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), G = gauge("MOTIVATION", 0x06D6A0); S.add(G);
+    SC.plenty = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.45, 0, .2); C.root.rotation.y = .4; L.pose(C, { t: t, agree: t > n(5.2) ? [sm(t, n(5.2), n(5.5)) * .7, t - n(5.2)] : null });
+      G.position.set(.55, 0, 0); G.userData.level(sm(t, n(2.8), n(4.2))); L.look(c, V(.2, 1.6, 5.0), V(0, 1.25, 0), 34); A.g = L.proj(c, V(.55, 2.2, 0)); } }; })();
+
+  // ===== motivation is the booster: lift-off, then the booster drops away
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(36), R = rocket(), sm2 = smoke(S, 16); S.add(R); pad(S);
+    SC.booster = { S: S, c: c, u: function (t, A) { var k = Math.max(0, t - n(9.2)), y = 1.15 + k * k * 1.2, sep = seg(t, n(10.95), n(11.4)); R.position.set(0, y, 0); var u = R.userData; u.f1.userData.set(t > n(8.0) ? (1 - sep) * (.6 + .4 * sm(t, n(8.0), n(9.2))) : 0, t); u.f2.userData.set(sep > .5 ? .5 * sm(t, n(11.4), n(11.9)) : 0, t);
+      u.boo.position.set(sep * .3, -sep * 2 - 3 * Math.pow(Math.max(0, t - n(11.4)), 2), 0); u.boo.rotation.z = -sep * 1.2;
+      sm2.forEach(function (s, i) { var q = ((t * .8 + i / 16) % 1); s.position.set((hash(i) - .5) * 1.4 * q, .25 + q * .4, (hash(i * 3) - .5) * 1.2 * q); s.scale.setScalar(.5 + q * 1.8); s.material.opacity = .7 * (1 - q) * sm(t, n(8.0), n(8.6)); });
+      L.look(c, V(1.4, Math.max(1.6, y - .2), 6.2), V(0, Math.max(1.3, y - .2), 0), 36); R.updateMatrixWorld(true); A.boo = L.proj(c, u.boo.localToWorld(V(.3, -.3, 0))); } }; })();
+
+  // ===== two weeks in: excitement gone, results not visible, waiting for motivation (gauge drains, clock ticks)
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), G = gauge("MOTIVATION", 0x06D6A0), cal = L.card([["DAY 14", 110, "#FF006E"]], .8, .38), clk = new THREE.Group(); S.add(G, cal, clk);
+    var face = mesh(new THREE.CylinderGeometry(.22, .22, .06, 40), M(0xFFFFFF, .5)); face.rotation.x = Math.PI / 2; clk.add(face); var hand = mesh(new THREE.BoxGeometry(.02, .17, .02), L.INK); hand.geometry.translate(0, .085, 0); hand.position.z = .04; clk.add(hand);
+    SC.twoweeks = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.4, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, sad: .3 + .5 * sm(t, n(16.3), n(17.0)) }); L.bendHead(C, sm(t, n(19.5), n(20.2)) * .25);
+      G.position.set(.55, 0, 0); G.userData.level(1 - .95 * sm(t, n(16.3), n(17.6))); cal.position.set(0, 2.55, -.3); cal.scale.setScalar(Math.max(.001, pop(t, n(14.3))));
+      var ck = pop(t, n(20.9)); clk.visible = ck > 0; clk.scale.setScalar(Math.max(.001, ck)); clk.position.set(-1.05, 2.0, .2); hand.rotation.z = -Math.floor((t - n(20.9)) * 2) * .5;
+      L.look(c, V(.15, 1.7, 5.4), V(0, 1.4, 0), 34); A.g = L.proj(c, V(.55, 2.2, 0)); A.head = L.proj(c, V(-.4, 2.0, .2)); } }; })();
+
+  // ===== the bus already left; you could just walk
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: .01 }), c = L.cam(36), road = mesh(new THREE.BoxGeometry(14, .02, 1.3), M(0x2B3A55, .9)); road.position.set(0, .01, -1.2); S.add(road);
+    var bus = new THREE.Group(), bb = mesh(new THREE.BoxGeometry(2.2, .9, .8), M(0xFFBE0B, .5)); bb.position.y = .6; bus.add(bb); for (var i = 0; i < 4; i++) { var w = mesh(new THREE.PlaneGeometry(.35, .3), M(0x8FD3FF, .2, .3), false); w.position.set(-.75 + i * .5, .75, .41); bus.add(w); }
+    [-.7, .7].forEach(function (x) { [-.41, .41].forEach(function (z) { var wh = mesh(new THREE.CylinderGeometry(.16, .16, .1, 20), M(0x1c1c1e, .6)); wh.rotation.x = Math.PI / 2; wh.position.set(x, .16, z); bus.add(wh); }); }); S.add(bus);
+    var post = mesh(new THREE.CylinderGeometry(.03, .03, 1.8, 10), L.STEEL); post.position.set(.65, .9, .2); S.add(post); var bs = L.card([["BUS STOP", 54]], .6, .26); bs.position.set(.65, 1.85, .2); S.add(bs);
+    SC.bus = { S: S, c: c, u: function (t, A) { put(S); var walk = Math.max(0, t - n(27.6)); C.root.position.set(.2 - walk * .9, 0, .3); C.root.rotation.y = walk > 0 ? -Math.PI / 2 : .2; L.pose(C, { t: t, sad: walk > 0 ? 0 : .5, walk: walk > 0 ? [1, walk * 1.05] : null });
+      bus.position.set(-1 - Math.max(0, t - n(24.0)) * 1.6, 0, -1.2);
+      L.look(c, V(.4, 1.6, 5.0), V(-.2, 1.0, -.4), 36); A.bus = L.proj(c, V(bus.position.x + .6, 1.4, -1.2)); A.head = L.proj(c, V(C.root.position.x, 2.0, .3)); } }; })();
+
+  // ===== not the feeling, the proof
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), heart = new THREE.Group(), board = new THREE.Group(), tiles = []; S.add(heart, board);
+    var hs = new THREE.Shape(); hs.moveTo(0, -.3); hs.bezierCurveTo(-.45, 0, -.3, .35, 0, .18); hs.bezierCurveTo(.3, .35, .45, 0, 0, -.3); var hm = mesh(new THREE.ExtrudeGeometry(hs, { depth: .12, bevelEnabled: true, bevelSize: .03, bevelThickness: .03 }), M(0xFF006E, .4)); hm.geometry.center(); heart.add(hm);
+    var bk = mesh(new THREE.BoxGeometry(1.2, .8, .04), M(0xFFFFFF, .6)); board.add(bk); for (var i = 0; i < 12; i++) { var m = mesh(new THREE.BoxGeometry(.2, .2, .03), M(0x06D6A0, .5)); m.position.set(-.45 + (i % 4) * .3, .22 - Math.floor(i / 4) * .25, .03); board.add(m); tiles.push(m); }
+    SC.proof = { S: S, c: c, u: function (t, A) { var hk = pop(t, n(32.1)); heart.visible = hk > 0; heart.scale.setScalar(Math.max(.001, hk * (1 - .4 * sm(t, n(33.2), n(33.6))))); heart.position.set(-.6, 1.9, 0); heart.rotation.y = Math.sin(t) * .4;
+      board.position.set(.45, 1.7, 0); board.rotation.y = -.25; board.scale.setScalar(Math.max(.001, pop(t, n(33.5)))); tiles.forEach(function (m, i) { var k = pop(t, n(35.0) + i * .2, .25); m.scale.setScalar(Math.max(.001, k)); m.visible = k > 0; });
+      L.look(c, V(.1, 1.8, 4.6), V(0, 1.7, 0), 34); A.heart = L.proj(c, V(-.6, 2.3, 0)); A.board = L.proj(c, V(.45, 2.3, 0)); } }; })();
+
+  // ===== proof only exists if you can see it: ten yes, two waits; not failing, winning
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), tiles = [], cup = new THREE.Group(); S.add(cup);
+    for (var i = 0; i < 12; i++) { var wait = i == 4 || i == 9, m = mesh(new THREE.BoxGeometry(.26, .26, .06), M(wait ? 0xC7CED8 : 0x06D6A0, .5)); m.position.set(-.48 + (i % 4) * .32, 2.15 - Math.floor(i / 4) * .32, 0); S.add(m); tiles.push({ m: m, wait: wait, i: i }); }
+    var cupm = mesh(new THREE.CylinderGeometry(.22, .1, .36, 32), M(0xFFBE0B, .25, .8)), st = mesh(new THREE.CylinderGeometry(.035, .035, .16, 12), M(0xFFBE0B, .25, .8)), bs = mesh(new THREE.BoxGeometry(.3, .07, .3), M(0x14213D, .5)); cupm.position.y = .34; st.position.y = .12; cup.add(cupm, st, bs);
+    SC.see = { S: S, c: c, u: function (t, A) { tiles.forEach(function (o) { var t0 = o.wait ? n(43.7) + (o.i == 9 ? .2 : 0) : n(41.9) + o.i * .07, k = pop(t, t0, .3); o.m.scale.setScalar(Math.max(.001, k)); o.m.visible = k > 0; });
+      var ck = pop(t, n(47.2)); cup.visible = ck > 0; cup.scale.setScalar(Math.max(.001, ck * 1.3)); cup.position.set(0, .45, .4); cup.rotation.y = t;
+      L.look(c, V(.1, 1.7, 4.8), V(0, 1.55, 0), 34); A.top = L.proj(c, V(0, 2.5, 0)); A.cup = L.proj(c, V(0, 1.05, .4)); } }; })();
+
+  // ===== look back at your choices (a trail of green tiles behind her)
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01 }), c = L.cam(36), trail = []; for (var i = 0; i < 12; i++) { var m = mesh(new THREE.BoxGeometry(.4, .04, .4), M(i == 3 || i == 8 ? 0xC7CED8 : 0x06D6A0, .5)); m.position.set(0, .02, -.2 - i * .55); S.add(m); trail.push(m); }
+    SC.lookback = { S: S, c: c, u: function (t, A) { put(S); var turn = sm(t, n(51.6), n(52.2)); C.root.position.set(0, .04, .35); C.root.rotation.y = lerp(0, Math.PI, turn); L.pose(C, { t: t, sad: t < n(50.5) ? .3 : 0 });
+      trail.forEach(function (m, i) { m.material.emissive = L.lin(0x06D6A0); m.material.emissiveIntensity = (i == 3 || i == 8) ? 0 : .5 * sm(t, n(51.9) + i * .05, n(52.1) + i * .05); });
+      L.look(c, V(.9, 2.0, 3.4 - 1.2 * turn), V(0, .8, -1.6 * turn), 36); A.head = L.proj(c, V(0, 2.0, .35)); } }; })();
+
+  // ===== app
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);
+    SC.app = { S: S, c: c, u: function (t, A) { L.appUI(P.st, function (g) { g.fillStyle = "#7D8DA0"; g.font = L.F(28); g.textAlign = "center"; g.fillText("YOUR RECORD", 285, 230);
+        for (var i = 0; i < 12; i++) { var k = seg(t, n(54.4) + i * .05, n(54.5) + i * .05); if (k <= 0) continue; g.fillStyle = i == 4 || i == 9 ? "#C7CED8" : "#06D6A0"; L.rrect(g, 70 + (i % 4) * 112, 270 + Math.floor(i / 4) * 112, 96, 96, 16); g.fill(); }
+        if (t > n(56.6)) { g.fillStyle = "#06D6A0"; L.rrect(g, 40, 640, 490, 160, 26); g.fill(); g.fillStyle = "#fff"; g.font = L.F(30); g.fillText("YOUR PROOF", 285, 700); g.font = L.F(56); g.fillText("10 of 12 days", 285, 770); } });
+      var up = eout(seg(t, n(52.9), n(53.6))); P.g.position.set(0, lerp(-2.2, 1.8, up) + .03 * Math.sin(t * 1.4), 0); P.g.rotation.set(lerp(.6, -.05, up), lerp(-.9, -.14, up), 0); L.look(c, V(.25, 1.95, 3.8), V(0, 1.8, 0), 34); } }; })();
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), ring = mesh(new THREE.TorusGeometry(1.3, .045, 12, 128), M(0xFFBE0B, .35, 0, { emissive: 0xFFBE0B, emissiveIntensity: .5 })); ring.position.set(0, 2.0, -1); S.add(ring);
+    SC.cta = { S: S, c: c, u: function (t, A) { ring.rotation.set(.4 + .1 * Math.sin(t * .5), t * .3, 0); L.look(c, V(0, 1.9, 6), V(0, 1.9, 0), 34); } }; })();
+};
+
+window.REEL = {
+  hookLines: ["MOTIVATION ISN'T", "*WHY YOU QUIT.*"], hookSize: 80, HITT: HITT, P0: P0,
+  blur: function (t) { return t < RAMP1 + .05 ? 4 : 2; },
+  zoomBlur: function (t) { return Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))); },
+  hookOverlay: function (t, A) { var U = window.U; if (t > 1.0 && t < 2.45) U.popChip("MOTIVATION", A.boo, t, 1.05, 34, false, 0, 40); },
+  payOverlay: function (p, A) { window.U.popChip("PROOF", A.top, p, .3, 40, true, 0, -60); },
+  capHide: [], cta: { word: "PROOF", t0: n(58.46), t1: n(59.3), line1: "AND I'LL SEND YOU", line2: "THE LINK" },
+  SC: [[HK, n(6.6), "plenty", 0], [n(6.25), n(13.1), "booster", 1], [n(12.75), n(22.9), "twoweeks", 1], [n(22.55), n(29.1), "bus", 1], [n(28.75), n(38.4), "proof", 1], [n(38.05), n(48.4), "see", 1],
+    [n(48.05), n(52.9), "lookback", 1], [n(52.55), n(58.5), "app", 1], [n(58.15), P0, "cta", 1]],
+  OV: {
+    plenty: function (t, A) { var U = window.U; U.popChip("PLENTY OF IT", A.g, t, n(3.1), 36, true, 0, -60); U.popChip("THAT'S WHY YOU STARTED", [540, 1250], t, n(5.3), 34, false); },
+    booster: function (t, A) { var U = window.U; U.popChip("THE BOOSTER", A.boo, t, n(8.3), 38, false, n(10.9), 60); U.popChip("NEVER MEANT TO GO ALL THE WAY", [540, 400], t, n(11.1), 32, true); },
+    twoweeks: function (t, A) { var U = window.U; U.popChip("EXCITEMENT: GONE", A.g, t, n(16.4), 32, false, n(17.7), -60); U.popChip("RESULTS: NOT YET", A.g, t, n(17.9), 32, false, n(19.4), -60); U.popChip("WAITING FOR IT TO COME BACK", [540, 1250], t, n(20.9), 32, false); },
+    bus: function (t, A) { var U = window.U; U.popChip("ALREADY LEFT", A.bus, t, n(25.9), 36, false, 0, -60); U.popChip("YOU COULD JUST WALK", A.head, t, n(27.7), 36, true, 0, -70); },
+    proof: function (t, A) { var U = window.U; U.popChip("NOT THE FEELING", A.heart, t, n(32.2), 34, false, 0, -70); U.popChip("THE PROOF", A.board, t, n(33.8), 40, true, 0, -60); U.popChip("PROOF IT'S WORKING", [540, 1250], t, n(35.1), 34, false, n(36.5)); U.popChip("PROOF YOU SHOWED UP", [540, 1250], t, n(36.7), 34, true); },
+    see: function (t, A) { var U = window.U; U.popChip("ONLY IF YOU CAN SEE IT", A.top, t, n(39.5), 36, true, n(41.8), -60); U.popChip("10 DAYS YES", A.top, t, n(42.0), 38, true, 0, -60); U.popChip("2 WAITS", [540, 1060], t, n(43.7), 34, false, n(45.4)); U.popChip("NOT FAILING.", [540, 1060], t, n(45.6), 38, false, n(47.0)); U.popChip("WINNING.", A.cup, t, n(47.2), 46, true, 0, 60); },
+    lookback: function (t, A) { var U = window.U; U.popChip("DON'T LOOK FOR MORE", A.head, t, n(50.5), 34, false, n(51.6), -70); U.popChip("LOOK BACK AT YOUR CHOICES", [540, 400], t, n(51.9), 36, true); }
+  }
+};
+})();
+</script>
+<script src="../choices-series/engine/lib3d.js"></script>
+<script src="../choices-series/engine/film-base.js"></script>
+</body></html>

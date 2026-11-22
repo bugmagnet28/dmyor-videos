@@ -1,0 +1,127 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
+@font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
+html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
+<script src="timeline.js"></script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
+<script>
+// "The replay" (choices series #10). Hook: a ball half over the goal line, the keeper diving, FREEZE, REPLAY, hard rewind. Payoff: the replay shows it crossing: GOAL.
+window.NCHARS = 1;
+(function () {
+var HK = TL.hk; function n(x) { return x + HK; }
+var RAMP0 = .3, RAMP1 = .64, SLOW = .04, FRZ = 1.9, HITT = 2.45;
+function speed(t) { if (t < RAMP0) return 1; if (t < RAMP1) { var k = (t - RAMP0) / (RAMP1 - RAMP0); k = k * k * (3 - 2 * k); return 1 + (SLOW - 1) * k; } if (t < FRZ) return SLOW; if (t < HITT) return 0; return -3.0; }
+var TAUS = [], DT = 1 / 600; (function () { var tau = 0; for (var t = 0; t <= 3.2; t += DT) { TAUS.push(tau); tau += speed(t) * DT; } })();
+function tauAt(t) { return TAUS[Math.max(0, Math.min(TAUS.length - 1, Math.round(t / DT)))]; }
+var P0 = n(57.4);
+
+window.SCENES = function (L, chars, SC) {
+  var V = L.V, M = L.M, mesh = L.mesh, sm = L.sm, seg = L.seg, pop = L.pop, lerp = L.lerp, eout = L.eout, eio = L.eio, rad = L.rad, cl = L.cl, hash = L.hash, C = chars[0];
+  function put(S, s) { if (C.root.parent !== S) S.add(C.root); C.root.scale.setScalar(s || 1); C.root.visible = true; C.root.rotation.set(0, 0, 0); }
+  var BALLT = (function () { var t = L.CT(512, 256), g = t.g; g.fillStyle = "#fff"; g.fillRect(0, 0, 512, 256); g.fillStyle = "#14213D"; for (var i = 0; i < 12; i++) { var x = (i % 6) * 90 + (Math.floor(i / 6) ? 45 : 0) + 20, y = Math.floor(i / 6) * 120 + 60; g.beginPath(); for (var k = 0; k < 5; k++) { var a = k / 5 * 6.28 - 1.57; g.lineTo(x + Math.cos(a) * 26, y + Math.sin(a) * 26); } g.fill(); } t.t.needsUpdate = true; return t.t; })();
+  function ball() { return mesh(new THREE.SphereGeometry(.16, 32, 24), M(0xffffff, .5, 0, { map: BALLT })); }
+  // pitch + goal (goal line at x = 0, goal mouth spans z -1.2..1.2, goal behind at x > 0)
+  function pitch(S) { var f = mesh(new THREE.BoxGeometry(8, .04, 6), M(0x2E9E4F, .9)); f.position.set(-1, .0, 0); S.add(f); for (var i = 0; i < 6; i++) { var s = mesh(new THREE.BoxGeometry(.6, .042, 6), M(0x37AD5A, .9), false); s.position.set(-4.4 + i * 1.2, .001, 0); S.add(s); }
+    var line = mesh(new THREE.BoxGeometry(.06, .045, 6), M(0xFFFFFF, .5), false); line.position.set(0, .002, 0); S.add(line); var G = new THREE.Group(); S.add(G);
+    [-1.2, 1.2].forEach(function (z) { var p = mesh(new THREE.CylinderGeometry(.05, .05, 1.2, 16), M(0xFFFFFF, .4)); p.position.set(0, .6, z); G.add(p); }); var cb = mesh(new THREE.CylinderGeometry(.05, .05, 2.5, 16), M(0xFFFFFF, .4)); cb.rotation.x = Math.PI / 2; cb.position.set(0, 1.2, 0); G.add(cb);
+    var net = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.BoxGeometry(1.0, 1.2, 2.4, 6, 6, 12)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5 })); net.position.set(.5, .6, 0); G.add(net); }
+
+  // ===== hook: ball rolls to the line, keeper dives, FREEZE half over the line, REPLAY, hard rewind
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 12, fog1: 40 }), c = L.cam(34), b = ball(); S.add(b); pitch(S);
+    SC.hook = { S: S, c: c, u: function (t, A) { put(S); var tau = tauAt(Math.min(t, HK)), bx = -3.0 + tau * 5.5, bz = .4 - tau * .3; b.position.set(Math.min(bx, .05), .16, bz); b.rotation.z = -tau * 30;
+      var dv = cl((tau - .2) / .4, 0, 1); C.root.position.set(.45 - dv * .25, .1 + Math.sin(dv * Math.PI) * .55, -.9 + dv * 1.0); C.root.rotation.set(0, -Math.PI / 2, -dv * 1.3); L.pose(C, { t: t, run: [.6, tau * 2] });
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), pp = V(-2.2, 1.8, 4.2).lerp(V(-.55, .55, 1.7), z), tt = V(-.6, .5, 0).lerp(V(-.05, .2, .1), z); L.look(c, pp, tt, 34); A.focal = L.proj(c, b.position); A.line = L.proj(c, V(0, .05, .9)); } }; })();
+  // ===== payoff: the replay, it crosses: GOAL
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 12, fog1: 40 }), c = L.cam(34), b = ball(); S.add(b); pitch(S);
+    SC.pay = { S: S, c: c, u: function (t, A) { put(S); var p = t - P0, bx = lerp(-.4, .7, seg(p, 0, .8)); b.position.set(bx, .16, .3); b.rotation.z = -p * 12;
+      C.root.position.set(.2, .1, .2); C.root.rotation.set(0, -Math.PI / 2, -1.3); L.pose(C, { t: t, run: [.6, 1] }); L.look(c, V(-1.2, 1.0, 2.4), V(.2, .4, .2), 34); A.goal = L.proj(c, V(.4, 1.6, 0)); } }; })();
+
+  // ===== most people only plan forward; the ones who make it also look back
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01 }), c = L.cam(36), path = []; for (var i = 0; i < 14; i++) { var m = mesh(new THREE.BoxGeometry(.4, .04, .4), M(i < 7 ? 0x06D6A0 : 0xFFFFFF, .5)); m.position.set(0, .02, 3 - i * .55); S.add(m); path.push(m); }
+    var arr = mesh(new THREE.ConeGeometry(.15, .35, 4), M(0xFFBE0B, .4)); arr.rotation.x = -Math.PI / 2; S.add(arr);
+    SC.forward = { S: S, c: c, u: function (t, A) { put(S); var w = Math.min(t - HK, 1.8), turn = sm(t, n(4.4), n(5.0)); C.root.position.set(0, .04, 1.0 - .7 * Math.max(0, w)); C.root.rotation.y = lerp(Math.PI, 0, turn); L.pose(C, { t: t, walk: turn < .1 && w < 1.8 ? [1, (t - HK) * 1.05] : null });
+      arr.position.set(0, .3, C.root.position.z - 1.0); arr.visible = turn < .5; path.forEach(function (m, i) { m.material.emissive = L.lin(0x06D6A0); m.material.emissiveIntensity = i < 7 ? .5 * turn : 0; });
+      L.look(c, V(1.6, 2.2, 3.6), V(0, .9, -.4), 36); A.head = L.proj(c, V(0, 2.0, C.root.position.z)); } }; })();
+
+  // ===== a coach watches the replay: TV with play arrows, clipboard
+  function tv(S) { var g = new THREE.Group(), body = mesh(new THREE.BoxGeometry(1.7, 1.05, .1), M(0x1c1c1e, .4)); g.add(body); var st = L.CT(800, 480), scr = mesh(new THREE.PlaneGeometry(1.58, .94), new THREE.MeshBasicMaterial({ map: st.t, toneMapped: false }), false); scr.position.z = .052; g.add(scr);
+    var leg = mesh(new THREE.CylinderGeometry(.04, .04, 1.1, 12), M(0x1c1c1e, .4)); leg.position.y = -1.05; g.add(leg); var ft = mesh(new THREE.BoxGeometry(.6, .05, .4), M(0x1c1c1e, .4)); ft.position.y = -1.6; g.add(ft); S.add(g); return { g: g, st: st }; }
+  function rew(g, x, y, s, dir) { g.save(); g.translate(x, y); g.scale(dir, 1); g.fillStyle = "#fff"; for (var k = 0; k < 2; k++) { g.beginPath(); g.moveTo(k * s, -s / 2); g.lineTo(k * s + s, 0); g.lineTo(k * s, s / 2); g.closePath(); g.fill(); } g.restore(); }
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), T = tv(S), clip = L.card([["PLAYBOOK", 50], ["X  O  →", 70, "#FB5607"]], .55, .7); S.add(clip);
+    SC.coach = { S: S, c: c, u: function (t, A) { T.g.position.set(0, 2.0, 0); T.g.scale.setScalar(Math.max(.001, pop(t, n(10.5))));
+      var g = T.st.g; g.fillStyle = "#2E9E4F"; g.fillRect(0, 0, 800, 480); g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = 4; g.strokeRect(30, 30, 740, 420); g.beginPath(); g.moveTo(400, 30); g.lineTo(400, 450); g.stroke();
+      var ph = ((t - n(10.5)) * .35) % 1; for (var i = 0; i < 5; i++) { g.fillStyle = "#FF006E"; g.beginPath(); g.arc(150 + i * 110 + ph * 60, 150 + (i % 2) * 140, 16, 0, 7); g.fill(); g.fillStyle = "#FFBE0B"; g.beginPath(); g.arc(220 + i * 100 - ph * 40, 240 + ((i + 1) % 2) * 100, 16, 0, 7); g.fill(); }
+      if (t > n(12.2)) { g.strokeStyle = "#fff"; g.lineWidth = 6; g.beginPath(); g.arc(420, 290, 50, 0, 7); g.stroke(); } if (t > n(13.7)) { g.strokeStyle = "#06D6A0"; g.lineWidth = 8; g.beginPath(); g.moveTo(180, 380); g.quadraticCurveTo(380, 200, 640, 150); g.stroke(); }
+      g.fillStyle = "rgba(0,0,0,.45)"; L.rrect(g, 30, 30, 200, 60, 12); g.fill(); g.fillStyle = "#fff"; g.font = L.F(34); g.textAlign = "left"; g.fillText("REPLAY", 90, 72); rew(g, 45, 60, 20, -1); T.st.t.needsUpdate = true;
+      clip.position.set(-.75, .85, .5); clip.rotation.set(-.2, .4, .1); clip.scale.setScalar(Math.max(.001, pop(t, n(7.8))));
+      L.look(c, V(.2, 1.8, 4.8), V(0, 1.6, 0), 34); A.tv = L.proj(c, V(0, 2.6, 0)); A.clip = L.proj(c, V(-.75, 1.3, .5)); } }; })();
+
+  // ===== no replay, just memory: a terrible coach (one bad Monday huge, twenty good days fade)
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), T = tv(S), cl2 = L.cloud(.9), mon = L.card([["BAD MONDAY", 64, "#FB5607"]], .9, .3), good = []; S.add(cl2, mon);
+    for (var i = 0; i < 20; i++) { var m = mesh(new THREE.BoxGeometry(.11, .11, .03), M(0x06D6A0, .5, 0, { transparent: true })); S.add(m); good.push(m); }
+    SC.memory = { S: S, c: c, u: function (t, A) { var tvOn = t < n(17.6); T.g.visible = tvOn; T.g.position.set(0, 2.0, 0); var g = T.st.g; for (var i = 0; i < 400; i++) { var v = Math.floor(hash(i + Math.floor(t * 20) * 31) * 255); g.fillStyle = "rgb(" + v + "," + v + "," + v + ")"; g.fillRect((i % 20) * 40, Math.floor(i / 20) * 24, 40, 24); } g.fillStyle = "#14213D"; L.rrect(g, 220, 190, 360, 100, 20); g.fill(); g.fillStyle = "#fff"; g.font = L.F(48); g.textAlign = "center"; g.fillText("NO REPLAY", 400, 258); T.st.t.needsUpdate = true;
+      var ck = pop(t, n(17.7), .5), cp = V(0, 2.1, 0); cl2.visible = ck > 0; cl2.position.copy(cp); cl2.scale.setScalar(Math.max(.001, ck * 1.0));
+      var mk = pop(t, n(22.4)); mon.visible = mk > 0; mon.scale.setScalar(Math.max(.001, mk * lerp(1, 1.5, sm(t, n(22.8), n(23.4))))); mon.position.copy(cp).add(V(0, .05, .4));
+      var fade = sm(t, n(23.8), n(25.8)); good.forEach(function (m, i) { var k = pop(t, n(19.6) + i * .04, .25); m.visible = ck > 0 && k > 0 && fade < .99; m.scale.setScalar(Math.max(.001, k)); m.position.copy(cp).add(V(-.55 + (i % 10) * .12, -.25 - Math.floor(i / 10) * .13, .4)); m.material.opacity = 1 - fade; });
+      L.look(c, V(.1, 2.0, 4.4), V(0, 1.95, 0), 34); A.cloud = L.proj(c, cp); A.tv = L.proj(c, V(0, 2.6, 0)); } }; })();
+
+  // ===== the real replay: every day, which choice; Mondays always skipped; never missed under 20 minutes
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.2 }), c = L.cam(34), T = tv(S);
+    SC.real = { S: S, c: c, u: function (t, A) { T.g.position.set(0, 2.0, 0); var g = T.st.g; g.fillStyle = "#F7FBFF"; g.fillRect(0, 0, 800, 480); g.fillStyle = "#14213D"; g.font = L.F(30); g.textAlign = "center"; "MTWTFSS".split("").forEach(function (d, i) { g.fillText(d, 130 + i * 85, 60); });
+      for (var w = 0; w < 4; w++) for (var d = 0; d < 7; d++) { var i = w * 7 + d, k = seg(t, n(29.3) + i * .06, n(29.4) + i * .06); if (k <= 0) continue; var mon = d == 0, short = d == 2 || d == 4, x = 95 + d * 85, y = 85 + w * 92, hiM = mon && t > n(33.1), hiS = short && t > n(35.2);
+        g.fillStyle = mon ? "#C7CED8" : "#06D6A0"; L.rrect(g, x, y, 70, 76, 12); g.fill(); if (hiM) { g.strokeStyle = "#FB5607"; g.lineWidth = 6; L.rrect(g, x - 4, y - 4, 78, 84, 14); g.stroke(); } if (hiS) { g.strokeStyle = "#FFBE0B"; g.lineWidth = 6; L.rrect(g, x - 4, y - 4, 78, 84, 14); g.stroke(); g.fillStyle = "#14213D"; g.font = L.F(22); g.fillText("<20", x + 35, y + 47); } }
+      T.st.t.needsUpdate = true; T.g.scale.setScalar(Math.max(.001, pop(t, n(26.4)))); L.look(c, V(.1, 2.0, 3.8), V(0, 2.0, 0), 34); A.tv = L.proj(c, V(0, 2.6, 0)); A.bottom = L.proj(c, V(0, 1.35, 0)); } }; })();
+
+  // ===== not motivation, information; plan next week
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), mot = L.card([["MOTIVATION", 70, "#7D8DA0"]], 1.1, .3), inf = L.card([["INFORMATION", 70, "#06B888"]], 1.1, .3), wk = L.card([["NEXT WEEK", 50, "#14213D"], ["MON: 10 MIN ONLY", 44, "#FB5607"]], 1.1, .5); S.add(mot, inf, wk);
+    SC.info = { S: S, c: c, u: function (t, A) { var mk = pop(t, n(38.6)), dr = sm(t, n(39.6), n(40.0)); mot.visible = mk > 0; mot.scale.setScalar(Math.max(.001, mk)); mot.position.set(0, lerp(2.5, 1.0, dr) - 2 * Math.pow(Math.max(0, t - n(40.0)), 2), 0); mot.rotation.z = dr * .5;
+      var ik = pop(t, n(40.0)); inf.visible = ik > 0; inf.scale.setScalar(Math.max(.001, ik)); inf.position.set(0, 2.5, .1); var wk2 = pop(t, n(41.9)); wk.visible = wk2 > 0; wk.scale.setScalar(Math.max(.001, wk2)); wk.position.set(0, 1.7, .2);
+      L.look(c, V(.1, 2.0, 4.0), V(0, 2.0, 0), 34); } }; })();
+
+  // ===== once a week, look back: three questions
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), q = [L.card([["WHAT DID I DO?", 64, "#06B888"]], 1.4, .3), L.card([["WHAT DID I LET WAIT?", 56, "#7D8DA0"]], 1.4, .3), L.card([["WHAT WILL I CHANGE?", 58, "#FB5607"]], 1.4, .3)]; q.forEach(function (x) { S.add(x); });
+    SC.weekly = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.85, 0, .4); C.root.rotation.y = .55; L.pose(C, { t: t, agree: t > n(45.4) && t < n(46.3) ? [.6, t - n(45.4)] : null });
+      var ts = [n(46.48), n(47.62), n(49.04)]; q.forEach(function (x, i) { var k = pop(t, ts[i]); x.visible = k > 0; x.scale.setScalar(Math.max(.001, k * .8)); x.position.set(.25, 2.35 - i * .42, 0); x.rotation.y = -.15; });
+      L.look(c, V(.0, 1.75, 4.8), V(0, 1.55, 0), 34); A.top = L.proj(c, V(.25, 2.8, 0)); } }; })();
+
+  // ===== app: your replay
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);
+    SC.app = { S: S, c: c, u: function (t, A) { L.appUI(P.st, function (g) { g.fillStyle = "#7D8DA0"; g.font = L.F(28); g.textAlign = "center"; g.fillText("YOUR REPLAY", 285, 230);
+        for (var i = 0; i < 28; i++) { var k = seg(t, n(51.6) + i * .03, n(51.7) + i * .03); if (k <= 0) continue; g.fillStyle = i % 7 == 0 ? "#C7CED8" : "#06D6A0"; L.rrect(g, 50 + (i % 7) * 68, 260 + Math.floor(i / 7) * 68, 58, 58, 12); g.fill(); }
+        if (t > n(53.4)) { g.fillStyle = "#FFF3D6"; L.rrect(g, 40, 560, 490, 170, 24); g.fill(); g.fillStyle = "#14213D"; g.font = L.F(28); g.fillText("PATTERN", 285, 610); g.fillStyle = "#FB5607"; g.font = L.F(36); g.fillText("You skip on Mondays", 285, 670); }
+        g.fillStyle = "#14213D"; g.beginPath(); g.arc(285, 850, 60, 0, 7); g.fill(); rew(g, 262, 850, 22, 1); });
+      var up = eout(seg(t, n(50.6), n(51.3))); P.g.position.set(0, lerp(-2.2, 1.8, up) + .03 * Math.sin(t * 1.4), 0); P.g.rotation.set(lerp(.6, -.05, up), lerp(-.9, -.14, up), 0); L.look(c, V(.25, 1.95, 3.8), V(0, 1.8, 0), 34); } }; })();
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), ring = mesh(new THREE.TorusGeometry(1.3, .045, 12, 128), M(0xFFBE0B, .35, 0, { emissive: 0xFFBE0B, emissiveIntensity: .5 })); ring.position.set(0, 2.0, -1); S.add(ring);
+    SC.cta = { S: S, c: c, u: function (t, A) { ring.rotation.set(.4 + .1 * Math.sin(t * .5), t * .3, 0); L.look(c, V(0, 1.9, 6), V(0, 1.9, 0), 34); } }; })();
+};
+
+window.REEL = {
+  hookLines: ["MOST PEOPLE ONLY PLAN FORWARD.", "*WINNERS ALSO LOOK BACK.*"], hookSize: 58, HITT: HITT, P0: P0,
+  blur: function (t) { return t < RAMP1 + .05 || t > HITT ? 4 : 1; },
+  zoomBlur: function (t) { return Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))); },
+  hookOverlay: function (t, A, a) { var U = window.U, X = U.X; if (t > FRZ && t < HITT + .05) { var k = U.cl((t - FRZ) / .2, 0, 1); X.save(); X.translate(540, 980); X.rotate(U.rad(-6)); var s = U.lerp(1.8, 1, U.eout(k)); X.scale(s, s); X.globalAlpha = k;
+      X.shadowColor = "rgba(0,0,0,.4)"; X.shadowBlur = 30; U.rr(-230, -70, 460, 140, 16); X.fillStyle = "#fff"; X.fill(); X.shadowColor = "transparent"; X.lineWidth = 9; X.strokeStyle = "#FF006E"; X.stroke(); U.text("REPLAY", 0, 4, 76, "#FF006E", 800); X.restore(); }
+    if (t > 1.0 && t < FRZ) U.popChip("ON THE LINE?", A.line, t, 1.0, 34, false, 0, 80); },
+  payOverlay: function (p, A) { var U = window.U, X = U.X, k = U.pop(p, .75); if (k > 0) { X.save(); U.scaleAt(540, 1000, U.cl(k, 0, 1.15)); U.text("GOAL!", 540, 1000, 150, "#FFBE0B", 800, "center", 1, true); X.restore(); } },
+  cta: { word: "REPLAY", t0: n(55.42), t1: n(56.3), line1: "AND I'LL", line2: "SEND IT" },
+  SC: [[HK, n(6.3), "forward", 0], [n(5.95), n(15.0), "coach", 1], [n(14.65), n(26.2), "memory", 1], [n(25.85), n(38.2), "real", 1], [n(37.85), n(44.1), "info", 1], [n(43.75), n(50.4), "weekly", 1], [n(50.05), n(55.45), "app", 1], [n(55.1), P0, "cta", 1]],
+  OV: {
+    forward: function (t, A) { var U = window.U; U.popChip("PLAN FORWARD", A.head, t, n(1.0), 36, false, n(4.3), -70); U.popChip("ALSO LOOK BACK", A.head, t, n(4.8), 38, true, 0, -70); },
+    coach: function (t, A) { var U = window.U; U.popChip("A COACH", A.clip, t, n(7.9), 34, true, 0, 80); U.popChip("WATCHES THE REPLAY", A.tv, t, n(10.8), 38, true, n(12.1), -60); U.popChip("WHERE DID WE LOSE THE BALL?", A.tv, t, n(12.2), 32, false, n(13.6), -60); U.popChip("WHICH PLAY WORKED?", A.tv, t, n(13.74), 34, true, 0, -60); },
+    memory: function (t, A) { var U = window.U; U.popChip("JUST MEMORY", A.cloud, t, n(18.1), 36, false, n(20.3), -190); U.popChip("A TERRIBLE COACH", A.cloud, t, n(20.5), 38, false, 0, -190); U.popChip("FORGETS 20 GOOD DAYS", [540, 1250], t, n(24.3), 36, false); },
+    real: function (t, A) { var U = window.U; U.popChip("THE REAL REPLAY", A.tv, t, n(28.0), 38, true, 0, -60); U.popChip("ALWAYS SKIP ON MONDAYS", A.bottom, t, n(33.2), 34, false, n(35.1), 70); U.popChip("NEVER MISS UNDER 20 MIN", A.bottom, t, n(35.3), 34, true, 0, 70); },
+    info: function (t, A) { var U = window.U; U.popChip("HOW TO PLAN NEXT WEEK", [540, 1250], t, n(42.0), 36, true); },
+    weekly: function (t, A) { var U = window.U; U.popChip("ONCE A WEEK, LOOK BACK", A.top, t, n(44.4), 38, true, 0, -70); }
+  }
+};
+})();
+</script>
+<script src="../choices-series/engine/lib3d.js"></script>
+<script src="../choices-series/engine/film-base.js"></script>
+</body></html>

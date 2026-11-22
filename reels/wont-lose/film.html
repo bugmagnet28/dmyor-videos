@@ -41,7 +41,7 @@ window.SCENES = function (L, chars, SC) {
       var wob = sm(tau, .3, .55) * .025 * Math.sin(tau * 22), tip = t > HITT ? Math.pow((t - HITT) * 1.6, 2) * .6 : 0; piv.rotation.z = wob + tip;
       T.bl.forEach(function (o) { if (o === pulled) return; o.m.position.x = o.base.x + (o.l > 7 ? .006 * Math.sin(tau * 25 + o.l) * sm(tau, .3, .5) : 0); });
       var z = eio(seg(t, RAMP0, RAMP1 + .06)), p0 = V(2.6, 2.1, 5.6), t0 = V(.2, 1.2, 0), p1 = V(1.3, 1.25, 1.3), t1 = V(.45, 1.05, 0); var pp = p0.clone().lerp(p1, z).add(V(0, .15 * sm(t, RAMP1, HITT), .35 * sm(t, RAMP1, HITT))), tt = t0.clone().lerp(t1, z);
-      L.look(c, pp, tt, 34); var gap = V(.38 + pulled.base.x - .2, pulled.base.y, pulled.base.z); gap.applyMatrix4 ? 0 : 0; A.focal = L.proj(c, piv.localToWorld(V(pulled.base.x + .38 - .3, pulled.base.y, pulled.base.z))); A.block = L.proj(c, pulled.m.getWorldPosition(V(0, 0, 0)).add(V(0, .3, 0))); } }; })();
+      L.look(c, pp, tt, 34); var gap = V(.38 + pulled.base.x - .2, pulled.base.y, pulled.base.z); gap.applyMatrix4 ? 0 : 0; piv.updateMatrixWorld(true); A.focal = L.proj(c, piv.localToWorld(T.g.position.clone().add(pulled.base).add(V(.36, 0, 0)))); A.block = L.proj(c, pulled.m.getWorldPosition(V(0, 0, 0)).add(V(0, .3, 0))); } }; })();
   // ===== payoff: pushed back in, the tower settles
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), T = tower(14, [22]), piv = new THREE.Group(); piv.position.set(-.38, 0, 0); S.add(piv); T.g.position.set(.38, 0, 0); piv.add(T.g); var pulled = T.bl[22];
     SC.pay = { S: S, c: c, u: function (t, A) { var p = t - P0, k = eio(seg(p, .1, .7)); pulled.m.position.x = pulled.base.x + .56 * (1 - k); piv.rotation.z = .04 * Math.sin(p * 18) * Math.exp(-p * 3) * (p > .7 ? 1 : 0) + (1 - k) * .03;
@@ -58,7 +58,7 @@ window.SCENES = function (L, chars, SC) {
     var h1 = mesh(new THREE.BoxGeometry(.02, .12, .01), L.INK); h1.geometry.translate(0, .06, 0); h1.position.z = .065; clk.add(h1); var h2 = mesh(new THREE.BoxGeometry(.015, .15, .01), L.INK); h2.geometry.translate(0, .075, 0); h2.position.z = .066; clk.add(h2);
     var day = L.card([["ONE DAY", 70], ["QUIT", 110, "#FB5607"]], .9, .7); S.add(day);
     SC.oneday = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.35, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, shake: t > n(5.6) && t < n(7.6) ? [sm(t, n(5.6), n(5.8)) * (1 - sm(t, n(7.3), n(7.6))), t - n(5.6)] : t > n(11.2) ? [sm(t, n(11.2), n(11.4)), t - n(11.2)] : null });
-      var dk = pop(t, n(4.3)); day.scale.setScalar(Math.max(.001, dk)); day.position.set(.65, 2.2, 0); day.rotation.y = -.3 + .05 * Math.sin(t * 2); day.visible = t < n(7.9);
+      var dk = pop(t, n(4.3)); day.scale.setScalar(Math.max(.001, dk)); day.position.set(.42, 2.25, 0); day.rotation.y = -.3 + .05 * Math.sin(t * 2); day.visible = t < n(7.9);
       var ck = pop(t, n(8.0)), ring = t > n(8.2) && t < n(9.6); clk.scale.setScalar(Math.max(.001, ck * 1.4)); clk.visible = ck > 0; clk.position.set(.7 + (ring ? .02 * Math.sin(t * 90) : 0), 1.9 + (ring ? .015 * Math.sin(t * 70) : 0), .3); clk.rotation.z = ring ? .1 * Math.sin(t * 60) : 0; h1.rotation.z = -1; h2.rotation.z = -t * .5;
       L.look(c, V(.3, 1.6, 5.4), V(.1, 1.45, 0), 34); A.clk = L.proj(c, V(.7, 2.35, .3)); A.head = L.proj(c, V(-.35, 1.95, .2)); } }; })();
 
@@ -79,7 +79,7 @@ window.SCENES = function (L, chars, SC) {
       tiles.forEach(function (o) { var k = pop(t, n(15.9) + o.d * .06, .3); o.m.scale.setScalar(Math.max(.001, k)); o.m.visible = k > 0; o.m.rotation.y = o.why ? Math.PI * eout(seg(t, flips[o.d], flips[o.d] + .4)) : 0; });
       var zk = pop(t, n(17.3)); zz.visible = zk > 0 && t < n(18.6); zz.scale.setScalar(Math.max(.001, zk)); zz.position.set(-.87, 2.45 + .05 * Math.sin(t * 4), .05);
       var pk = pop(t, n(19.5)); ph.g.visible = pk > 0 && t < n(20.6); ph.g.scale.setScalar(Math.max(.001, pk * .22)); ph.g.position.set(-.29 + .01 * Math.sin(t * 80), 2.55, .1); ph.g.rotation.z = .15 * Math.sin(t * 40);
-      L.look(c, V(.1, 2.0, 4.6), V(0, 1.95, 0), 36); A.row = L.proj(c, V(0, 2.5, 0)); A.mon = L.proj(c, V(-.87, 1.7, 0)); } }; })();
+      L.look(c, V(.1, 2.0, 5.9), V(0, 1.95, 0), 36); A.row = L.proj(c, V(0, 2.5, 0)); A.mon = L.proj(c, V(-.87, 1.7, 0)); } }; })();
 
   // ===== three laters in a row: the tower already has three blocks missing; she doesn't notice
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), T = tower(14, [16, 19, 22]), piv = new THREE.Group(); piv.position.set(.15, 0, -.3); S.add(piv); piv.add(T.g); [16, 19, 22].forEach(function (i, k) { T.bl[i].out = k; });
@@ -93,7 +93,7 @@ window.SCENES = function (L, chars, SC) {
     for (var i = 0; i < 3; i++) { var tx = L.CT(300, 300), q = tx.g; q.fillStyle = "#" + new THREE.Color(cols[i]).getHexString(); q.fillRect(0, 0, 300, 300); q.fillStyle = "#fff"; q.textAlign = "center"; q.font = L.F(150); q.fillText(String(i + 1), 150, 190); q.font = L.F(i == 2 ? 44 : 50); q.fillText(words[i], 150, 265); tx.t.needsUpdate = true;
       var m = mesh(new THREE.BoxGeometry(.62, .62, .3), [M(cols[i]), M(cols[i]), M(cols[i]), M(cols[i]), M(0xffffff, .6, 0, { map: tx.t }), M(cols[i])]); S.add(m); blocks.push(m); }
     SC.count = { S: S, c: c, u: function (t, A) { var ts = [n(32.86), n(35.12), n(36.66)]; blocks.forEach(function (m, i) { var k = pop(t, ts[i]); m.scale.setScalar(Math.max(.001, k)); m.visible = k > 0; m.position.set(-.7 + i * .7, 1.8 + .04 * Math.sin(t * 2 + i), 0); m.rotation.y = -.2 + .2 * i + .05 * Math.sin(t + i); if (i == 2 && t > n(37.6)) m.rotation.z = .04 * Math.sin(t * 30) * (1 - sm(t, n(38.5), n(39))); });
-      L.look(c, V(.1, 1.85, 5.0), V(0, 1.8, 0), 34); A.top = L.proj(c, V(0, 2.4, 0)); } }; })();
+      L.look(c, V(.1, 1.85, 6.4), V(0, 1.8, 0), 34); A.top = L.proj(c, V(0, 2.4, 0)); } }; })();
 
   // ===== don't be a hero: cape off; boulder shrinks to a pebble; 10 minutes, one page, one call
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), cape = mesh(new THREE.PlaneGeometry(.55, .9, 4, 6), M(0xFF006E, .5, 0, { side: THREE.DoubleSide })), rock = mesh(new THREE.DodecahedronGeometry(.6, 1), M(0x8C8781, .9, 0, { flatShading: true })); S.add(cape, rock);

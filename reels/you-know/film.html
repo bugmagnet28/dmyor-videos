@@ -40,7 +40,7 @@ window.SCENES = function (L, chars, SC) {
     SC.hook = { S: S, c: c, u: function (t, A) { put(S); var tau = tauAt(Math.min(t, HITT)), x = lerp(FX - 2.4, FX - .38, Math.min(1, tau / tauAt(HITT)));
       var snap = t > HITT ? eio(seg(t, HITT, HITT + .18)) : 0; C.root.position.set(lerp(x, SX - .3, snap), 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, run: snap < .5 ? [1, tau * 1.3] : null });
       sign.set(snap > .5 ? 4 : 3); sign.m.scale.setScalar(snap > .5 ? 1 + .15 * Math.sin(Math.min(1, (t - HITT - .1) * 6) * Math.PI) : 1);
-      var z = eio(seg(t, RAMP0, RAMP1 + .06)), pp = V(FX - 1.2, 1.4, 4.2).lerp(V(FX - .05, 1.3, 1.6), z), tt = V(FX - 1.6, 1.0, 0).lerp(V(FX - .4, 1.15, 0), z);
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), pp = V(FX - 1.2, 1.5, 4.6).lerp(V(FX + .35, 1.45, 2.7), z), tt = V(FX - 1.6, 1.0, 0).lerp(V(FX - .45, 1.1, 0), z);
       if (snap > 0) { pp = pp.clone().lerp(V(SX + 1.0, 1.6, 3.2), snap); tt = tt.clone().lerp(V(SX - .2, 1.4, -1.1), snap); }
       L.look(c, pp, tt, 34); A.focal = L.proj(c, sign.m.position); A.rib = L.proj(c, V(FX, 1.4, 0)); } }; })();
   // ===== payoff: attempt 5, map in hand, she breaks the ribbon
@@ -48,19 +48,19 @@ window.SCENES = function (L, chars, SC) {
     SC.pay = { S: S, c: c, u: function (t, A) { put(S); var p = t - P0, x = lerp(FX - 2.0, FX + 1.2, seg(p, 0, 2.2)); C.root.position.set(x, 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, run: [1, p * 1.3] });
       var hand = C.bones.RightHand.getWorldPosition(V(0, 0, 0)); map.position.copy(hand).add(V(0, .12, .1)); map.rotation.set(0, Math.PI / 2 - .6, 0);
       var br = x > FX - .1 ? eout(seg(x, FX - .1, FX + .5)) : 0; T.rib.forEach(function (h, i) { h.rotation.y = (i ? 1 : -1) * br * 1.4; h.rotation.x = br * .3; });
-      L.look(c, V(FX + .6, 1.5, 3.6), V(FX - .2, 1.0, 0), 34); A.rib = L.proj(c, V(FX, 1.6, 0)); } }; })();
+      L.look(c, V(FX + 1.0, 1.7, 5.4), V(FX - .5, 1.05, 0), 34); A.rib = L.proj(c, V(FX, 1.6, 0)); } }; })();
 
   // ===== again and again: lap after lap, snapped back to the start
   (function () { var S = L.stage({ bg: L.BLUE, disk: .01 }), c = L.cam(36), T = track(S), sign = attemptSign(S); sign.m.position.set(SX + .3, 1.7, -1.1); sign.m.rotation.y = .3;
     SC.loop = { S: S, c: c, u: function (t, A) { put(S); var k = t - HK, per = 1.15, i = Math.floor(k / per), ph = k - i * per, x = lerp(SX, FX - .4, Math.min(1, ph / .95)); C.root.position.set(x, 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, run: [1, k * 1.3] });
-      sign.set(Math.min(4, 1 + i)); L.look(c, V(-1.0, 2.2, 6.4), V(-1.0, 1.0, 0), 36); A.sign = L.proj(c, V(SX + .3, 2.05, -1.1)); } }; })();
+      sign.set(Math.min(4, 1 + i)); L.look(c, V(-1.0, 2.8, 8.6), V(-1.0, 1.0, 0), 36); A.sign = L.proj(c, V(SX + .3, 2.05, -1.1)); } }; })();
 
   // ===== you know the answer: three reasons
   (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), cards = [L.card([["GAVE UP", 64], ["IN WEEK 2", 64, "#FB5607"]], 1.0, .5), L.card([["THE PLAN STOPPED", 50], ["MAKING SENSE", 50, "#FB5607"]], 1.1, .5), L.card([["LIFE GOT", 64], ["IN THE WAY", 64, "#FB5607"]], 1.0, .5)];
     cards.forEach(function (cd) { S.add(cd); });
     SC.know = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(0, 0, 0); L.pose(C, { t: t, agree: t > n(6.8) && t < n(8.2) ? [.8, t - n(6.8)] : null });
       var ts = [n(8.42), n(10.62), n(13.1)], pos = [V(-.65, 2.25, .3), V(.62, 1.75, .3), V(-.6, 1.15, .4)]; cards.forEach(function (cd, i) { var k = pop(t, ts[i]); cd.visible = k > 0; cd.scale.setScalar(Math.max(.001, k * .85)); cd.position.copy(pos[i]).add(V(0, .03 * Math.sin(t * 1.5 + i), 0)); cd.rotation.y = (i % 2 ? -.25 : .25) + .05 * Math.sin(t + i); });
-      L.look(c, V(.2, 1.7, 5.2), V(0, 1.5, 0), 34); A.head = L.proj(c, V(0, 2.0, 0)); } }; })();
+      L.look(c, V(.2, 1.75, 6.4), V(0, 1.55, 0), 34); A.head = L.proj(c, V(0, 2.0, 0)); } }; })();
 
   // ===== where the knowledge lives: in your head; every restart wipes it to zero
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), cl2 = L.cloud(.75), mini = [0, 1, 2].map(function (i) { return L.card([[["WEEK 2", "THE PLAN", "LIFE"][i], 70, "#14213D"]], .5, .2); }), zero = L.card([["0", 300, "#FB5607"]], .9, .9); S.add(cl2, zero); mini.forEach(function (m) { S.add(m); });
@@ -86,13 +86,13 @@ window.SCENES = function (L, chars, SC) {
         if (o.v && t > n(35.1) && t < n(35.9)) o.m.position.z = .06; if (!o.v && t > n(36.3) && t < n(37.2)) o.m.position.z = .06; });
       var rk = sm(t, n(37.7), n(38.1)) * (1 - sm(t, n(39.0), n(39.3))); ring.visible = rk > 0; ring.scale.set(3.6 * rk + .001, .8 * rk + .001, 1);
       var rr = sm(t, n(42.8), n(43.6)); route.visible = rr > 0; route.geometry.setDrawRange(0, Math.floor(rr * 60) * 8 * 6);
-      L.look(c, V(.1, 1.9, 5.4), V(0, 1.75, 0), 36); A.top = L.proj(c, V(0, 2.75, 0)); A.ring = L.proj(c, V(0, 1.6, 0)); A.route = L.proj(c, V(.55, 1.2, .35)); } }; })();
+      L.look(c, V(.1, 1.95, 6.7), V(0, 1.8, 0), 36); A.top = L.proj(c, V(0, 2.75, 0)); A.ring = L.proj(c, V(0, 1.6, 0)); A.route = L.proj(c, V(.55, 1.2, .35)); } }; })();
 
   // ===== not trying harder: starting from what you learned (two start lines)
   (function () { var S = L.stage({ bg: 0x3683FA, disk: .01 }), c = L.cam(36), T = track(S), l2 = mesh(new THREE.BoxGeometry(.08, .03, 1.6), M(0x06D6A0, .5), false); l2.position.set(-.6, .022, 0); S.add(l2); var z0 = L.card([["START: 0", 60]], .8, .22), z1 = L.card([["START: WHAT YOU LEARNED", 40, "#06B888"]], 1.3, .22); S.add(z0, z1);
     SC.diff = { S: S, c: c, u: function (t, A) { put(S); var mv = eio(seg(t, n(47.1), n(48.3))); C.root.position.set(lerp(SX + .1, -.45, mv), 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: mv > 0 && mv < 1 ? [1, t * 1.2] : null });
       z0.position.set(SX, .55, -.95); z0.rotation.y = .3; z0.scale.setScalar(Math.max(.001, pop(t, n(45.6)))); z1.position.set(-.6, .55, -.95); z1.rotation.y = .3; z1.scale.setScalar(Math.max(.001, pop(t, n(47.1))));
-      L.look(c, V(-.9, 2.0, 4.6), V(-1.4, .8, 0), 36); A.head = L.proj(c, V(C.root.position.x, 2.0, 0)); } }; })();
+      L.look(c, V(-1.5, 2.2, 5.8), V(-1.9, .9, 0), 36); A.head = L.proj(c, V(C.root.position.x, 2.0, 0)); } }; })();
 
   // ===== app: the next start isn't from zero
   (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);

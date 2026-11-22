@@ -32,9 +32,9 @@ window.SCENES = function (L, chars, SC) {
 
   // ===== hook: two arrows in flight, side by side; one tilted a single degree
   (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 10, fog1: 40 }), c = L.cam(34), a1 = arrow(), a2 = arrow(), tg = target(); S.add(a1, a2, tg); tg.position.set(9, 1.6, 0);
-    SC.hook = { S: S, c: c, u: function (t, A) { var tau = tauAt(Math.min(t, HK)), x = -1 + tau * 9; a1.position.set(x, 1.7, -.18); a2.position.set(x, 1.7, .18); a1.rotation.set(tau * 18, 0, 0); a2.rotation.set(tau * 18, rad(-1.2), 0);
+    SC.hook = { S: S, c: c, u: function (t, A) { var tau = tauAt(Math.min(t, HITT)), x = -1 + tau * 9; a1.position.set(x, 1.7, -.18); a2.position.set(x, 1.7, .18); a1.rotation.set(tau * 18, 0, 0); a2.rotation.set(tau * 18, rad(-1.2), 0);
       var z = eio(seg(t, RAMP0, RAMP1 + .06)), pp = V(x - 1.5, 2.2, 3.6).lerp(V(x + 1.4, 1.85, .9), z), tt = V(x + .5, 1.7, 0).lerp(V(x + .7, 1.7, .1), z); if (t > RAMP1) pp.add(V(.25 * sm(t, RAMP1, 2.2), 0, .3 * sm(t, RAMP1, 2.2)));
-      L.look(c, pp, tt, 34); A.focal = L.proj(c, a2.localToWorld(V(.78, 0, 0))); A.tilt = L.proj(c, a2.localToWorld(V(.6, .05, 0))); } }; })();
+      L.look(c, pp, tt, 34); S.updateMatrixWorld(); A.focal = L.proj(c, a2.localToWorld(V(.78, 0, 0))); A.tilt = L.proj(c, a2.localToWorld(V(.6, .05, 0))); } }; })();
   // ===== payoff: one hits the centre, the other the wall beside the target
   (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 10, fog1: 40 }), c = L.cam(34), a1 = arrow(), a2 = arrow(), tg = target(), wall = mesh(new THREE.BoxGeometry(.2, 3, 4), M(0xFFFFFF, .8)); S.add(a1, a2, tg, wall); tg.position.set(4, 1.6, 0); wall.position.set(4.25, 1.5, 0);
     SC.pay = { S: S, c: c, u: function (t, A) { var p = t - P0, k = Math.min(1, p / .45), x = lerp(-.5, 3.2, k); a1.position.set(x, 1.62, lerp(-.18, 0, k)); a1.rotation.set(k < 1 ? p * 18 : 0, 0, 0); a2.position.set(x, 1.62, lerp(.18, 1.1, k)); a2.rotation.set(k < 1 ? p * 18 : 0, rad(-14) * k, 0);
@@ -71,10 +71,10 @@ window.SCENES = function (L, chars, SC) {
   // ===== the second one opens her plan: 14 days done, 1 missed; "one day, I'm fine"; tomorrow's step
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), board = new THREE.Group(), tiles = []; S.add(board);
     var bk = mesh(new THREE.BoxGeometry(1.5, .95, .04), M(0xFFFFFF, .6)); board.add(bk); for (var i = 0; i < 15; i++) { var m = mesh(new THREE.BoxGeometry(.16, .16, .03), M(i == 14 ? 0xC7CED8 : 0x06D6A0, .5)); m.position.set(-.6 + (i % 8) * .17, .2 - Math.floor(i / 8) * .22, .03); board.add(m); tiles.push(m); }
-    SC.second = { S: S, c: c, u: function (t, A) { put(S, CB); hide(CA); var open = eout(seg(t, n(22.7), n(23.3))); board.position.set(.35, 1.7, .1); board.rotation.y = -.2; board.scale.setScalar(Math.max(.001, open));
+    SC.second = { S: S, c: c, u: function (t, A) { put(S, CB); hide(CA); var open = eout(seg(t, n(22.7), n(23.3))); board.position.set(.2, 1.75, .1); board.rotation.y = -.2; board.scale.setScalar(Math.max(.001, open));
       tiles.forEach(function (m, i) { var k = pop(t, n(24.2) + i * .06, .25); m.scale.setScalar(Math.max(.001, k)); m.visible = k > 0; });
       var mv = Math.max(0, t - n(29.9)); CB.root.position.set(-.55 + Math.min(.9, mv * .55), 0, .25 + Math.min(.6, mv * .35)); CB.root.rotation.y = mv > 0 ? .7 : .3; L.pose(CB, { t: t, agree: t > n(27.4) && t < n(29.3) ? [.8, t - n(27.4)] : null, walk: mv > 0 && mv < 1.6 ? [1, mv * 1.05] : null });
-      L.look(c, V(.1, 1.75, 4.8), V(0, 1.45, 0), 34); A.board = L.proj(c, V(.35, 2.25, .1)); A.miss = L.proj(c, V(.35 + .51, 1.48, .2)); A.head = L.proj(c, V(CB.root.position.x, 2.0, CB.root.position.z)); } }; })();
+      L.look(c, V(.1, 1.75, 5.6), V(0, 1.5, 0), 34); A.board = L.proj(c, V(.2, 2.3, .1)); A.miss = L.proj(c, V(.2 + .51, 1.52, .2)); A.head = L.proj(c, V(CB.root.position.x, 2.0, CB.root.position.z)); } }; })();
 
   // ===== same skip, two completely different futures
   (function () { var S = L.stage({ bg: 0x3683FA, disk: .01 }), c = L.cam(36), up = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, .05, 1), V(0, .05, 0), V(.6, .05, -1.5), V(1.6, .05, -4)]), 60, .12, 8), M(0x06D6A0, .5)), dn = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, .05, 0), V(-.6, .05, -1.2), V(-1.5, -.2, -3), V(-2.2, -1.2, -4.5)]), 60, .1, 8), M(0xC7CED8, .6)); S.add(up, dn);
@@ -90,7 +90,7 @@ window.SCENES = function (L, chars, SC) {
       var g = lt.g; g.fillStyle = "#FFFDF5"; g.fillRect(0, 0, 800, 520); g.strokeStyle = "#BFD3F2"; g.lineWidth = 2; for (var i = 1; i < 9; i++) { g.beginPath(); g.moveTo(20, i * 56); g.lineTo(780, i * 56); g.stroke(); } g.strokeStyle = "#C9C7C0"; g.beginPath(); g.moveTo(400, 0); g.lineTo(400, 520); g.stroke();
       for (var i = 0; i < 14; i++) { var col = i < 7 ? 0 : 1, row = i % 7, k = seg(t, n(39.3) + i * .06, n(39.36) + i * .06); if (k <= 0) continue; var x = 60 + col * 400, y = 40 + row * 56; g.fillStyle = "#14213D"; g.font = L.F(26, 700); g.textAlign = "left"; g.fillText("Day " + (i + 1), x, y + 30);
         g.strokeStyle = i == 9 ? "#C7CED8" : "#06B888"; g.lineWidth = 8; g.beginPath(); if (i == 9) { g.moveTo(x + 220, y + 22); g.lineTo(x + 270, y + 22); } else { g.moveTo(x + 220, y + 20); g.lineTo(x + 236, y + 34); g.lineTo(x + 266, y + 4); } g.stroke(); }
-      lt.t.needsUpdate = true; L.look(c, V(0, 2.3, 2.4), V(0, 1.15, 0), 34); A.led = L.proj(c, V(0, 1.75, 0)); } }; })();
+      lt.t.needsUpdate = true; L.look(c, V(0, 2.7, 3.7), V(0, 1.2, 0), 34); A.led = L.proj(c, V(0, 1.75, 0)); } }; })();
 
   // ===== proof, not a speech: the board of choices made, a rain cloud above, the mic crossed out
   (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.4 }), c = L.cam(34), board = new THREE.Group(), cl2 = L.cloud(.5), mic = new THREE.Group(); S.add(board, cl2, mic); cl2.children.forEach(function (m) { m.material = M(0x7D8DA0, .8); });
@@ -98,11 +98,11 @@ window.SCENES = function (L, chars, SC) {
     var mh = mesh(new THREE.SphereGeometry(.09, 20, 14), M(0x3A3A3A, .4, .6)); mh.position.y = .12; mic.add(mh); var mb = mesh(new THREE.CylinderGeometry(.03, .025, .28, 12), M(0x1c1c1e, .4)); mic.add(mb);
     var drops = []; for (var i = 0; i < 16; i++) { var d = mesh(new THREE.CylinderGeometry(.008, .008, .08, 6), M(0x8FD3FF, .3), false); S.add(d); drops.push(d); }
     SC.proof = { S: S, c: c, u: function (t, A) { put(S, CB); hide(CA); CB.root.position.set(-.6, 0, .3); CB.root.rotation.y = .4; L.pose(CB, { t: t, sad: t > n(47.6) && t < n(48.9) ? .5 : 0 });
-      board.position.set(.4, 1.6, 0); board.rotation.y = -.2; board.scale.setScalar(Math.max(.001, pop(t, n(40.3))));
+      board.position.set(.25, 1.65, 0); board.rotation.y = -.2; board.scale.setScalar(Math.max(.001, pop(t, n(40.3))));
       tiles.forEach(function (m, i) { m.position.z = i < 14 && t > n(42.8) && t < n(44.8) ? .03 + .04 * Math.sin((t - n(42.8)) * 6 + i * .3) * .5 + .03 : .03; });
       var rk = pop(t, n(47.4)), cp = V(-.6, 2.55, .3); cl2.visible = rk > 0 && t < n(49.3); cl2.scale.setScalar(Math.max(.001, rk * .5)); cl2.position.copy(cp); drops.forEach(function (d, i) { d.visible = cl2.visible; d.position.set(cp.x - .3 + (i % 8) * .08, cp.y - .25 - ((t * 1.4 + hash(i)) % 1) * .6, cp.z + (i > 7 ? .1 : -.1)); });
       var mk = pop(t, n(49.4)); mic.visible = mk > 0 && t < n(50.6); mic.scale.setScalar(Math.max(.001, mk * 1.4)); mic.position.set(.95, 1.0, .5); mic.rotation.z = .3;
-      L.look(c, V(.1, 1.75, 4.8), V(0, 1.5, 0), 34); A.board = L.proj(c, V(.4, 2.15, 0)); A.mic = L.proj(c, V(.95, 1.0, .5)); A.cloud = L.proj(c, cp); } }; })();
+      L.look(c, V(.1, 1.75, 5.6), V(0, 1.5, 0), 34); A.board = L.proj(c, V(.25, 2.2, 0)); A.mic = L.proj(c, V(.95, 1.0, .5)); A.cloud = L.proj(c, cp); } }; })();
 
   // ===== app
   (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);

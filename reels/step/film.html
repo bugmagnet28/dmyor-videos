@@ -1,0 +1,135 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
+@font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
+html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
+<script src="timeline.js"></script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
+<script>
+// "Your step is too big" (choices series #9). Hook: a running leap at a giant cliff, mid-air slow-mo, just before the splat. Payoff: she walks up stairs carved into the same cliff.
+window.NCHARS = 1;
+(function () {
+var HK = TL.hk; function n(x) { return x + HK; }
+var RAMP0 = .35, RAMP1 = .7, SLOW = .04, HITT = 2.5;
+function speed(t) { if (t < RAMP0) return 1; if (t < RAMP1) { var k = (t - RAMP0) / (RAMP1 - RAMP0); k = k * k * (3 - 2 * k); return 1 + (SLOW - 1) * k; } return SLOW; }
+var TAUS = [], DT = 1 / 600; (function () { var tau = 0; for (var t = 0; t <= 3.2; t += DT) { TAUS.push(tau); tau += speed(t) * DT; } })();
+function tauAt(t) { return TAUS[Math.max(0, Math.min(TAUS.length - 1, Math.round(t / DT)))]; }
+var P0 = n(59.5);
+
+window.SCENES = function (L, chars, SC) {
+  var V = L.V, M = L.M, mesh = L.mesh, sm = L.sm, seg = L.seg, pop = L.pop, lerp = L.lerp, eout = L.eout, eio = L.eio, rad = L.rad, cl = L.cl, hash = L.hash, C = chars[0];
+  function put(S, s) { if (C.root.parent !== S) S.add(C.root); C.root.scale.setScalar(s || 1); C.root.visible = true; C.root.rotation.set(0, 0, 0); }
+  var ROCK = M(0x9C7A5B, .9, 0, { flatShading: true });
+  function cliff(stairs) { var g = new THREE.Group(), w = mesh(new THREE.BoxGeometry(2.0, 4.2, 2.6), ROCK); w.position.set(1.0, 2.1, 0); g.add(w);
+    for (var i = 0; i < 14; i++) { var r = mesh(new THREE.DodecahedronGeometry(.2 + hash(i) * .25, 0), ROCK); r.position.set(.05 + hash(i * 3) * .1, .3 + hash(i * 5) * 3.8, -1.2 + hash(i * 7) * 2.4); g.add(r); }
+    var top = mesh(new THREE.BoxGeometry(2.1, .12, 2.7), M(0x4CAF50, .8)); top.position.set(1.0, 4.26, 0); g.add(top); var fl = mesh(new THREE.CylinderGeometry(.02, .02, .7, 8), L.STEEL); fl.position.set(1.2, 4.6, 0); g.add(fl); var flag = L.card([["GOAL", 60, "#FF006E"]], .4, .22); flag.position.set(1.42, 4.8, 0); g.add(flag);
+    var st = []; if (stairs) for (var i = 0; i < 14; i++) { var s = mesh(new THREE.BoxGeometry(.32, .3, .8), M(0xD9B38C, .8)); s.position.set(-.14 - (13 - i) * .0 + 0, .15 + i * .3, 1.0 - i * .16); s.position.x = -.16 + i * .0; st.push(s); g.add(s); }
+    g.userData.stairs = st; return g; }
+
+  // ===== hook: run, leap at the cliff, mid-air slow-mo, just before the splat
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 12, fog1: 40 }), c = L.cam(36), K = cliff(false); K.position.x = 1.0; S.add(K);
+    SC.hook = { S: S, c: c, u: function (t, A) { put(S); var tau = tauAt(Math.min(t, HITT + .1)), takeoff = .32, x = -3.2 + tau * 4.6, air = Math.max(0, tau - takeoff), y = air > 0 ? air * 3.2 - 4.9 * air * air * .8 : 0;
+      C.root.position.set(Math.min(x, .9), Math.max(0, y), 0); C.root.rotation.set(0, Math.PI / 2, -air * .4); L.pose(C, { t: t, run: [1, tau * 1.3 + (air > 0 ? air * 2 : 0)] });
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), cp = C.root.position.clone().add(V(0, 1.0, 0)), pp = V(-1.0, 1.8, 6.4).lerp(cp.clone().add(V(-.9, .35, 2.4)), z); if (t > RAMP1) pp = cp.clone().add(V(-.9 - .4 * sm(t, RAMP1, HITT), .35, 2.4 + .6 * sm(t, RAMP1, HITT)));
+      L.look(c, pp, cp.clone().lerp(V(1.9, 2.0, 0), .35), 36); A.focal = L.proj(c, V(1.0, cp.y + .1, .2)); A.wall = L.proj(c, V(1.0, cp.y + 1.2, .3)); } }; })();
+  // ===== payoff: stairs carved into the cliff, she walks up and reaches the top
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 12, fog1: 40 }), c = L.cam(36), K = cliff(true); K.position.x = 1.0; S.add(K);
+    SC.pay = { S: S, c: c, u: function (t, A) { put(S); var p = t - P0, k = Math.min(13.99, Math.max(0, (p - .2) * 6)), i = Math.floor(k), f = k - i, s = K.userData.stairs; K.updateMatrixWorld(true);
+      var a = s[i].getWorldPosition(V(0, 0, 0)), b = s[Math.min(13, i + 1)].getWorldPosition(V(0, 0, 0)), pos = a.clone().lerp(b, f).add(V(0, .15, 0)); C.root.position.copy(pos); C.root.rotation.set(0, Math.PI * .95, 0); L.pose(C, { t: t, walk: [1, p * 1.3] });
+      L.look(c, V(-2.6, pos.y + 1.0, 3.8), V(.6, pos.y + .5, 0), 36); A.top = L.proj(c, V(1.2, 4.9, 0)); } }; })();
+
+  // ===== your goal isn't too big: a mountain with a flag, and a step taller than her
+  function mountain() { var g = new THREE.Group(), m = mesh(new THREE.ConeGeometry(1.6, 3.2, 7, 1), ROCK); m.position.y = 1.6; g.add(m); var cap = mesh(new THREE.ConeGeometry(.5, .9, 7, 1), M(0xFFFFFF, .6, 0, { flatShading: true })); cap.position.y = 2.82; g.add(cap);
+    var fl = L.card([["BOOK", 60, "#FF006E"]], .45, .22); fl.position.set(.25, 3.55, 0); g.add(fl); var pole = mesh(new THREE.CylinderGeometry(.02, .02, .5, 8), L.STEEL); pole.position.set(0, 3.4, 0); g.add(pole); return g; }
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.6 }), c = L.cam(36), Mt = mountain(), big = mesh(new THREE.BoxGeometry(.9, 2.3, .9), M(0xFB5607, .6)); S.add(Mt, big); Mt.position.set(.6, 0, -2.2);
+    SC.notbig = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.8, 0, .6); C.root.rotation.y = .4; L.pose(C, { t: t }); var bk = pop(t, n(2.5)); big.visible = bk > 0; big.scale.set(1, Math.max(.001, bk), 1); big.position.set(0, 1.15 * bk, .4);
+      L.look(c, V(.1, 2.0, 6.4), V(0, 1.7, -.6), 36); A.mt = L.proj(c, V(.6, 3.7, -2.2)); A.big = L.proj(c, V(0, 2.5, .4)); } }; })();
+
+  // ===== lower it: the mountain shrinks, the target shrinks; then the dream is fine again, the step was the problem
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.6 }), c = L.cam(36), Mt = mountain(), tg = new THREE.Group(), big = mesh(new THREE.BoxGeometry(.9, 2.3, .9), M(0xFB5607, .6)); S.add(Mt, tg, big); Mt.position.set(.3, 0, -2.0);
+    [0xFFFFFF, 0xFF006E, 0xFFFFFF, 0xFF006E].forEach(function (cc, i) { var r = mesh(new THREE.CylinderGeometry(.5 - i * .12, .5 - i * .12, .05 + i * .01, 40), M(cc, .6)); r.rotation.x = Math.PI / 2; tg.add(r); });
+    SC.lower = { S: S, c: c, u: function (t, A) { var shr = sm(t, n(6.4), n(7.2)) * (1 - sm(t, n(10.1), n(10.8))); Mt.scale.setScalar(lerp(1, .35, shr)); var tk = pop(t, n(8.7)); tg.visible = tk > 0 && t < n(10.0); tg.scale.setScalar(Math.max(.001, tk * lerp(1, .4, sm(t, n(8.9), n(9.4))))); tg.position.set(-.9, 2.0, .3);
+      var bk = pop(t, n(11.6)); big.visible = bk > 0; big.scale.set(1, Math.max(.001, bk), 1); big.position.set(.9, 1.15 * bk, .5);
+      L.look(c, V(.1, 2.0, 6.4), V(0, 1.6, -.6), 36); A.mt = L.proj(c, V(.3, 3.5 * Mt.scale.y + .2, -2.0)); A.big = L.proj(c, V(.9, 2.5, .5)); A.tg = L.proj(c, V(-.9, 2.6, .3)); } }; })();
+
+  // ===== write a book: "today: write the book" (sarcasm), open, stare, close, every day
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), lap = new THREE.Group(), base = mesh(new THREE.BoxGeometry(1.0, .04, .7), M(0xC4C8CE, .3, .75)), lid = new THREE.Group(), lt = L.CT(600, 400), scr = mesh(new THREE.PlaneGeometry(.92, .6), new THREE.MeshBasicMaterial({ map: lt.t, toneMapped: false }), false), shell = mesh(new THREE.BoxGeometry(1.0, .66, .03), M(0xC4C8CE, .3, .75));
+    lap.add(base); lid.position.set(0, .02, -.35); lap.add(lid); shell.position.y = .33; lid.add(shell); scr.position.set(0, .33, .017); lid.add(scr); S.add(lap);
+    var note = L.card([["TODAY:", 50, "#7D8DA0"], ["WRITE THE BOOK", 56, "#14213D"]], .9, .4); note.material.forEach(function (m) { m.color = L.lin(0xFFE08A); }); S.add(note);
+    var plate = mesh(new THREE.CylinderGeometry(.3, .25, .04, 32), M(0xFFFFFF, .4)), din = L.card([["BY DINNER", 60, "#FB5607"]], .7, .2); S.add(plate, din); var cnt = L.card([["DAY 1", 70]], .5, .22); S.add(cnt);
+    SC.book = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.85, 0, .4); C.root.rotation.y = .7; L.pose(C, { t: t, sad: t > n(22.0) ? .6 : 0 });
+      var cyc = t > n(20.9) ? ((t - n(20.9)) % 1.2) / 1.2 : 0, open = t < n(20.9) ? sm(t, n(14.6), n(15.2)) : (cyc < .2 ? cyc / .2 : cyc < .75 ? 1 : 1 - (cyc - .75) / .25), ang = lerp(1.55, -.25, open); lid.rotation.x = ang;
+      lap.position.set(.35, 1.0, 0); lap.rotation.y = -.25;
+      var g = lt.g; g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 600, 400); g.fillStyle = "#14213D"; g.font = L.F(40); g.textAlign = "left"; g.fillText("MY BOOK.docx", 30, 60); g.fillStyle = "#C7CED8"; g.fillRect(30, 80, 540, 3); if (Math.floor(t * 2.5) % 2 == 0) { g.fillStyle = "#14213D"; g.fillRect(34, 110, 4, 44); } lt.t.needsUpdate = true;
+      var nk = pop(t, n(16.4)); note.visible = nk > 0; note.scale.setScalar(Math.max(.001, nk)); note.position.set(.35, 2.05, .1);
+      var dk = pop(t, n(18.6)); plate.visible = din.visible = dk > 0 && t < n(20.6); plate.scale.setScalar(Math.max(.001, dk)); plate.position.set(-.1, 2.6, .2); plate.rotation.x = 1.2; din.scale.setScalar(Math.max(.001, dk)); din.position.set(.55, 2.6, .25);
+      var ck = pop(t, n(23.9)), day = 1 + Math.floor(Math.max(0, t - n(23.9)) * 5); cnt.visible = ck > 0; cnt.scale.setScalar(Math.max(.001, ck)); cnt.position.set(.35, 2.6, .2);
+      if (cnt.visible && cnt.userData.d !== day) { cnt.userData.d = day; var tx = cnt.material[4].map, cg = tx.image.getContext("2d"); cg.fillStyle = "#fff"; cg.fillRect(0, 0, tx.image.width, tx.image.height); cg.fillStyle = "#14213D"; cg.font = L.F(70); cg.textAlign = "center"; cg.fillText("DAY " + Math.min(day, 9), tx.image.width / 2, tx.image.height / 2 + 25); tx.needsUpdate = true; }
+      L.look(c, V(.1, 1.75, 4.6), V(0, 1.55, 0), 34); A.lap = L.proj(c, V(.35, 1.6, 0)); } }; })();
+
+  // ===== break it: book -> chapters -> scenes -> one page, tonight
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.2 }), c = L.cam(34), bookB = mesh(new THREE.BoxGeometry(.9, 1.2, .5), [M(0xC62828), M(0xC62828), M(0xFFFFFF), M(0xFFFFFF), M(0xC62828), M(0xC62828)]), chaps = [], scenes = [], page = L.card([["TODAY:", 44, "#7D8DA0"], ["WRITE 1 PAGE", 60, "#06B888"]], .7, .9), moon = mesh(new THREE.SphereGeometry(.2, 24, 16), M(0xFFF6D0, .4, 0, { emissive: 0xFFE7A0, emissiveIntensity: .6 }));
+    S.add(bookB, page, moon); for (var i = 0; i < 6; i++) { var ch = mesh(new THREE.BoxGeometry(.9, 1.2, .07), M(i % 2 ? 0xFFFFFF : 0xF2ECE0, .7)); S.add(ch); chaps.push(ch); } for (var i = 0; i < 5; i++) { var sc = mesh(new THREE.BoxGeometry(.4, .55, .02), M(0xFFFFFF, .7)); S.add(sc); scenes.push(sc); }
+    SC.break = { S: S, c: c, u: function (t, A) { var b0 = n(26.3), b1 = n(28.9), b2 = n(30.8), b3 = n(32.6), sp = eout(seg(t, b0 + .1, b0 + .7)), sc2 = eout(seg(t, b1, b1 + .6)), pg = eout(seg(t, b2 + .2, b2 + .8)), fly = eio(seg(t, b3, b3 + .8));
+      bookB.visible = t < b0 + .15; bookB.position.set(0, 1.7, 0); bookB.rotation.y = .4 + .1 * Math.sin(t);
+      chaps.forEach(function (ch, i) { ch.visible = t > b0 + .1 && (t < b1 + .1 || i == 2) && t < b2 + .3; ch.position.set((i - 2.5) * .18 * sp * 2.2, 1.7, (i - 2.5) * .05); ch.rotation.y = .4 + (i - 2.5) * .12 * sp; ch.scale.setScalar(i == 2 ? lerp(1, .8, sc2) : 1); if (t > b1 + .1 && i == 2) ch.visible = t < b1 + .2; });
+      scenes.forEach(function (s, i) { s.visible = t > b1 + .1 && t < b2 + .3 + (i == 2 ? 2 : 0); s.position.set((i - 2) * .45 * sc2, 1.7 + (i % 2) * .1 * sc2, .1); s.rotation.y = .2 * (i - 2) * sc2; if (i == 2 && t > b2 + .2) s.visible = false; });
+      page.visible = t > b2 + .2; page.scale.setScalar(Math.max(.001, lerp(.4, 1, pg))); page.position.set(0, lerp(1.7, 1.9, fly), lerp(.1, 1.0, fly)); page.rotation.y = lerp(.3, 0, fly);
+      var mk = pop(t, n(35.5)); moon.visible = mk > 0; moon.scale.setScalar(Math.max(.001, mk)); moon.position.set(.9, 3.0, -.5);
+      L.look(c, V(.1, 1.95, 4.8), V(0, 1.85, 0), 34); A.top = L.proj(c, V(0, 2.55, 0)); A.moon = L.proj(c, V(.9, 3.0, -.5)); } }; })();
+
+  // ===== the rule: if you can't do it today, it's not a step yet; keep breaking it (a block splits again and again)
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), pieces = [], rule = L.card([["THE RULE", 70, "#FF006E"]], .9, .3); S.add(rule);
+    for (var i = 0; i < 8; i++) { var m = mesh(new THREE.BoxGeometry(1, 1, 1), M(0xFB5607, .55)); S.add(m); pieces.push(m); }
+    SC.rule = { S: S, c: c, u: function (t, A) { rule.position.set(0, 2.8, -.2); rule.scale.setScalar(Math.max(.001, pop(t, n(38.2))));
+      var lvl = t < n(42.0) ? 0 : t < n(42.35) ? 1 : t < n(42.7) ? 2 : 3, N = Math.pow(2, lvl), sz = [1.0, .5, .25, .125][lvl];
+      pieces.forEach(function (m, i) { m.visible = i < N; var col = i % 4, row = Math.floor(i / 4); m.scale.set(sz * 1.0, sz * 1.0, .5); m.position.set((col - (Math.min(N, 4) - 1) / 2) * sz * 1.25, 1.55 + (row - (N > 4 ? .5 : 0)) * sz * 1.25, 0); m.rotation.y = .3 + .05 * Math.sin(t + i); });
+      L.look(c, V(.1, 1.95, 4.6), V(0, 1.85, 0), 34); A.blk = L.proj(c, V(0, .8, 0)); } }; })();
+
+  // ===== something you can do on a Tuesday: steps carved into the mountain
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: .01, fog0: 12, fog1: 40 }), c = L.cam(36), K = cliff(true); K.position.x = 1.0; S.add(K); var tue = L.card([["TUESDAY", 60, "#06B888"]], .7, .22); S.add(tue);
+    SC.tuesday = { S: S, c: c, u: function (t, A) { put(S); K.userData.stairs.forEach(function (s, i) { var k = pop(t, n(45.8) + i * .12, .3); s.visible = k > 0; s.scale.setScalar(Math.max(.001, k)); });
+      K.updateMatrixWorld(true); var s0 = K.userData.stairs[1].getWorldPosition(V(0, 0, 0)); C.root.position.copy(s0).add(V(0, .15, 0)); C.root.rotation.set(0, Math.PI * .95, 0); L.pose(C, { t: t, agree: t > n(48.6) ? [.6, t - n(48.6)] : null });
+      var tk = pop(t, n(49.2)); tue.visible = tk > 0; tue.scale.setScalar(Math.max(.001, tk)); tue.position.copy(s0).add(V(-.3, 2.1, .2));
+      L.look(c, V(-2.8, 2.6, 5.2), V(.4, 1.9, 0), 36); A.top = L.proj(c, V(1.2, 4.9, 0)); A.st = L.proj(c, s0); } }; })();
+
+  // ===== app: AI breaks the vision into small choices
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);
+    SC.app = { S: S, c: c, u: function (t, A) { L.appUI(P.st, function (g) { g.textAlign = "left"; var vk = seg(t, n(53.3), n(53.8)), ak = seg(t, n(54.8), n(55.2));
+        if (vk > 0) { g.globalAlpha = vk; g.fillStyle = "#fff"; g.strokeStyle = "#14213D"; g.lineWidth = 5; L.rrect(g, 40, 190, 490, 150, 26); g.fill(); g.stroke(); g.fillStyle = "#7D8DA0"; g.font = L.F(26); g.fillText("VISION", 72, 240); g.fillStyle = "#14213D"; g.font = L.F(40); g.fillText("Write my first book", 72, 300); g.globalAlpha = 1; }
+        if (ak > 0) { g.strokeStyle = "#06B888"; g.lineWidth = 5; g.setLineDash([12, 10]); g.beginPath(); g.moveTo(285, 342); g.lineTo(285, 342 + 50 * ak); g.stroke(); g.setLineDash([]); g.fillStyle = "#06D6A0"; L.rrect(g, 320, 352, 90, 44, 22); g.fill(); g.fillStyle = "#fff"; g.font = L.F(26); g.textAlign = "center"; g.fillText("AI", 365, 383); g.textAlign = "left"; }
+        ["Outline chapter 1", "Write 1 page", "Read it back once"].forEach(function (r, i) { var k = seg(t, n(55.5) + i * .4, n(55.85) + i * .4); if (k <= 0) return; var y = 420 + i * 150; g.save(); g.globalAlpha = k; g.translate((1 - eout(k)) * 300, 0); g.fillStyle = "#fff"; g.strokeStyle = "#14213D"; g.lineWidth = 4; L.rrect(g, 40, y, 490, 125, 24); g.fill(); g.stroke(); g.fillStyle = "#14213D"; g.font = L.F(32); g.fillText(r, 70, y + 52);
+          g.fillStyle = "#14213D"; L.rrect(g, 70, y + 72, 130, 40, 20); g.fill(); g.fillStyle = "#fff"; g.font = L.F(22); g.textAlign = "center"; g.fillText("TODAY", 135, y + 99); g.strokeStyle = "#14213D"; g.lineWidth = 3; L.rrect(g, 215, y + 72, 160, 40, 20); g.stroke(); g.fillStyle = "#14213D"; g.fillText("LET IT WAIT", 295, y + 99); g.restore(); }); });
+      var up = eout(seg(t, n(50.6), n(51.3))); P.g.position.set(0, lerp(-2.2, 1.8, up) + .03 * Math.sin(t * 1.4), 0); P.g.rotation.set(lerp(.6, -.05, up), lerp(-.9, -.14, up), 0); L.look(c, V(.25, 1.95, 3.8), V(0, 1.8, 0), 34); } }; })();
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), ring = mesh(new THREE.TorusGeometry(1.3, .045, 12, 128), M(0xFFBE0B, .35, 0, { emissive: 0xFFBE0B, emissiveIntensity: .5 })); ring.position.set(0, 2.0, -1); S.add(ring);
+    SC.cta = { S: S, c: c, u: function (t, A) { ring.rotation.set(.4 + .1 * Math.sin(t * .5), t * .3, 0); L.look(c, V(0, 1.9, 6), V(0, 1.9, 0), 34); } }; })();
+};
+
+window.REEL = {
+  hookLines: ["YOUR GOAL ISN'T TOO BIG.", "*YOUR STEP IS.*"], hookSize: 70, HITT: HITT, P0: P0,
+  blur: function (t) { return t < RAMP1 + .05 ? 4 : 2; },
+  zoomBlur: function (t) { return Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))); },
+  hookOverlay: function (t, A) { }, payOverlay: function (p, A) { window.U.popChip("ONE STEP AT A TIME", A.top, p, 1.2, 36, true, 0, -40); },
+  cta: { word: "STEP", t0: n(57.96), t1: n(58.7), line1: "AND I'LL", line2: "SHOW YOU" },
+  SC: [[HK, n(3.7), "notbig", 0], [n(3.35), n(13.4), "lower", 1], [n(13.05), n(25.3), "book", 1], [n(24.95), n(37.1), "break", 1], [n(36.75), n(42.9), "rule", 1], [n(42.55), n(50.2), "tuesday", 1], [n(49.85), n(58.0), "app", 1], [n(57.65), P0, "cta", 1]],
+  OV: {
+    notbig: function (t, A) { var U = window.U; U.popChip("YOUR GOAL", A.mt, t, n(.3), 36, true, 0, -40); U.popChip("YOUR STEP", A.big, t, n(2.6), 36, false, 0, -50); },
+    lower: function (t, A) { var U = window.U; U.popChip("TOO HEAVY?", [540, 400], t, n(4.5), 40, false, n(6.3)); U.popChip("SMALLER DREAM", A.mt, t, n(7.7), 34, false, n(9.6), -40); U.popChip("SAFER TARGET", A.tg, t, n(8.8), 34, false, n(9.9), -30);
+      U.popChip("THE DREAM WAS FINE", A.mt, t, n(10.3), 36, true, 0, -40); U.popChip("THE STEP WAS THE PROBLEM", A.big, t, n(11.8), 34, false, 0, -50); },
+    book: function (t, A) { var U = window.U; U.popChip("GREAT.", [540, 400], t, n(18.5), 44, false, n(20.6)); U.popChip("OPEN. STARE. CLOSE.", A.lap, t, n(21.2), 36, false, 0, 120); U.popChip("EVERY DAY", [540, 1250], t, n(23.9), 38, true); },
+    break: function (t, A) { var U = window.U; U.popChip("BREAK IT", [540, 380], t, n(25.6), 44, true, n(27.2)); U.popChip("CHAPTERS", [540, 380], t, n(27.4), 40, false, n(28.8)); U.popChip("SCENES", [540, 380], t, n(29.4), 40, false, n(30.7)); U.popChip("ONE PAGE", [540, 380], t, n(31.4), 44, true);
+      U.popChip("TONIGHT", A.moon, t, n(36.0), 34, false, 0, 70); },
+    rule: function (t, A) { var U = window.U; U.popChip("CAN'T DO IT TODAY?", A.blk, t, n(39.0), 36, false, n(40.9), 60); U.popChip("NOT A STEP YET", A.blk, t, n(41.0), 38, true, n(42.0), 60); U.popChip("KEEP BREAKING IT", A.blk, t, n(42.0), 38, true, 0, 60); },
+    tuesday: function (t, A) { var U = window.U; U.popChip("NOT BECAUSE IT'S BIG", [540, 380], t, n(43.5), 38, false, n(45.6)); U.popChip("STEPS YOU CAN TAKE", [540, 380], t, n(46.3), 40, true); }
+  }
+};
+})();
+</script>
+<script src="../choices-series/engine/lib3d.js"></script>
+<script src="../choices-series/engine/film-base.js"></script>
+</body></html>
