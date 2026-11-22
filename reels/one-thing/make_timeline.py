@@ -1,6 +1,6 @@
 # word timings from the owner's ElevenLabs take -> timeline.js (W words, subs), audio.wav with HK s of hook silence in front
 import json, re, subprocess
-HK = 2.6
+HK = 3.0
 a = json.load(open("asr/take.json"))
 W = []
 for s in a["segments"]:
@@ -25,7 +25,7 @@ for w in W:
     if re.search(r"[.?!,]$", w[0]) and len(" ".join(x[0] for x in cur)) > 10: flush(); cur = []
 flush()
 for i in range(len(subs) - 1): subs[i][1] = min(subs[i][1], subs[i + 1][0])
-TOT = 75.0
+TOT = 76.0
 open("timeline.js", "w").write("var TL = " + json.dumps({"hk": HK, "total": TOT, "words": W, "subs": subs}) + ";\n")
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "take.mp3", "-af", f"adelay={int(HK*1000)},apad", "-t", str(TOT), "-ar", "44100", "-ac", "1", "audio.wav"], check=True)
 print(len(W), "words", len(subs), "subs"); [print(s) for s in subs]

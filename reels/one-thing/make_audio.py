@@ -1,6 +1,6 @@
 # "One thing": owner's ElevenLabs voice (audio.wav, hook gap in front) + real Pixabay effects -> audio_mixed.mp3. No music.
 import os, subprocess, numpy as np, soundfile as sf
-D = os.path.dirname(os.path.abspath(__file__)); SR = 44100; HK = 2.6; TOT = 75.0
+D = os.path.dirname(os.path.abspath(__file__)); SR = 44100; HK = 3.0; TOT = 76.0
 def n(x): return x + HK
 fx = np.zeros(int((TOT + 1) * SR))
 def snd(name, start=0.0, dur=None, fin=.02, fout=.3):
@@ -13,13 +13,16 @@ def put(x, t, g):
     if k > 0: fx[j:j + k] += x[:k] * g
 POP = lambda t, g=.15: put(snd("pop", 0, .5, .003, .15), t, g)
 WH = lambda t: put(snd("whoosh2", 0, 1.2, .005, .3), t - .2, .18)
-# --- hook: drone + heartbeat under the slow-mo swing, 0.2 s of silence, smash
-put(snd("drone", 0, 2.45, .05, .25), 0, .22)
-put(snd("heartbeat", 0, 2.42, .01, .1), 0, .28)
-put(snd("slowwhoosh", 0, 2.3, .05, .5), .1, .16)
-put(snd("impact", 0, 1.6, .002, .8), 2.6, .30)
+# --- hook: real-speed swing, speed ramp into slow motion (0.30-0.64), heartbeat, freeze at 2.85, smash at 3.0
+put(snd("heavyswing", 0, 1.0, .005, .3), 0.0, .26)
+put(snd("warp", 0, 2.6, .01, 1.0), 0.26, .30)
+put(snd("subboom", 0, 2.5, .005, 1.2), 0.30, .22)
+put(snd("drone", 0, 2.5, .3, .25), 0.35, .20)
+put(snd("heartbeat", 0, 2.0, .01, .15), 0.85, .30)
+put(snd("slowwhoosh", 0, 2.2, .3, .4), 0.6, .10)
+put(snd("kick", 0, 1.2, .002, .6), 3.0, .30); put(snd("boulder", 0, 1.6, .002, .6), 3.0, .26)
 # --- one thing
-for i in range(6): POP(2.75 + i * .12, .12)
+for i in range(6): POP(HK + .15 + i * .12, .12)
 put(snd("swipe", 0, .9, .005, .2), n(2.2), .14); put(snd("risershort", 0, 1.0, .05, .3), n(3.4), .12); POP(n(3.6), .18)
 POP(n(5.0), .16)
 # --- graph
@@ -62,9 +65,12 @@ for i in range(3): POP(n(63.0) + i * .45, .14)
 for i in range(10): put(snd("check", 0, .5, .003, .1), n(65.4) + i * .11, .12)
 # --- CTA
 WH(n(66.85)); put(snd("typing", 1.0, .45, .02, .08), n(67.56), .16); put(snd("send", 0, 1.1, .01, .3), n(68.12), .24)
-# --- payoff: hit 100, the rock splits
-t0 = n(69.95); put(snd("slowwhoosh", 0, .5, .02, .2), t0 - .25, .14)
-put(snd("impact", 0, 1.8, .002, .8), t0 + .2, .26); put(snd("rockbreak", 0, 2.0, .002, .6), t0 + .2, .30); put(snd("rocksmall", .1, 1.4, .01, .5), t0 + .5, .14)
+# --- payoff: slow-mo resumes, ramps to real time, hit #100 at P0 + 0.42, the boulder splits
+P0 = n(69.95); HIT = P0 + .42
+put(snd("heavyswing", 0, .8, .005, .3), HIT - .38, .22)
+put(snd("kick", 0, 1.2, .002, .6), HIT, .30); put(snd("boulder", 0, 2.0, .002, .8), HIT, .30)
+put(snd("rocksmash", 3.95, 2.4, .002, 1.0), HIT, .26); put(snd("subboom", 0, 2.6, .002, 1.2), HIT, .24)
+put(snd("debris", 1.0, 2.4, .002, 1.0), HIT + .05, .16)
 v, sr = sf.read(os.path.join(D, "audio.wav")); assert sr == SR
 vr = np.sqrt(np.mean(v[np.abs(v) > 1e-3] ** 2)); out = np.zeros(max(len(v), len(fx))); out[:len(v)] += v; out[:len(fx)] += fx * vr
 out = out[: int(TOT * SR)]; out /= max(1, np.abs(out).max() / .95)

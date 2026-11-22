@@ -1,6 +1,6 @@
 # One thing (choices series #1)
 
-**File:** `video.mp4`, 1080x1920, 75 s. Voice + sound effects only, no music (add Instagram audio in the app).
+**File:** `video.mp4`, 1080x1920, 76 s. Voice + sound effects only, no music (add Instagram audio in the app).
 **Post:** evening slot, 19:30-20:30 IST. Not scheduled until Sanyam says so.
 
 ## Caption
@@ -29,13 +29,13 @@ Comment ONE and I'll send you how to start 👇
 > What's your one thing? Reply and I'll help you find the first step 🙂
 
 ## Key moments (for lining up Instagram music)
-- 0.0-2.6 slow-mo hammer swing (drone + heartbeat), smash cut at **2.6**
+- 0.0-0.3 real-speed swing, 0.3-0.64 speed ramp + crash zoom, slow-mo to 2.85, freeze, smash cut at **3.0**
 - 12.9 guitar story starts
 - 27.9 "Congratulations!" (confetti), 31.1 "VERY CONSISTENT" stamp
 - 39.0 "On day 11..." turn, 49.7 "On paper": 10 ticks
 - 56.8 the question band (TODAY / LET IT WAIT)
 - 61.7 Dmyor app, 70.0 CTA "COMMENT ONE"
-- **72.75 hit #100, the rock splits** (loops back to the hook)
+- **73.4 hit #100, the boulder splits** (3D) (loops back to the hook)
 
 ## Credits
 - **Voice:** Sanyam's ElevenLabs take.

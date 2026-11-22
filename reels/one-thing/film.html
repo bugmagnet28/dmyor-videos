@@ -11,6 +11,8 @@ canvas{display:block;width:100vw;height:100vh;object-fit:contain}
 <canvas id="c" width="1080" height="1920"></canvas>
 <button id="playBtn">Play</button>
 <script src="timeline.js"></script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="hook3d.js"></script>
 <script>
 // "One thing" (choices series #1). Fully animated line art. Hook: stone cutter's 100th swing, smash cut before impact; payoff at the end.
 (function () {
@@ -33,9 +35,11 @@ function text(s, x, y, sz, col, wt, align, alpha) { X.save(); X.font = font(sz, 
 function tone(s, x, y, sz, wt, alpha) { X.save(); X.font = font(sz, wt); var parts = s.split("*"), w = X.measureText(parts.join("")).width, cx = x - w / 2; X.textAlign = "left"; X.textBaseline = "middle"; X.globalAlpha *= alpha == null ? 1 : alpha;
   parts.forEach(function (p, i) { X.fillStyle = i % 2 ? DSAGE : INK; X.fillText(p, cx, y); cx += X.measureText(p).width; }); X.restore(); }
 function rr(x, y, w, h, r) { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); }
-function pl(pts, w, col, close, fill) { X.beginPath(); X.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) X.lineTo(pts[i][0], pts[i][1]); if (close) X.closePath(); if (fill) { X.fillStyle = fill; X.fill(); } if (w) { X.lineWidth = w; X.strokeStyle = col || INK; X.lineJoin = "round"; X.lineCap = "round"; X.stroke(); } }
-function boxS(x, y, w, h, lw, fill, r) { rr(x, y, w, h, r || 0); if (fill) { X.fillStyle = fill; X.fill(); } if (lw) { X.lineWidth = lw; X.strokeStyle = INK; X.stroke(); } }
-function circS(x, y, r, lw, fill, col) { X.beginPath(); X.arc(x, y, Math.max(0, r), 0, 7); if (fill) { X.fillStyle = fill; X.fill(); } if (lw) { X.lineWidth = lw; X.strokeStyle = col || INK; X.stroke(); } }
+var BF = 0; function jit(x, y, k) { return (hash(Math.round(x) * .131 + Math.round(y) * .717 + BF * 3.1 + k) - .5) * 2.6; }
+function pl(pts, w, col, close, fill) { if (fill == "#FFFFFF" && w) { X.save(); X.beginPath(); X.moveTo(pts[0][0] + 9, pts[0][1] + 11); for (var i = 1; i < pts.length; i++) X.lineTo(pts[i][0] + 9, pts[i][1] + 11); X.closePath(); X.fillStyle = "rgba(60,52,40,.13)"; X.fill(); X.restore(); }
+  X.beginPath(); X.moveTo(pts[0][0] + jit(pts[0][0], pts[0][1], 0), pts[0][1] + jit(pts[0][0], pts[0][1], 1)); for (var i = 1; i < pts.length; i++) X.lineTo(pts[i][0] + jit(pts[i][0], pts[i][1], 0), pts[i][1] + jit(pts[i][0], pts[i][1], 1)); if (close) X.closePath(); if (fill) { X.fillStyle = fill; X.fill(); } if (w) { X.lineWidth = w; X.strokeStyle = col || INK; X.lineJoin = "round"; X.lineCap = "round"; X.stroke(); } }
+function boxS(x, y, w, h, lw, fill, r) { if (fill == "#FFFFFF" && lw >= 4) { rr(x + 10, y + 12, w, h, r || 0); X.fillStyle = "rgba(60,52,40,.13)"; X.fill(); } rr(x, y, w, h, r || 0); if (fill) { X.fillStyle = fill; X.fill(); } if (lw) { X.lineWidth = lw; X.strokeStyle = INK; X.stroke(); } }
+function circS(x, y, r, lw, fill, col) { if (fill == "#FFFFFF" && lw >= 6 && r > 20) { X.beginPath(); X.arc(x + 8, y + 10, r, 0, 7); X.fillStyle = "rgba(60,52,40,.13)"; X.fill(); } X.beginPath(); X.arc(x, y, Math.max(0, r), 0, 7); if (fill) { X.fillStyle = fill; X.fill(); } if (lw) { X.lineWidth = lw; X.strokeStyle = col || INK; X.stroke(); } }
 function camOn(z, cx, cy) { X.translate(cx, cy); X.scale(z, z); X.translate(-cx, -cy); }
 function scaleAt(x, y, s) { X.translate(x, y); X.scale(s, s); X.translate(-x, -y); }
 // light chip: white fill, black outline, black text
@@ -86,32 +90,21 @@ function rock(split, rot) {
     X.beginPath(); X.moveTo(pts[0][0], pts[0][1]); pts.forEach(function (p) { X.lineTo(p[0], p[1]); }); X.closePath(); X.clip(); body(); pl(CRACK, 11); X.restore(); });
 }
 var DUST = []; for (var i = 0; i < 26; i++) DUST.push([hash(i * 5.3) * W, 500 + hash(i * 9.1) * 1100, 2 + hash(i * 2.7) * 5, hash(i * 7.7)]);
+var P0 = n(69.95);
+function hookText(a) { X.save(); X.shadowColor = "rgba(0,0,0,.6)"; X.shadowBlur = 24; X.font = font(70, 800); X.textAlign = "center"; X.textBaseline = "middle"; X.globalAlpha = a;
+  X.fillStyle = "#FFFFFF"; X.fillText("ALL YOU HAVE TO DO IS", W / 2, 250); var l2a = "GET GOOD AT ", l2b = "ONE THING.", w1 = X.measureText(l2a).width, w2 = X.measureText(l2b).width, x0 = W / 2 - (w1 + w2) / 2;
+  X.textAlign = "left"; X.fillText(l2a, x0, 340); X.fillStyle = "#B9D3BF"; X.fillText(l2b, x0 + w1, 340); X.restore(); }
+function hitChip(num, k) { X.save(); scaleAt(540, 450, k); X.font = font(40, 800); var s = "HIT #" + num, w = X.measureText(s).width + 70; rr(540 - w / 2, 412, w, 76, 38); X.fillStyle = "rgba(255,255,255,.95)"; X.fill();
+  circS(540 - w / 2 + 30, 450, 8, 0, DSAGE); X.restore(); X.save(); scaleAt(540, 450, k); text(s, 552, 452, 40, INK, 800); X.restore(); }
 function hook(t, pay) {
-  X.fillStyle = PAPER; X.fillRect(0, 0, W, H);
-  var beats = [.05, .25, 1.05, 1.25, 2.05, 2.25], pulse = 0; if (!pay) beats.forEach(function (b) { pulse += Math.exp(-Math.pow((t - b) / .07, 2)); });
-  var t0 = pay ? n(69.95) : 0, hitT = t0 + .2, z = pay ? 1.22 : 1 + .2 * eout(seg(t, 0, 2.6)) + .015 * pulse, shake = pay ? 18 * Math.exp(-(t - hitT) * 6) * (t > hitT ? 1 : 0) : 0;
-  X.save(); X.translate(shake * Math.sin(t * 90), shake * Math.cos(t * 77)); camOn(z, 600, 1080);
-  pl([[-200, 1420], [1300, 1420]], 8); for (var g = 0; g < 9; g++) pl([[80 + g * 120, 1440 + (g % 2) * 14], [120 + g * 120, 1440 + (g % 2) * 14]], 4, GREY);
-  DUST.forEach(function (d) { var y = d[1] - (t * 18 + d[3] * 40) % 300; X.save(); X.globalAlpha = .35; circS(d[0] + 12 * Math.sin(t + d[3] * 6), y, d[2], 0, GREY); X.restore(); });
-  var split = pay ? 90 * eout(seg(t, hitT, hitT + .9)) : 0, rot = pay ? 7 * eout(seg(t, hitT, hitT + .9)) : 0;
-  rock(split, rot);
-  if (!split) { var ck = pay ? 1 : .55 + .35 * seg(t, 0, 2.4); X.save(); crackPath(ck, 4 + 2.5 * Math.max(pulse, 0)); X.restore(); }
-  // hammer: fast at first, then slow motion as it closes in; stops a hair before impact
-  var th; if (!pay) { var k = seg(t, 0, 2.5); th = lerp(-108, -143.5, 1 - Math.pow(1 - k, 4)); } else th = t < hitT ? lerp(-141, -147, seg(t, t0, hitT)) : -147 + 6 * eout(seg(t, hitT, hitT + .6));
-  if (!pay) [.09, .06, .03].forEach(function (d, i) { var k2 = seg(t - d * 3, 0, 2.5), th2 = lerp(-108, -143.5, 1 - Math.pow(1 - k2, 4)); X.save(); X.globalAlpha = .1 + .05 * i; hammer(th2, 1); X.restore(); });
-  hammer(th, 1);
-  if (pay && t > hitT) { for (var i = 0; i < 18; i++) { var dt = t - hitT, an = rad(-160 + 140 * hash(i * 3.3)), v = 500 + 700 * hash(i * 8.1), px = 610 + Math.cos(an) * v * dt, py = 860 + Math.sin(an) * v * dt + 1400 * dt * dt; X.save(); X.globalAlpha = 1 - seg(dt, .5, 1.2); X.translate(px, py); X.rotate(dt * 8 + i); pl([[-12, -8], [12, -4], [2, 12]], 5, INK, true, "#FFFFFF"); X.restore(); } }
-  X.restore();
-  // counter + hook text (frame 0 readable)
-  var hit = pay && t > hitT ? 100 : 99; X.save(); var ck2 = pay && t > hitT ? back(seg(t, hitT, hitT + .3)) : 1; scaleAt(540, 560, ck2); chip("HIT #" + hit, 540, 560, 1, 46, true); X.restore();
-  tone("ALL YOU HAVE TO DO IS", W / 2, 300, 66, 800); tone("GET GOOD AT *ONE THING.*", W / 2, 386, 66, 800);
-  if (pay) { var f = 1 - seg(t, hitT, hitT + .25); if (f > 0 && t > hitT) { X.fillStyle = "rgba(255,255,255," + f + ")"; X.fillRect(0, 0, W, H); } }
+  if (!pay) { HOOK3D.draw(X, Math.min(t, HOOK3D.FREEZE + .1), "hook"); hookText(1); hitChip(99, 1); return; }
+  var p = t - P0; HOOK3D.draw(X, p, "pay"); hookText(1); var hit = p > HOOK3D.PHIT; hitChip(hit ? 100 : 99, hit ? back(seg(p, HOOK3D.PHIT, HOOK3D.PHIT + .3)) : 1);
 }
 
 // ---------- scenes ----------
 function sONE(t) { // icons, all but one fall away
   var fall = sm(t, n(2.18), n(2.9)), cx = 540, cy = 930;
-  ICONS.forEach(function (f, i) { var an = rad(-90 + i * 60), r = 330, x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r, k = pop(t, 2.75 + i * .12);
+  ICONS.forEach(function (f, i) { var an = rad(-90 + i * 60), r = 330, x = cx + Math.cos(an) * r, y = cy + Math.sin(an) * r, k = pop(t, HK + .15 + i * .12);
     if (i == 0) { x = lerp(x, cx, fall); y = lerp(y, cy + 20, fall); f(x, y, cl(k, 0, 1.2) * (1 + .7 * fall), 1); return; }
     var a = cl(k, 0, 1) * (1 - fall); if (a <= 0) return; X.save(); X.translate(0, 260 * fall * fall); f(x, y, cl(k, 0, 1.2), a); X.restore(); });
   var rk = sm(t, n(3.55), n(4.2)); if (rk > 0) { X.save(); X.beginPath(); X.arc(cx, cy + 20, 270, -Math.PI / 2, -Math.PI / 2 + rk * Math.PI * 2); X.lineWidth = 10; X.strokeStyle = DSAGE; X.lineCap = "round"; X.stroke(); X.restore(); }
@@ -256,24 +249,31 @@ function sCTA(t) {
   text("dmyor", W / 2, 1300, 56, INK, 800, "center", sm(t, n(68.6), n(69.0)) * .9);
 }
 // scene list: [t0, t1, fn, slideIn]
-var SC = [[2.6, n(6.85), sONE, 0], [n(6.5), n(10.2), sGRAPH, 1], [n(9.85), n(20.95), sGUITAR, 1], [n(20.6), n(30.4), sSARC, 1], [n(30.05), n(36.3), sTIME, 1],
+var SC = [[HK, n(6.85), sONE, 0], [n(6.5), n(10.2), sGRAPH, 1], [n(9.85), n(20.95), sGUITAR, 1], [n(20.6), n(30.4), sSARC, 1], [n(30.05), n(36.3), sTIME, 1],
   [n(35.95), n(50.1), sHEAD, 1], [n(49.75), n(58.85), sMEASURE, 1], [n(58.5), n(67.2), sAPP, 1], [n(66.85), n(69.95), sCTA, 1]];
-var SL = .35;
+var SL = .38;
+var PT = (function () { var c = document.createElement("canvas"); c.width = W; c.height = H; var g = c.getContext("2d"); g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+  var d = g.getImageData(0, 0, W, H), D = d.data; for (var i = 0; i < D.length; i += 4) { var v = (hash(i * .00731) - .5) * 9; D[i] += v; D[i + 1] += v; D[i + 2] += v - 1; } g.putImageData(d, 0, 0);
+  g.globalAlpha = .05; g.strokeStyle = "#6b6252"; g.lineWidth = 1; for (var i = 0; i < 900; i++) { var x = hash(i * 3.7) * W, y = hash(i * 5.1) * H, a = hash(i * 9.3) * 6.28, l = 6 + hash(i * 2.2) * 22; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + 4, y + Math.sin(a) * l * .5 - 3, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  var vg = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, H * .8); vg.addColorStop(0, "rgba(90,80,60,0)"); vg.addColorStop(1, "rgba(90,80,60,.16)"); g.globalAlpha = 1; g.fillStyle = vg; g.fillRect(0, 0, W, H); return c; })();
+var SB = document.createElement("canvas"); SB.width = W; SB.height = H; var SBX = SB.getContext("2d"), MAINX = X;
 function caption(t) {
-  if (t < 2.6 || t > n(67.3) || (t > n(55.7) && t < n(58.7))) return;
+  if (t < HK || t > n(67.3) || (t > n(55.7) && t < n(58.7))) return;
   for (var i = TL.subs.length - 1; i >= 0; i--) { var s = TL.subs[i]; if (t >= s[0] && t < s[1]) {
       var a = sm(t, s[0], s[0] + .1) * (1 - sm(t, s[1] - .08, s[1])); X.font = font(50, 800); var w = X.measureText(s[2]).width;
       X.save(); X.globalAlpha = a * .8; rr(W / 2 - w / 2 - 26, 1453, w + 52, 84, 18); X.fillStyle = "#111111"; X.fill(); X.restore(); text(s[2], W / 2, 1497, 50, "#FFFFFF", 800, "center", a); return; } }
 }
 function border() { var m = 30; X.save(); rr(m, m, W - 2 * m, H - 2 * m, 26); X.lineWidth = 3; X.strokeStyle = "rgba(17,17,17,.22)"; X.stroke(); X.restore(); }
 function frame(t) {
-  T = t; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.fillStyle = PAPER; X.fillRect(0, 0, W, H);
-  if (t < 2.6) hook(t, false);
-  else if (t >= n(69.95)) hook(t, true);
-  else SC.forEach(function (s) { if (t < s[0] || t > s[1]) return; var inK = s[3] ? eio(seg(t, s[0], s[0] + SL)) : 1, outK = eio(seg(t, s[1] - SL, s[1]));
-    X.save(); X.translate(W * (1 - inK) - W * outK, 0); X.fillStyle = PAPER; X.fillRect(0, 0, W, H); camOn(zin(s[0], s[1], t, .06), 540, 960); s[2](t); X.restore(); });
+  T = t; BF = Math.floor(t * 8); X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.fillStyle = PAPER; X.fillRect(0, 0, W, H);
+  if (t < HK) hook(t, false);
+  else if (t >= P0) hook(t, true);
+  else { X.drawImage(PT, 0, 0); SC.forEach(function (s) { if (t < s[0] || t > s[1]) return; var pi = s[3] ? seg(t, s[0], s[0] + SL) : 1, po = seg(t, s[1] - SL, s[1]), inK = eio(pi), outK = eio(po);
+    X = SBX; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.drawImage(PT, 0, 0); X.save(); camOn(zin(s[0], s[1], t, .1), 540, 960); X.translate(540, 960); X.rotate(rad(.5 * Math.sin((t - s[0]) * .7))); X.translate(-540, -960); s[2](t); X.restore(); X = MAINX;
+    var off = W * (1 - inK) - W * outK, vel = Math.max(s[3] ? Math.sin(Math.PI * pi) : 0, Math.sin(Math.PI * po));
+    if (vel < .04) X.drawImage(SB, off, 0); else { var N = 7; for (var i = 0; i < N; i++) { X.globalAlpha = 1 / (i + 1); X.drawImage(SB, off + (i / (N - 1) - .5) * 150 * vel, 0); } X.globalAlpha = 1; } }); }
   // smash cut flash out of the hook
-  var f = t >= 2.6 ? 1 - seg(t, 2.6, 2.85) : 0; if (f > 0) { X.fillStyle = "rgba(17,17,17," + f + ")"; X.fillRect(0, 0, W, H); }
+  var f = t >= HK && t < P0 ? 1 - seg(t, HK, HK + .22) : 0; if (f > 0) { X.fillStyle = "rgba(255,255,255," + f + ")"; X.fillRect(0, 0, W, H); }
   border(); caption(t);
 }
 window.__duration = DUR;

@@ -8,3 +8,10 @@
 - guitarbad.mp3: "guitar pluck" by freesound_community
 - check.mp3: "pencil_check_mark_1" by freesound_community
 - slowwhoosh.mp3: "Whoosh Radio Slow Pass" by SoundReality
+- heavyswing.mp3: "Heavy greatsword slash in the air (2)" by Yodguard
+- boulder.mp3: "Boulder Impact" by DRAGON-STUDIO
+- rocksmash.mp3: "Rock Smash" by freesound_community
+- debris.mp3: "Cinematic Debris Impact Transition SFX" by Liecio
+- subdrop.mp3: "Deep Sub Drop" by DRAGON-STUDIO
+- subboom.mp3: "Deep Sub Boom" by ZenoWaves
+- kick.mp3: "Low Thumpy Kick Reverb Hit" by Black_Kumizhi
