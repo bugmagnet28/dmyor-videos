@@ -42,6 +42,13 @@ The owner liked the hook (a line-drawn city whose street folds up into the sky) 
   - a clock runs backwards;
   - the viewer's own phone screen is shown and then changes;
   - two versions of the same person side by side.
+- **Anticipation hooks (owner 2026-11-22, preferred):**
+  - Show something about to happen, in a slow-mo close-up: two bullets about to collide, a hammer about to strike, a tower tipping.
+  - SMASH cut just before impact (about 2.5 s), and the video opens out of that moment.
+  - The final shot completes the action, so the reel loops.
+  - Sound: drone plus heartbeat under the build, 0.2 s of silence, then the impact.
+  - See `reels/choices-series/scripts.md`.
+- **Sarcasm:** one or two deadpan lines per script that sound dumb but are logically right, for example "Falling in the same hole three times isn't bad luck. It's a subscription."
 - Never open with a greeting, the logo, a slow fade-in or backstory.
 - **Re-hook** about every 8-10 s with a new visual turn: a split, a reveal, a diagram, a jump in scale.
 - Write 3 hook options (text + visual) in the visual map and pick the strongest. Show Sanyam the options when he hasn't written the hook himself.
