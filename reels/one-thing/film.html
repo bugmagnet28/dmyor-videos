@@ -13,6 +13,7 @@ canvas{display:block;width:100vw;height:100vh;object-fit:contain}
 <script src="../../node_modules/three/build/three.min.js"></script>
 <script src="assets/gltfloader.js"></script>
 <script src="assets/xbot.js"></script>
+<script src="assets/michelle.js"></script>
 <script src="hook3d.js"></script>
 <script src="world3d.js"></script>
 <script>
@@ -49,8 +50,18 @@ function hookText(a) { X.save(); X.shadowColor = "rgba(10,20,60,.55)"; X.shadowB
   X.fillStyle = "#FFFFFF"; X.fillText("ALL YOU HAVE TO DO IS", W / 2, 250); var l2a = "GET GOOD AT ", l2b = "ONE THING.", w1 = X.measureText(l2a).width, w2 = X.measureText(l2b).width, x0 = W / 2 - (w1 + w2) / 2;
   X.textAlign = "left"; X.fillText(l2a, x0, 340); X.fillStyle = LSAGE; X.fillText(l2b, x0 + w1, 340); X.restore(); }
 function hitChip(num, k) { X.save(); scaleAt(540, 450, k); chip("HIT #" + num, 540, 450, 1, 38, true); X.restore(); }
+function portal(t, hk) { var P = HOOK3D.crackScreen(), k = Math.pow(seg(t, hk + .08, HK), 2.2), cx = 0, cy = 0; P.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= P.length; cy /= P.length;
+  var w = lerp(4, 60, k), sc = lerp(1, 14, k * k), L = [], Rr = [];
+  for (var i = 0; i < P.length; i++) { var a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, ww = w * Math.sin(Math.PI * (i + .5) / P.length);
+    L.push([P[i][0] + nx * ww, P[i][1] + ny * ww]); Rr.push([P[i][0] - nx * ww, P[i][1] - ny * ww]); }
+  var poly = L.concat(Rr.reverse()).map(function (p) { return [cx + (p[0] - cx) * sc, cy + (p[1] - cy) * sc]; });
+  var A = WORLD.render("one", HK), B = BUF[0]; B.x.setTransform(1, 0, 0, 1, 0, 0); B.x.filter = "saturate(1.12) contrast(1.06)"; B.x.drawImage(WORLD.canvas, 0, 0); B.x.filter = "none";
+  X.save(); X.beginPath(); poly.forEach(function (p, i) { if (i) X.lineTo(p[0], p[1]); else X.moveTo(p[0], p[1]); }); X.closePath();
+  X.shadowColor = "rgba(255,240,190,1)"; X.shadowBlur = 60; X.fillStyle = "#FFF2B8"; X.fill(); X.shadowColor = "transparent"; X.clip(); X.drawImage(B.c, 0, 0);
+  X.fillStyle = "rgba(255,242,184," + (1 - k) * .7 + ")"; X.fillRect(0, 0, W, H); X.restore(); }
 function hook(t, pay) {
-  if (!pay) { HOOK3D.draw(X, Math.min(t, HOOK3D.FREEZE + .1), "hook"); hookText(1); hitChip(99, 1); return; }
+  if (!pay) { HOOK3D.draw(X, t, "hook"); var hk = HOOK3D.HITT, ta = 1 - sm(t, hk + .1, hk + .3); hookText(ta); hitChip(99, t > hk ? back(seg(t, hk, hk + .3)) * ta : 1);
+    if (t > hk + .08) portal(t, hk); return; }
   var p = t - P0; HOOK3D.draw(X, p, "pay"); hookText(1); var hit = p > HOOK3D.PHIT; hitChip(hit ? 100 : 99, hit ? back(seg(p, HOOK3D.PHIT, HOOK3D.PHIT + .3)) : 1);
 }
 
@@ -111,7 +122,7 @@ function frame(t) {
       var A = WORLD.render(s[2], t); X = B.x; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = "saturate(1.12) contrast(1.06)"; X.drawImage(WORLD.canvas, 0, 0); X.filter = "none"; OV[s[2]](t, A); X = MAIN;
       var off = W * (1 - inK) - W * outK, vel = Math.max(s[3] ? Math.sin(Math.PI * pi) : 0, Math.sin(Math.PI * po));
       if (vel < .04) X.drawImage(B.c, off, 0); else { var N = 7; for (var i = 0; i < N; i++) { X.globalAlpha = 1 / (i + 1); X.drawImage(B.c, off + (i / (N - 1) - .5) * 160 * vel, 0); } X.globalAlpha = 1; } }); grade(t); }
-  var f = t >= HK && t < P0 ? 1 - seg(t, HK, HK + .22) : 0; if (f > 0) { X.fillStyle = "rgba(255,255,255," + f + ")"; X.fillRect(0, 0, W, H); }
+  var f = 0; if (f > 0) { X.fillStyle = "rgba(255,255,255," + f + ")"; X.fillRect(0, 0, W, H); }
   border(); caption(t);
 }
 window.__duration = DUR;

@@ -13,14 +13,16 @@ def put(x, t, g):
     if k > 0: fx[j:j + k] += x[:k] * g
 POP = lambda t, g=.15: put(snd("pop", 0, .5, .003, .15), t, g)
 WH = lambda t: put(snd("whoosh2", 0, 1.2, .005, .3), t - .2, .18)
-# --- hook: real-speed swing, speed ramp into slow motion (0.30-0.64), heartbeat, freeze at 2.85, smash at 3.0
+# --- hook: real-speed swing, speed ramp into slow motion, snaps back for hit #99 at 2.55, light from the crack, dive inside
 put(snd("heavyswing", 0, 1.0, .005, .3), 0.0, .26)
-put(snd("warp", 0, 2.6, .01, 1.0), 0.26, .30)
-put(snd("subboom", 0, 2.5, .005, 1.2), 0.30, .22)
-put(snd("drone", 0, 2.5, .3, .25), 0.35, .20)
-put(snd("heartbeat", 0, 2.0, .01, .15), 0.85, .30)
-put(snd("slowwhoosh", 0, 2.2, .3, .4), 0.6, .10)
-put(snd("kick", 0, 1.2, .002, .6), 3.0, .30); put(snd("boulder", 0, 1.6, .002, .6), 3.0, .26)
+put(snd("warp", 0, 2.4, .01, 1.0), 0.26, .30)
+put(snd("subboom", 0, 2.0, .005, 1.0), 0.30, .22)
+put(snd("drone", 0, 2.0, .3, .3), 0.35, .20)
+put(snd("heartbeat", 0, 1.45, .01, .15), 0.85, .30)
+put(snd("heavyswing", 0, .5, .005, .2), 2.2, .24)
+put(snd("kick", 0, 1.0, .002, .5), 2.55, .30); put(snd("boulder", 0, 1.2, .002, .5), 2.55, .28); put(snd("rocksmall", 0, .8, .003, .3), 2.6, .18)
+put(snd("shimmer", 0, 1.2, .05, .4), 2.62, .18); put(snd("whoosh", 0, 1.0, .05, .3), 2.62, .26)
+put(snd("risershort", .4, .7, .05, .2), 2.7, .14)
 STEP = lambda t, g=.2: put(snd("steps", .55, .42, .005, .15), t, g)
 CHK = lambda t, g=.16: put(snd("check", 0, .5, .003, .1), t, g)
 # --- one thing: icons pop in, five fall away, ring draws, he walks in and shakes his head

@@ -76,17 +76,27 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
 
   // ---------- character (Mixamo X Bot, recoloured clay + sage joints) ----------
   var GLB = null;
-  function parseChar() { return new Promise(function (res) { var bin = Uint8Array.from(atob(XBOT_B64), function (c) { return c.charCodeAt(0); }).buffer; new GLTFLoader().parse(bin, "", function (gl) {
-    var root = gl.scene, bones = {}; root.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.material = /Joints/.test(o.name) ? M(0x06D6A0, .45) : M(0xFBFAF6, .5); } if (o.isBone) bones[o.name.replace("mixamorig", "")] = o; });
-    var mixer = new THREE.AnimationMixer(root), act = {}; gl.animations.forEach(function (a) { act[a.name] = mixer.clipAction(a); act[a.name].play(); act[a.name].setEffectiveWeight(0); });
-    res({ root: root, mixer: mixer, act: act, bones: bones }); }); }); }
+  function b64(x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }).buffer; }
+  function relQ(root, bone) { return root.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(bone.getWorldQuaternion(new THREE.Quaternion())); }
+  // a human (Mixamo "Michelle") driven by the X Bot animation rig: the hidden X Bot is animated, its bone rotations are retargeted onto the human every frame
+  function parseChar() { return new Promise(function (res) { var L = new GLTFLoader(); L.parse(b64(XBOT_B64), "", function (xb) { L.parse(b64(MICH_B64), "", function (hm) {
+    var D = xb.scene, Hm = hm.scene, DB = {}, HB = {}, order = [];
+    D.traverse(function (o) { if (o.isBone) DB[o.name] = o; });
+    Hm.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) { HB[o.name.replace("mixamorig", "")] = o; order.push(o.name); } });
+    D.updateMatrixWorld(true); Hm.updateMatrixWorld(true); var SR = {}, TR = {}; order.forEach(function (nm) { if (DB[nm]) { SR[nm] = relQ(D, DB[nm]).invert(); TR[nm] = relQ(Hm, Hm.getObjectByName(nm)); } });
+    var mixer = new THREE.AnimationMixer(D), act = {}; xb.animations.forEach(function (a) { act[a.name] = mixer.clipAction(a); act[a.name].play(); act[a.name].setEffectiveWeight(0); });
+    var drvB = {}; for (var k in DB) drvB[k.replace("mixamorig", "")] = DB[k];
+    var c = { root: Hm, bones: HB, mixer: mixer, act: act, drv: { root: D, bones: drvB } };
+    c.retarget = function () { D.updateMatrixWorld(true); Hm.updateMatrixWorld(true); var hq = Hm.getWorldQuaternion(new THREE.Quaternion());
+      order.forEach(function (nm) { var sb = DB[nm]; if (!sb) return; var tb = Hm.getObjectByName(nm), d = relQ(D, sb).multiply(SR[nm]), tw = hq.clone().multiply(d.multiply(TR[nm])), pq = tb.parent.getWorldQuaternion(new THREE.Quaternion()); tb.quaternion.copy(pq.invert().multiply(tw)); tb.updateMatrixWorld(true); }); };
+    res(c); }); }); }); }
   // o: {t, walk:[w, tw], sad:w, shake:[w, ts], agree:[w, ta]}
   function pose(c, o) { var w = { idle: 1, walk: 0, sad_pose: 0, headShake: 0, agree: 0 };
     if (o.walk) { w.walk = o.walk[0]; c.act.walk.time = (o.walk[1] % c.act.walk.getClip().duration); }
     if (o.sad) w.sad_pose = o.sad; if (o.shake) { w.headShake = o.shake[0]; c.act.headShake.time = cl(o.shake[1], 0, 2.5); } if (o.agree) { w.agree = o.agree[0]; c.act.agree.time = cl(o.agree[1], 0, 1.8); }
     w.idle = Math.max(0, 1 - w.walk - w.sad_pose - w.headShake - w.agree); c.act.idle.time = (o.t || 0) % c.act.idle.getClip().duration;
-    for (var k in c.act) c.act[k].setEffectiveWeight(w[k] || 0); c.mixer.update(0); c.root.updateMatrixWorld(true); }
-  function bendHead(c, x) { c.bones.Neck.rotateX(x * .6); c.bones.Spine2.rotateX(x * .4); c.root.updateMatrixWorld(true); }
+    for (var k in c.act) c.act[k].setEffectiveWeight(w[k] || 0); c.mixer.update(0); c.retarget(); c.root.updateMatrixWorld(true); }
+  function bendHead(c, x) { c.drv.bones.Neck.rotateX(x * .6); c.drv.bones.Spine2.rotateX(x * .4); c.retarget(); c.root.updateMatrixWorld(true); }
   function aim(bone, childPos, desired) { var p = wp(bone), v1 = childPos.clone().sub(p).normalize(), v2 = desired.clone().sub(p).normalize(); var q = new THREE.Quaternion().setFromUnitVectors(v1, v2);
     var wq = bone.getWorldQuaternion(new THREE.Quaternion()), pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()); bone.quaternion.copy(pq.invert().multiply(q.multiply(wq))); bone.updateMatrixWorld(true); }
   function ikArm(c, side, target, pole, k) { var up = c.bones[side + "Arm"], fo = c.bones[side + "ForeArm"], ha = c.bones[side + "Hand"]; c.root.updateMatrixWorld(true);
@@ -180,7 +190,7 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
         A.ouch = proj(c, gtr.localToWorld(V(0, .75, 0)).add(V(-.3, .25, 0))); A.head = proj(c, wp(C.bones.Head).add(V(-.2, .45, 0))); } }; })();
 
     // ===== S4a: the mini man walks the chart and leaves at the boring part; confetti
-    (function () { var S = stage({ bg: 0x3A86FF, disk: 2.0 }), c = cam(34), ch = chart(S), C = chars[2], conf = confetti(S); C.root.scale.setScalar(.3); S.add(C.root); C.root.traverse(function (o) { if (o.isMesh) o.material = /Joints/.test(o.name) ? M(0xFFBE0B, .45) : M(0x14213D, .5); }); ch.real(1); ch.exp(0); ch.dot.visible = false;
+    (function () { var S = stage({ bg: 0x3A86FF, disk: 2.0 }), c = cam(34), ch = chart(S), C = chars[2], conf = confetti(S); C.root.scale.setScalar(.3); S.add(C.root); ch.real(1); ch.exp(0); ch.dot.visible = false;
       var mg = guitarModel(); mg.scale.setScalar(.32); mg.position.copy(cpt(.88, real(.88))).add(V(0, .26, .1)); S.add(mg);
       SC.sarc = { S: S, c: c, u: function (t, A) { var w = seg(t, n(20.9), n(23.45)), lv = Math.max(0, t - n(23.5)), x = cl(lerp(0, .36, w) - lv * .12, -.2, 1), turn = sm(t, n(23.45), n(23.8));
         var p = cpt(Math.max(0, x), real(Math.max(0, x))).add(V(0, .03, .03)); if (x < 0) p.x = CX0 + x * CW; if (x < -.02) p.y -= 3 * Math.pow(-x - .02, 1.2) * 6;

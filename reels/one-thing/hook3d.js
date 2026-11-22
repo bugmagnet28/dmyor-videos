@@ -101,11 +101,12 @@
   var burst = new THREE.Points(bGeo, new THREE.PointsMaterial({ map: ST, size: .35, transparent: true, opacity: 0, depthWrite: false, color: lin(0xd8c8b0) })); S.add(burst);
 
   // ---- hook timing: speed ramp. s(t)=1 until 0.30, eases to 0.035 by 0.64, freeze from 2.85
-  var RAMP0 = .30, RAMP1 = .64, SLOW = .035, FREEZE = 2.85;
-  function speed(t) { if (t < RAMP0) return 1; if (t < RAMP1) { var k = (t - RAMP0) / (RAMP1 - RAMP0); k = k * k * (3 - 2 * k); return 1 + (SLOW - 1) * k; } return t < FREEZE ? SLOW * (1 - .25 * (t - RAMP1) / (FREEZE - RAMP1)) : 0; }
+  var RAMP0 = .30, RAMP1 = .64, SLOW = .035, FREEZE = 2.85, HITT = 2.55, UP0 = 2.28, UP1 = 2.46;
+  // real speed -> deep slow-mo -> snaps back to speed for the hit at HITT
+  function speed(t) { if (t < RAMP0) return 1; if (t < RAMP1) { var k = (t - RAMP0) / (RAMP1 - RAMP0); k = k * k * (3 - 2 * k); return 1 + (SLOW - 1) * k; } if (t < UP0) return SLOW; if (t < UP1) { var q = (t - UP0) / (UP1 - UP0); return SLOW + (1.3 - SLOW) * q * q; } return 1.3; }
   var TAUS = [], DT = 1 / 600; (function () { var tau = 0; for (var t = 0; t <= 3.2; t += DT) { TAUS.push(tau); tau += speed(t) * DT; } })();
   function tauAt(t) { var i = Math.max(0, Math.min(TAUS.length - 1, Math.round(t / DT))); return TAUS[i]; }
-  var TFREEZE = tauAt(FREEZE), THIT = TFREEZE * 1.012; // freeze a hair before contact
+  var THIT = tauAt(HITT), TFREEZE = tauAt(1.5);
 
   function lerp(a, b, k) { return a + (b - a) * k; }
   function sm(t, a, b) { var k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); }
@@ -123,14 +124,19 @@
   // render one sub-frame of the hook at hook-time t
   function hookScene(t) {
     T = t; rockWhole.visible = true; halves.forEach(function (h) { h.g.visible = false; }); chips.forEach(function (c) { c.m.visible = false; }); burst.material.opacity = 0;
-    var tau = tauAt(Math.min(t, FREEZE)); HAM.rotation.z = swingAngle(tau, THIT);
-    setCrack(.55 + .3 * sm(t, .6, 2.8), .007 + .0025 * Math.max(0, Math.sin(t * 7.5)));
+    var tau = tauAt(Math.min(t, HITT)); HAM.rotation.z = swingAngle(tau, THIT) - (t > HITT ? rad(5) * (1 - Math.exp(-(t - HITT) * 9)) : 0);
+    var glow = sm(t, HITT, HITT + .25); crackMat.color.copy(lin(0x0b0908)).lerp(lin(0xFFF2B8), glow);
+    setCrack(t < HITT ? .55 + .3 * sm(t, .6, 2.3) : 1, (.007 + .0025 * Math.max(0, Math.sin(t * 7.5))) * (1 + 2.2 * glow));
     var z = eio((t - RAMP0) / (RAMP1 - RAMP0 + .06)), pulse = 0;[.9, 1.1, 1.9, 2.1].forEach(function (b) { pulse += Math.exp(-Math.pow((t - b) / .06, 2)); });
     var cam = t < RAMP0 ? 0 : z; HAM.updateMatrixWorld(true); var F = V(0, .21, 0); head.localToWorld(F);
     var push = sm(t, RAMP1, FREEZE), tg = F.clone().lerp(FHIT, .55).add(V(0, .34, 0)), off = V(.95, .16, 2.3).lerp(V(.72, .06, 1.7), push), DYN = { p: tg.clone().add(off), t: tg, f: 30 };
     setCam(WIDE, DYN, cam, -.07 * cam - .03 * push, 0);
     CAM.fov -= .9 * pulse; CAM.updateProjectionMatrix();
-    dustUpdate(t * (t < RAMP0 ? 1 : .25)); R.render(S, CAM);
+    if (t > HITT) { // dive into the crack
+      var dk = Math.pow(Math.min(1, (t - HITT) / (3.0 - HITT)), 1.6), cp = CRK[2].clone(), from = CAM.position.clone(), dir = from.clone().sub(cp).normalize(), dist = from.distanceTo(cp);
+      var shake = .02 * Math.exp(-(t - HITT) * 10); CAM.position.copy(cp).addScaledVector(dir, lerp(dist, .015, dk)); CAM.position.x += shake * (hash(Math.floor(t * 60)) - .5); CAM.position.y += shake * (hash(Math.floor(t * 60) + 4) - .5);
+      CAM.fov = lerp(CAM.fov, 18, dk); CAM.updateProjectionMatrix(); CAM.up.set(Math.sin(-.1 - .25 * dk), Math.cos(-.1 - .25 * dk), 0); CAM.lookAt(cp); }
+    CAM.updateMatrixWorld(true); dustUpdate(t * (t < RAMP0 ? 1 : .25)); R.render(S, CAM);
   }
   // payoff: p seconds since start. Slow-mo resumes, ramps back to real time, contact at PHIT, the boulder splits
   var PHIT = .42;
@@ -156,7 +162,7 @@
     for (var i = 0; i < sub; i++) { var ts = t - shutter * i / sub; if (mode == "hook") hookScene(Math.max(0, ts)); else payScene(Math.max(0, ts)); AX.globalAlpha = 1 / (i + 1); AX.drawImage(cv, 0, 0); }
     AX.globalAlpha = 1; X.filter = "saturate(1.25) contrast(1.08)"; X.drawImage(ACC, 0, 0); X.filter = "none";
     // crash-zoom radial blur
-    var zb = mode == "hook" ? Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))) : 0;
+    var zb = mode == "hook" ? Math.max(Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))), Math.min(1, Math.max(0, (t - HITT) / .3)) * 1.2) : 0;
     if (zb > .02) { for (var k = 1; k <= 5; k++) { var s = 1 + .025 * k * zb; X.save(); X.globalAlpha = .16 * zb; X.translate(W / 2, H * .45); X.scale(s, s); X.translate(-W / 2, -H * .45); X.drawImage(ACC, 0, 0); X.restore(); } }
     // grade + vignette + grain
     
@@ -164,5 +170,5 @@
     X.save(); var ox = Math.floor(hash(Math.floor(t * 30)) * 256), oy = Math.floor(hash(Math.floor(t * 30) + 3) * 256); X.fillStyle = X.createPattern(GR, "repeat"); X.translate(-ox, -oy); X.fillRect(ox, oy, W, H); X.restore();
     if (mode == "pay" && t > PHIT) { var f = Math.exp(-(t - PHIT) * 9); X.fillStyle = "rgba(255,248,235," + f + ")"; X.fillRect(0, 0, W, H); }
   }
-  window.HOOK3D = { dbg: function (t) { hookScene(t); var v = new THREE.Vector3(0, .21, 0); head.localToWorld(v); return { AHIT: AHIT * 180 / Math.PI, ang: HAM.rotation.z * 180 / Math.PI, face: [v.x, v.y, v.z], tau: tauAt(t), THIT: THIT, crk: CRK.length }; }, draw: draw, PHIT: PHIT, FREEZE: FREEZE, ready: true };
+  window.HOOK3D = { HITT: HITT, crackScreen: function () { return CRK.map(function (p) { var v = p.clone().project(CAM); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }); }, dbg: function (t) { hookScene(t); var v = new THREE.Vector3(0, .21, 0); head.localToWorld(v); return { AHIT: AHIT * 180 / Math.PI, ang: HAM.rotation.z * 180 / Math.PI, face: [v.x, v.y, v.z], tau: tauAt(t), THIT: THIT, crk: CRK.length }; }, draw: draw, PHIT: PHIT, FREEZE: FREEZE, ready: true };
 })();
