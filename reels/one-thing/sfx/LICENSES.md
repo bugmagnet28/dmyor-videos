@@ -15,3 +15,13 @@
 - subdrop.mp3: "Deep Sub Drop" by DRAGON-STUDIO
 - subboom.mp3: "Deep Sub Boom" by ZenoWaves
 - kick.mp3: "Low Thumpy Kick Reverb Hit" by Black_Kumizhi
+- steps.mp3: "Footsteps on Wooden Floor" by freesound_community
+- popper.mp3: "Party popper - light pop" (Pixabay)
+- cardflip.mp3: "flipCard" by freesound_community
+- stamp.mp3: "traditional stamp" by freesound_community
+- slowclap.mp3: "Slow Clapping" by freesound_community
+- rip.mp3: "Paper Rip Fast" by TanwerAman
+- rustle.mp3: "heavy cloth rustle" by freesound_community
+- woodthud.mp3: "Wooden Thud (Mono)" by freesound_community
+- objfall.mp3: "Object Falling" by Universfield
+- bubble.mp3: "Bubble Pop 06" by Universfield
