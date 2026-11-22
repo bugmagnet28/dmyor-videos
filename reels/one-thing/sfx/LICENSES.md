@@ -1,0 +1,10 @@
+- stonehit.mp3: "Tiny Hammer on Stone" by freesound_community (not used)
+- rockbreak.mp3: "Rock destroy" by freesound_community
+- rocksmall.mp3: "Small Rock Break" by LordSonny
+- heartbeat.mp3: "Thudding Heartbeat" by DRAGON-STUDIO
+- impact.mp3: "Cinematic Impact Boom 05" by Universfield
+- drone.mp3: "DEEP BASS RUMBLE DRONE" by MIGHTUSER
+- guitar.mp3: "Guitar in D" by freesound_community
+- guitarbad.mp3: "guitar pluck" by freesound_community
+- check.mp3: "pencil_check_mark_1" by freesound_community
+- slowwhoosh.mp3: "Whoosh Radio Slow Pass" by SoundReality
