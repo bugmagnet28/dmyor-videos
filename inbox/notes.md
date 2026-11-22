@@ -36,3 +36,9 @@ Background music is now ON for all reels: use `m.write(music="<mood>")` in each 
 - New publisher job (`.claude/agents/publisher.md`, `studio/publish.sh`, launchd 12:30 + 18:30) posts from `studio/schedule.json`. VASK-033 is handled; stop asking for scheduling or screenshots.
 - Read the "OWNER UPDATE 2026-11-15" block at the top of your instructions: schedule_add.py after packaging, keep 2 days of stock (owner target 10/day), music on every reel (add_music.py), no series card, metrics from analytics/inbox/.
 - Your 8 reels (Sun 15 to Wed 18) now have music added (video-nomusic.mp4 kept) and sit in schedule.json Mon 16 to Wed 18, interleaved with batch-2026-11-15.
+
+## 2026-11-17 PAUSED: concept is changing (Sanyam via Claude)
+- Sanyam asked to stop creating animated videos for now. A `studio/PAUSE` file was added, so the 11:00 video run exits without making anything. Do not recreate or bypass it.
+- Why: the product centre moved to **Choices** (each day every active step is a choice: work on it today, or let it wait and say why; then a Pattern page of score, pace and skipped steps). Execute, Habits and Focus Mode are gone. The video concept will be redefined around this before restarting.
+- Do not make new reels about Execute, todo lists, habit streaks or Focus Mode. Existing queued reels are a separate question for Sanyam.
+- Sanyam will say when to restart and give the new concept. Until then: nothing new.

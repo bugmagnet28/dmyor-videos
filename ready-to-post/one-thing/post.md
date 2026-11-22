@@ -40,3 +40,4 @@ Comment ONE and I'll send you how to start 👇
 ## Credits
 - **Voice:** Sanyam's ElevenLabs take.
 - **Sound effects:** Pixabay Content License (free, no attribution required); list in `reels/one-thing/sfx/LICENSES.md`.
+- **3D character:** "X Bot" from Mixamo (Adobe), via the three.js example models; Mixamo characters are royalty-free for commercial projects.

@@ -1,44 +1,45 @@
-# make a choice
+# your choices decide your reality
 
-hook pattern: Direct statement
-target: ~52s (147 words)
-voice: ElevenLabs, **v3 model required** (see note at the bottom)
-engine: motion, narrated
+hook pattern: Direct statement into a thought experiment
+target: ~53s (152 words)
+voice: ElevenLabs, **v3 model required** (see settings below)
+engine: `idea-film` fits this one exactly (calm narrator, choices/reality, canvas diagrams)
 
-> First reel on the new positioning: the product is the daily choice, not the archive.
+> The essence: **your choices decide the reality you end up in, and dmyor is how you
+> manage those choices.** Everything in the script serves that one line.
+>
 > Say **"deemyor"**, put **dmyor.com** on screen.
 >
-> Tone: level and certain, not hyped. The emotion sits under the line, never on top of it.
-> The only lift is at "you will not be stuck", and it is quiet confidence, not triumph.
+> Tone: calm and certain. This is a thought experiment told by someone who has already
+> thought it through, not a pep talk. The only lift is the final line, and it is quiet.
 
 ---
 
 ## VO script, tagged for ElevenLabs v3
 
 ```
-[thoughtful] Everything that happens to you next is the result of choices you make today.
+[thoughtful] The life you are living right now was decided by choices.
 
-[matter-of-fact] Not the big ones. Those are rare.
+Most of them small. Most of them made without noticing.
 
-The small ones. The one you make on a Tuesday, at nine in the morning, about what you
-actually do with the next hour.
+[matter-of-fact] That is not a warning, it is just how it works. Every day you either
+make a choice... or the day makes one for you.
 
-[serious] And here is the problem... most days, you don't make one at all. The day just
-happens to you.
+[curious] So here is the thought. If your choices build the reality you end up in...
+what happens if you actually manage them?
 
-[confident] So that is what deemyor does.
+[confident] That is what deemyor does.
 
-Every morning it gives you three things you could do today that move your goal forward.
-Real ones, pulled from your own plan.
+You give it the thing you want. Every morning it gives you three choices that move it
+forward, pulled from your own plan. You pick one. Ten seconds.
 
-[warm] You pick one. That's it. Ten seconds.
+[warm] Sixty days later, you are not looking at a wish. You are looking at sixty
+decisions you actually made.
 
-[sincere] It will not promise you the outcome. Nobody can promise you that.
+[sincere] It cannot promise you the outcome. Nothing can.
 
-[confident] What it promises is this. Make a choice every day... and in two months you
-will be somewhere.
-
-[quiet] You will not be stuck.
+[quiet] But the reality you get is built out of these... so you may as well be the one
+choosing them.
 
 [warm] Deemyor dot com. Make today's choice.
 ```
@@ -47,35 +48,59 @@ will be somewhere.
 
 ## Clean version (no tags)
 
-Paste this one if you are on Multilingual v2 or Flash, which read brackets aloud.
+For Multilingual v2 or Flash, which read brackets aloud.
 
 ```
-Everything that happens to you next is the result of choices you make today.
+The life you are living right now was decided by choices.
 
-Not the big ones. Those are rare.
+Most of them small. Most of them made without noticing.
 
-The small ones. The one you make on a Tuesday, at nine in the morning, about what you
-actually do with the next hour.
+That is not a warning, it is just how it works. Every day you either make a choice...
+or the day makes one for you.
 
-And here is the problem... most days, you don't make one at all. The day just happens
-to you.
+So here is the thought. If your choices build the reality you end up in... what happens
+if you actually manage them?
 
-So that is what deemyor does.
+That is what deemyor does.
 
-Every morning it gives you three things you could do today that move your goal forward.
-Real ones, pulled from your own plan.
+You give it the thing you want. Every morning it gives you three choices that move it
+forward, pulled from your own plan. You pick one. Ten seconds.
 
-You pick one. That's it. Ten seconds.
+Sixty days later, you are not looking at a wish. You are looking at sixty decisions you
+actually made.
 
-It will not promise you the outcome. Nobody can promise you that.
+It cannot promise you the outcome. Nothing can.
 
-What it promises is this. Make a choice every day... and in two months you will be
-somewhere.
-
-You will not be stuck.
+But the reality you get is built out of these... so you may as well be the one choosing
+them.
 
 Deemyor dot com. Make today's choice.
 ```
+
+---
+
+## Why each beat is there
+
+| beat | job |
+|---|---|
+| "was decided by choices" | states the thesis as a fact about the past, which cannot be argued with |
+| "most of them made without noticing" | the problem, without blaming anyone |
+| "or the day makes one for you" | the sharpest line. Not choosing is still a choice being made |
+| "what happens if you actually manage them?" | the hinge. Turns the thesis into a product question |
+| "three choices... you pick one... ten seconds" | the product, concrete and small |
+| "sixty decisions you actually made" | the payoff, and quietly the old archive idea: the record is a byproduct |
+| "it cannot promise you the outcome" | the concession that makes the last line credible |
+| "you may as well be the one choosing them" | the land. The full essence in one sentence |
+
+**Sendable line:** "Every day you either make a choice, or the day makes one for you."
+
+**The honest claim is intact.** The script never says dmyor gets you the outcome. It says
+reality is assembled from these choices, so you might as well make them deliberately.
+That is true, it is the whole pitch, and it costs nothing to admit the limit.
+
+**"Sixty decisions you actually made" does double duty.** It is the emotional payoff and
+it is the dated archive, now arriving as a consequence of the loop instead of being the
+thing you have to explain up front.
 
 ---
 
@@ -83,46 +108,26 @@ Deemyor dot com. Make today's choice.
 
 | Setting | Use | Why |
 |---|---|---|
-| **Model** | **Eleven v3** | Audio tags only work here. v2 and Flash will either speak the brackets or drop them. |
-| **Stability** | **Natural** | Creative over-acts the tags on a script this plain. Robust mostly ignores them. |
+| **Model** | **Eleven v3** | Audio tags only work here. v2 and Flash speak the brackets or drop them. |
+| **Stability** | **Natural** | Creative over-acts a script this plain. Robust mostly ignores tags. |
 | Similarity | 75 to 85 | |
-| Speed | 0.95 to 1.0 | The ellipses already carry the pauses. |
+| Speed | 0.95 to 1.0 | The ellipses carry the pauses already. |
 
-**Tags used, and why each one is there**
+Eight tags in 152 words, deliberately sparse. ElevenLabs degrades when tags get dense,
+and this should sound like someone thinking out loud, not performing.
 
-| Tag | Line | Doing what |
+| Tag | On | Doing |
 |---|---|---|
-| `[thoughtful]` | opener | lands it as an observation, not a slogan |
-| `[matter-of-fact]` | "Not the big ones" | keeps the correction from sounding clever |
-| `[serious]` | "here is the problem" | the only dark beat in the script |
+| `[thoughtful]` | opener | an observation, not a slogan |
+| `[matter-of-fact]` | "not a warning" | defuses the guilt reading |
+| `[curious]` | "here is the thought" | the hinge should sound genuinely open |
 | `[confident]` | "that is what deemyor does" | the turn into the product |
-| `[warm]` | "You pick one" | the product should feel small and easy here |
-| `[sincere]` | "will not promise" | the concession has to sound meant |
-| `[quiet]` | "You will not be stuck" | the payoff line, under-played on purpose |
+| `[warm]` | "sixty days later" | the payoff is kind, not triumphant |
+| `[sincere]` | "cannot promise" | the concession must sound meant |
+| `[quiet]` | "the reality you get" | under-play the biggest line |
 
-Eight tags in 147 words. Resist adding more: ElevenLabs degrades when tags are dense, and
-this voice should sound like a person stating something, not performing it.
-
-**The ellipses are doing real work.** Three of them, all before a turn. If you need a
-longer gap, `<break time="0.7s" />` works, but ellipses sound more human.
-
----
-
-## Notes on the script
-
-**The claim is honest, and that is the point.** "It will not promise you the outcome.
-Nobody can promise you that." This is the same concession that carried the earlier
-reels, and it is why the final line is believable. The product genuinely cannot deliver
-a million people. It can deliver not-stuck.
-
-**"Tuesday, at nine in the morning" is the only concrete detail**, and it is doing more
-than it looks. The whole argument is that the small choices decide it, so the script has
-to name a small moment rather than describe one.
-
-**No statistics.** No "most people fail at X percent". There is no data for that and an
-invented number would undercut the one real claim.
-
-**Sendable line:** "Not the big ones. Those are rare. The small ones."
+**Four ellipses, each before a turn.** They are load-bearing. If you need a longer gap,
+`<break time="0.7s" />` works, but ellipses sound more human.
 
 ---
 
@@ -130,20 +135,21 @@ invented number would undercut the one real claim.
 
 | line | scene intent |
 |---|---|
-| everything that happens next | a branching path, one node today, many ends |
-| not the big ones, those are rare | the big branch points dim out, leaving the small ones |
-| Tuesday, nine in the morning | zoom to one ordinary node, timestamped |
-| most days you don't make one at all | the node greys, the path stalls, no branch taken |
-| the day just happens to you | the path drifts without a decision marker |
-| that is what deemyor does | three live options appear off one node |
-| three things you could do today | each labelled, specific, pulled from a goal above |
-| you pick one | one lights, the other two fade, the path advances |
-| ten seconds | a short timer, under-stated |
-| it will not promise you the outcome | the far end of the path stays deliberately unresolved |
-| make a choice every day | sixty nodes accumulate, a visible line of taken choices |
-| you will not be stuck | the line has clearly travelled, destination still unnamed |
+| the life you are living was decided by choices | a path already travelled, behind the viewer, nodes visible along it |
+| most of them small | the nodes are tiny, barely marked |
+| made without noticing | most nodes are grey: passed through, never chosen |
+| or the day makes one for you | a node resolves on its own and the path bends, no input |
+| if your choices build the reality you end up in | the path ahead opens into many ends |
+| what happens if you manage them? | one node ahead lights, waiting |
+| that is what deemyor does | three options branch from that node |
+| pulled from your own plan | a goal sits above, each option traced back to it |
+| you pick one, ten seconds | one lights, two fade, the path advances one step |
+| sixty days later | sixty nodes behind, every one of them taken |
+| not a wish, sixty decisions | the goal card from the start, now sitting on a built path |
+| it cannot promise you the outcome | the far end stays deliberately unresolved |
+| the reality you get is built out of these | the whole path, lit, destination still unnamed |
 | dmyor.com | brand card |
 
-**The visual argument:** a path made of daily nodes. Not taking a choice is a grey gap.
-Taking one advances the line. Sixty of them is a visible distance covered, which is
-exactly the promise the script makes and the only one it makes.
+**The visual argument:** one path, made of days. Grey node is a day that happened to you.
+Lit node is a day you chose. The reel is the difference between those two paths, and the
+destination is never named, because the script never promises one.
