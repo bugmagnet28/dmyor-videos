@@ -91,10 +91,11 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
       order.forEach(function (nm) { var sb = DB[nm]; if (!sb) return; var tb = Hm.getObjectByName(nm), d = relQ(D, sb).multiply(SR[nm]), tw = hq.clone().multiply(d.multiply(TR[nm])), pq = tb.parent.getWorldQuaternion(new THREE.Quaternion()); tb.quaternion.copy(pq.invert().multiply(tw)); tb.updateMatrixWorld(true); }); };
     res(c); }); }); }); }
   // o: {t, walk:[w, tw], sad:w, shake:[w, ts], agree:[w, ta]}
-  function pose(c, o) { var w = { idle: 1, walk: 0, sad_pose: 0, headShake: 0, agree: 0 };
+  function pose(c, o) { var w = { idle: 1, walk: 0, run: 0, sad_pose: 0, headShake: 0, agree: 0 };
     if (o.walk) { w.walk = o.walk[0]; c.act.walk.time = (o.walk[1] % c.act.walk.getClip().duration); }
+    if (o.run) { w.run = o.run[0]; c.act.run.time = (o.run[1] % c.act.run.getClip().duration); }
     if (o.sad) w.sad_pose = o.sad; if (o.shake) { w.headShake = o.shake[0]; c.act.headShake.time = cl(o.shake[1], 0, 2.5); } if (o.agree) { w.agree = o.agree[0]; c.act.agree.time = cl(o.agree[1], 0, 1.8); }
-    w.idle = Math.max(0, 1 - w.walk - w.sad_pose - w.headShake - w.agree); c.act.idle.time = (o.t || 0) % c.act.idle.getClip().duration;
+    w.idle = Math.max(0, 1 - w.walk - w.run - w.sad_pose - w.headShake - w.agree); c.act.idle.time = (o.t || 0) % c.act.idle.getClip().duration;
     for (var k in c.act) c.act[k].setEffectiveWeight(w[k] || 0); c.mixer.update(0); c.retarget(); c.root.updateMatrixWorld(true); }
   function bendHead(c, x) { c.drv.bones.Neck.rotateX(x * .6); c.drv.bones.Spine2.rotateX(x * .4); c.retarget(); c.root.updateMatrixWorld(true); }
   function aim(bone, childPos, desired) { var p = wp(bone), v1 = childPos.clone().sub(p).normalize(), v2 = desired.clone().sub(p).normalize(); var q = new THREE.Quaternion().setFromUnitVectors(v1, v2);

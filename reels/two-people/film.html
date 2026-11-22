@@ -1,0 +1,146 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
+@font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
+html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
+<script src="timeline.js"></script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
+<script>
+// "Two people" (choices series #6). Hook: two arrows side by side toward one target, one tilted a single degree. Payoff: one hits the centre, the other the wall.
+window.NCHARS = 2;
+(function () {
+var HK = TL.hk; function n(x) { return x + HK; }
+var RAMP0 = .3, RAMP1 = .64, SLOW = .04, UP0 = 2.28, UP1 = 2.46, HITT = 2.55;
+function speed(t) { if (t < RAMP0) return 1; if (t < RAMP1) { var k = (t - RAMP0) / (RAMP1 - RAMP0); k = k * k * (3 - 2 * k); return 1 + (SLOW - 1) * k; } if (t < UP0) return SLOW; if (t < UP1) { var q = (t - UP0) / (UP1 - UP0); return SLOW + (1.3 - SLOW) * q * q; } return 1.3; }
+var TAUS = [], DT = 1 / 600; (function () { var tau = 0; for (var t = 0; t <= 3.2; t += DT) { TAUS.push(tau); tau += speed(t) * DT; } })();
+function tauAt(t) { return TAUS[Math.max(0, Math.min(TAUS.length - 1, Math.round(t / DT)))]; }
+var P0 = n(58.7);
+
+window.SCENES = function (L, chars, SC) {
+  var V = L.V, M = L.M, mesh = L.mesh, sm = L.sm, seg = L.seg, pop = L.pop, lerp = L.lerp, eout = L.eout, eio = L.eio, rad = L.rad, cl = L.cl, hash = L.hash, CA = chars[0], CB = chars[1];
+  function put(S, C, s) { if (C.root.parent !== S) S.add(C.root); C.root.scale.setScalar(s || 1); C.root.visible = true; C.root.rotation.set(0, 0, 0); }
+  function hide(C) { C.root.visible = false; }
+  function arrow() { var g = new THREE.Group(), sh = mesh(new THREE.CylinderGeometry(.018, .018, 1.4, 10), M(0x8B5A2B, .6)); sh.rotation.z = Math.PI / 2; g.add(sh); var hd = mesh(new THREE.ConeGeometry(.05, .16, 16), M(0xC0C4C9, .3, .8)); hd.rotation.z = -Math.PI / 2; hd.position.x = .78; g.add(hd);
+    [0, 1, 2].forEach(function (i) { var f = mesh(new THREE.PlaneGeometry(.22, .08), M(i ? 0xFF006E : 0xFFFFFF, .6, 0, { side: THREE.DoubleSide })); f.position.x = -.6; f.rotation.x = i * Math.PI / 3; g.add(f); }); return g; }
+  function target() { var g = new THREE.Group(), cols = [0xFFFFFF, 0xFB5607, 0xFFFFFF, 0xFB5607, 0xFFBE0B]; cols.forEach(function (cc, i) { var r = mesh(new THREE.CylinderGeometry(.75 - i * .15, .75 - i * .15, .08 + i * .004, 48), M(cc, .6)); r.rotation.z = Math.PI / 2; g.add(r); });
+    var lb = L.card([["GOAL", 80]], .6, .2); lb.position.set(0, .95, 0); lb.rotation.y = -Math.PI / 2; g.add(lb); var st = mesh(new THREE.CylinderGeometry(.04, .05, 1.6, 12), M(0x8B5A2B, .6)); st.position.y = -.8; g.add(st); return g; }
+
+  // ===== hook: two arrows in flight, side by side; one tilted a single degree
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 10, fog1: 40 }), c = L.cam(34), a1 = arrow(), a2 = arrow(), tg = target(); S.add(a1, a2, tg); tg.position.set(9, 1.6, 0);
+    SC.hook = { S: S, c: c, u: function (t, A) { var tau = tauAt(Math.min(t, HK)), x = -1 + tau * 9; a1.position.set(x, 1.7, -.18); a2.position.set(x, 1.7, .18); a1.rotation.set(tau * 18, 0, 0); a2.rotation.set(tau * 18, rad(-1.2), 0);
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), pp = V(x - 1.5, 2.2, 3.6).lerp(V(x + 1.4, 1.85, .9), z), tt = V(x + .5, 1.7, 0).lerp(V(x + .7, 1.7, .1), z); if (t > RAMP1) pp.add(V(.25 * sm(t, RAMP1, 2.2), 0, .3 * sm(t, RAMP1, 2.2)));
+      L.look(c, pp, tt, 34); A.focal = L.proj(c, a2.localToWorld(V(.78, 0, 0))); A.tilt = L.proj(c, a2.localToWorld(V(.6, .05, 0))); } }; })();
+  // ===== payoff: one hits the centre, the other the wall beside the target
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 10, fog1: 40 }), c = L.cam(34), a1 = arrow(), a2 = arrow(), tg = target(), wall = mesh(new THREE.BoxGeometry(.2, 3, 4), M(0xFFFFFF, .8)); S.add(a1, a2, tg, wall); tg.position.set(4, 1.6, 0); wall.position.set(4.25, 1.5, 0);
+    SC.pay = { S: S, c: c, u: function (t, A) { var p = t - P0, k = Math.min(1, p / .45), x = lerp(-.5, 3.2, k); a1.position.set(x, 1.62, lerp(-.18, 0, k)); a1.rotation.set(k < 1 ? p * 18 : 0, 0, 0); a2.position.set(x, 1.62, lerp(.18, 1.1, k)); a2.rotation.set(k < 1 ? p * 18 : 0, rad(-14) * k, 0);
+      var vib = p > .45 ? .04 * Math.exp(-(p - .45) * 6) * Math.sin((p - .45) * 60) : 0; a1.rotation.z = vib; a2.rotation.z = -vib;
+      L.look(c, V(1.8, 2.5, 4.4), V(3.4, 1.6, .3), 34); A.c1 = L.proj(c, V(3.9, 2.1, 0)); A.c2 = L.proj(c, V(3.9, 2.1, 1.1)); } }; })();
+
+  // ===== same goal, same day, same talent; only one gets there
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), jan = L.card([["JAN 1", 120, "#FF006E"]], .9, .45), spot = mesh(new THREE.CircleGeometry(.55, 40), M(0xFFF2B8, .5, 0, { emissive: 0xFFE7A0, emissiveIntensity: .9 }), false); spot.rotation.x = -Math.PI / 2; spot.position.y = .01; S.add(jan, spot);
+    SC.same = { S: S, c: c, u: function (t, A) { put(S, CA); put(S, CB); CA.root.position.set(-.5, 0, 0); CB.root.position.set(.5, 0, 0); CA.root.rotation.y = .15; CB.root.rotation.y = -.15; L.pose(CA, { t: t }); L.pose(CB, { t: t + .4 });
+      jan.position.set(0, 2.55, -.2); jan.scale.setScalar(Math.max(.001, pop(t, n(1.9)))); var sk = sm(t, n(5.9), n(6.4)); spot.visible = sk > 0; spot.position.x = .5; spot.scale.setScalar(Math.max(.001, sk));
+      L.look(c, V(0, 1.7, 5.2), V(0, 1.45, 0), 34); A.a = L.proj(c, V(-.5, 2.05, 0)); A.b = L.proj(c, V(.5, 2.05, 0)); } }; })();
+
+  // ===== what's the difference? not willpower
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), db = L.dumbbell(); S.add(db);
+    SC.diff = { S: S, c: c, u: function (t, A) { var k = pop(t, n(8.9)); db.scale.setScalar(Math.max(.001, k * 2.2)); db.position.set(0, 1.7, 0); db.rotation.set(.3, t * .8, .2);
+      L.look(c, V(0, 1.8, 4.4), V(0, 1.7, 0), 34); A.db = L.proj(c, V(0, 2.3, 0)); } }; })();
+
+  // ===== week 3: both tired, both busy, both skip a day
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), wk = L.card([["WEEK 3", 110]], .9, .4), sk = [L.card([["SKIP", 90, "#FB5607"]], .55, .25), L.card([["SKIP", 90, "#FB5607"]], .55, .25)]; S.add(wk, sk[0], sk[1]);
+    SC.week3 = { S: S, c: c, u: function (t, A) { put(S, CA); put(S, CB); CA.root.position.set(-.5, 0, 0); CB.root.position.set(.5, 0, 0); CA.root.rotation.y = .15; CB.root.rotation.y = -.15; var sd = sm(t, n(12.6), n(13.1)) * .7; L.pose(CA, { t: t, sad: sd }); L.pose(CB, { t: t + .4, sad: sd });
+      wk.position.set(0, 2.6, -.2); wk.scale.setScalar(Math.max(.001, pop(t, n(10.9)))); sk.forEach(function (s, i) { var k = pop(t, n(15.6) + i * .12); s.visible = k > 0; s.scale.setScalar(Math.max(.001, k)); s.position.set(i ? .5 : -.5, 2.15, .1); s.rotation.z = (i ? -1 : 1) * .12; });
+      L.look(c, V(0, 1.7, 5.2), V(0, 1.45, 0), 34); A.a = L.proj(c, V(-.5, 2.05, 0)); A.b = L.proj(c, V(.5, 2.05, 0)); } }; })();
+
+  // ===== the first one: "I'm already behind"; the plan quietly dies (a plant wilts)
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.2 }), c = L.cam(34), pot = mesh(new THREE.CylinderGeometry(.18, .14, .28, 24), M(0xFB5607, .6)), stem = mesh(new THREE.CylinderGeometry(.015, .015, .5, 8), M(0x2E8B57, .6)), leaves = []; S.add(pot, stem);
+    for (var i = 0; i < 6; i++) { var lf = mesh(new THREE.SphereGeometry(.1, 16, 8), M(0x06D6A0, .5)); lf.scale.set(1, .35, .55); S.add(lf); leaves.push(lf); }
+    var tag = L.card([["PLAN", 60]], .35, .14); S.add(tag);
+    SC.first = { S: S, c: c, u: function (t, A) { put(S, CA); hide(CB); CA.root.position.set(-.45, 0, 0); CA.root.rotation.y = .4; L.pose(CA, { t: t, sad: .8 }); L.bendHead(CA, .2);
+      var w = sm(t, n(20.0), n(21.2)); pot.position.set(.45, 1.04, .3); var box = mesh; stem.position.set(.45, 1.42, .3); stem.rotation.z = w * .9; stem.material.color.copy(L.lin(0x2E8B57)).lerp(L.lin(0x8C8781), w);
+      leaves.forEach(function (lf, i) { var y = .3 + (i >> 1) * .14, side = i % 2 ? 1 : -1; lf.position.set(.45 + side * .1 + w * (y * .9) * .6, 1.2 + y - w * y * .7, .3); lf.rotation.z = side * (.4 + w * 1.2); lf.material.color.copy(L.lin(0x06D6A0)).lerp(L.lin(0x9C8B6E), w); });
+      tag.position.set(.45, .95, .48); var tbl = 0; L.look(c, V(.2, 1.65, 4.4), V(0, 1.3, 0), 34); A.head = L.proj(c, V(-.45, 2.0, 0)); A.plant = L.proj(c, V(.45, 1.9, .3)); } };
+    var table = mesh(new THREE.BoxGeometry(.8, .9, .6), M(0xFFFFFF, .7)); table.position.set(.45, .45, .3); S.add(table); })();
+
+  // ===== the second one opens her plan: 14 days done, 1 missed; "one day, I'm fine"; tomorrow's step
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), board = new THREE.Group(), tiles = []; S.add(board);
+    var bk = mesh(new THREE.BoxGeometry(1.5, .95, .04), M(0xFFFFFF, .6)); board.add(bk); for (var i = 0; i < 15; i++) { var m = mesh(new THREE.BoxGeometry(.16, .16, .03), M(i == 14 ? 0xC7CED8 : 0x06D6A0, .5)); m.position.set(-.6 + (i % 8) * .17, .2 - Math.floor(i / 8) * .22, .03); board.add(m); tiles.push(m); }
+    SC.second = { S: S, c: c, u: function (t, A) { put(S, CB); hide(CA); var open = eout(seg(t, n(22.7), n(23.3))); board.position.set(.35, 1.7, .1); board.rotation.y = -.2; board.scale.setScalar(Math.max(.001, open));
+      tiles.forEach(function (m, i) { var k = pop(t, n(24.2) + i * .06, .25); m.scale.setScalar(Math.max(.001, k)); m.visible = k > 0; });
+      var mv = Math.max(0, t - n(29.9)); CB.root.position.set(-.55 + Math.min(.9, mv * .55), 0, .25 + Math.min(.6, mv * .35)); CB.root.rotation.y = mv > 0 ? .7 : .3; L.pose(CB, { t: t, agree: t > n(27.4) && t < n(29.3) ? [.8, t - n(27.4)] : null, walk: mv > 0 && mv < 1.6 ? [1, mv * 1.05] : null });
+      L.look(c, V(.1, 1.75, 4.8), V(0, 1.45, 0), 34); A.board = L.proj(c, V(.35, 2.25, .1)); A.miss = L.proj(c, V(.35 + .51, 1.48, .2)); A.head = L.proj(c, V(CB.root.position.x, 2.0, CB.root.position.z)); } }; })();
+
+  // ===== same skip, two completely different futures
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: .01 }), c = L.cam(36), up = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, .05, 1), V(0, .05, 0), V(.6, .05, -1.5), V(1.6, .05, -4)]), 60, .12, 8), M(0x06D6A0, .5)), dn = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, .05, 0), V(-.6, .05, -1.2), V(-1.5, -.2, -3), V(-2.2, -1.2, -4.5)]), 60, .1, 8), M(0xC7CED8, .6)); S.add(up, dn);
+    var sun = mesh(new THREE.SphereGeometry(.35, 32, 20), M(0xFFBE0B, .3, 0, { emissive: 0xFFBE0B, emissiveIntensity: .7 })); sun.position.set(1.8, 1.4, -4.5); S.add(sun);
+    SC.futures = { S: S, c: c, u: function (t, A) { var k = sm(t, n(32.6), n(33.8)); up.geometry.setDrawRange(0, Math.floor(k * 60) * 8 * 6); dn.geometry.setDrawRange(0, Math.floor(k * 60) * 8 * 6); sun.scale.setScalar(Math.max(.001, pop(t, n(33.9))));
+      L.look(c, V(0, 2.4, 3.0), V(0, .2, -2), 36); A.up = L.proj(c, V(1.2, .4, -3.2)); A.dn = L.proj(c, V(-1.3, .1, -2.6)); } }; })();
+
+  // ===== plot twist: better bookkeeping (a ledger fills with ticks)
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), lt = L.CT(800, 520), led = new THREE.Group(); S.add(led);
+    [-1, 1].forEach(function (s) { var cv = mesh(new THREE.BoxGeometry(.8, .02, 1.0), M(0x14213D, .6)); cv.position.set(s * .41, 0, 0); cv.rotation.z = s * .08; led.add(cv); });
+    var pg = mesh(new THREE.PlaneGeometry(1.56, 1.0), M(0xffffff, .9, 0, { map: lt.t }), false); pg.rotation.x = -Math.PI / 2; pg.position.y = .03; led.add(pg);
+    SC.twist = { S: S, c: c, u: function (t, A) { var o = eout(seg(t, n(38.6), n(39.2))); led.position.set(0, 1.2, 0); led.rotation.set(lerp(1.5, .9, o), 0, 0); led.scale.setScalar(Math.max(.001, o));
+      var g = lt.g; g.fillStyle = "#FFFDF5"; g.fillRect(0, 0, 800, 520); g.strokeStyle = "#BFD3F2"; g.lineWidth = 2; for (var i = 1; i < 9; i++) { g.beginPath(); g.moveTo(20, i * 56); g.lineTo(780, i * 56); g.stroke(); } g.strokeStyle = "#C9C7C0"; g.beginPath(); g.moveTo(400, 0); g.lineTo(400, 520); g.stroke();
+      for (var i = 0; i < 14; i++) { var col = i < 7 ? 0 : 1, row = i % 7, k = seg(t, n(39.3) + i * .06, n(39.36) + i * .06); if (k <= 0) continue; var x = 60 + col * 400, y = 40 + row * 56; g.fillStyle = "#14213D"; g.font = L.F(26, 700); g.textAlign = "left"; g.fillText("Day " + (i + 1), x, y + 30);
+        g.strokeStyle = i == 9 ? "#C7CED8" : "#06B888"; g.lineWidth = 8; g.beginPath(); if (i == 9) { g.moveTo(x + 220, y + 22); g.lineTo(x + 270, y + 22); } else { g.moveTo(x + 220, y + 20); g.lineTo(x + 236, y + 34); g.lineTo(x + 266, y + 4); } g.stroke(); }
+      lt.t.needsUpdate = true; L.look(c, V(0, 2.3, 2.4), V(0, 1.15, 0), 34); A.led = L.proj(c, V(0, 1.75, 0)); } }; })();
+
+  // ===== proof, not a speech: the board of choices made, a rain cloud above, the mic crossed out
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.4 }), c = L.cam(34), board = new THREE.Group(), cl2 = L.cloud(.5), mic = new THREE.Group(); S.add(board, cl2, mic); cl2.children.forEach(function (m) { m.material = M(0x7D8DA0, .8); });
+    var bk = mesh(new THREE.BoxGeometry(1.5, .95, .04), M(0xFFFFFF, .6)); board.add(bk); var tiles = []; for (var i = 0; i < 15; i++) { var m = mesh(new THREE.BoxGeometry(.16, .16, .03), M(i == 14 ? 0xC7CED8 : 0x06D6A0, .5)); m.position.set(-.6 + (i % 8) * .17, .2 - Math.floor(i / 8) * .22, .03); board.add(m); tiles.push(m); }
+    var mh = mesh(new THREE.SphereGeometry(.09, 20, 14), M(0x3A3A3A, .4, .6)); mh.position.y = .12; mic.add(mh); var mb = mesh(new THREE.CylinderGeometry(.03, .025, .28, 12), M(0x1c1c1e, .4)); mic.add(mb);
+    var drops = []; for (var i = 0; i < 16; i++) { var d = mesh(new THREE.CylinderGeometry(.008, .008, .08, 6), M(0x8FD3FF, .3), false); S.add(d); drops.push(d); }
+    SC.proof = { S: S, c: c, u: function (t, A) { put(S, CB); hide(CA); CB.root.position.set(-.6, 0, .3); CB.root.rotation.y = .4; L.pose(CB, { t: t, sad: t > n(47.6) && t < n(48.9) ? .5 : 0 });
+      board.position.set(.4, 1.6, 0); board.rotation.y = -.2; board.scale.setScalar(Math.max(.001, pop(t, n(40.3))));
+      tiles.forEach(function (m, i) { m.position.z = i < 14 && t > n(42.8) && t < n(44.8) ? .03 + .04 * Math.sin((t - n(42.8)) * 6 + i * .3) * .5 + .03 : .03; });
+      var rk = pop(t, n(47.4)), cp = V(-.6, 2.55, .3); cl2.visible = rk > 0 && t < n(49.3); cl2.scale.setScalar(Math.max(.001, rk * .5)); cl2.position.copy(cp); drops.forEach(function (d, i) { d.visible = cl2.visible; d.position.set(cp.x - .3 + (i % 8) * .08, cp.y - .25 - ((t * 1.4 + hash(i)) % 1) * .6, cp.z + (i > 7 ? .1 : -.1)); });
+      var mk = pop(t, n(49.4)); mic.visible = mk > 0 && t < n(50.6); mic.scale.setScalar(Math.max(.001, mk * 1.4)); mic.position.set(.95, 1.0, .5); mic.rotation.z = .3;
+      L.look(c, V(.1, 1.75, 4.8), V(0, 1.5, 0), 34); A.board = L.proj(c, V(.4, 2.15, 0)); A.mic = L.proj(c, V(.95, 1.0, .5)); A.cloud = L.proj(c, cp); } }; })();
+
+  // ===== app
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);
+    SC.app = { S: S, c: c, u: function (t, A) { L.appUI(P.st, function (g) { g.textAlign = "left"; var k1 = seg(t, n(53.4), n(53.8)), k2 = seg(t, n(54.3), n(54.7)), k3 = seg(t, n(55.9), n(56.3));
+        if (k1 > 0) { g.globalAlpha = k1; g.fillStyle = "#fff"; g.strokeStyle = "#14213D"; g.lineWidth = 5; L.rrect(g, 40, 190, 490, 140, 26); g.fill(); g.stroke(); g.fillStyle = "#7D8DA0"; g.font = L.F(26); g.fillText("YOUR PLAN", 72, 240); g.fillStyle = "#14213D"; g.font = L.F(38); g.fillText("Read 20 pages a day", 72, 300); g.globalAlpha = 1; }
+        if (k2 > 0) { g.globalAlpha = k2; g.fillStyle = "#fff"; L.rrect(g, 40, 360, 490, 125, 24); g.fill(); g.stroke(); g.fillStyle = "#14213D"; g.font = L.F(32); g.fillText("Today: 20 pages", 70, 412); g.fillStyle = "#14213D"; L.rrect(g, 70, 432, 130, 40, 20); g.fill(); g.fillStyle = "#fff"; g.font = L.F(22); g.textAlign = "center"; g.fillText("TODAY", 135, 459); g.textAlign = "left"; g.globalAlpha = 1; }
+        if (k3 > 0) { g.globalAlpha = k3; g.fillStyle = "#7D8DA0"; g.font = L.F(26); g.textAlign = "center"; g.fillText("YOUR PROOF: 14 OF 15", 285, 540); for (var i = 0; i < 15; i++) { g.fillStyle = i == 9 ? "#C7CED8" : "#06D6A0"; L.rrect(g, 60 + (i % 8) * 58, 565 + Math.floor(i / 8) * 58, 48, 48, 10); g.fill(); } g.globalAlpha = 1; } });
+      var up = eout(seg(t, n(51.3), n(52.0))); P.g.position.set(0, lerp(-2.2, 1.8, up) + .03 * Math.sin(t * 1.4), 0); P.g.rotation.set(lerp(.6, -.05, up), lerp(-.9, -.14, up), 0); L.look(c, V(.25, 1.95, 3.8), V(0, 1.8, 0), 34); } }; })();
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), ring = mesh(new THREE.TorusGeometry(1.3, .045, 12, 128), M(0xFFBE0B, .35, 0, { emissive: 0xFFBE0B, emissiveIntensity: .5 })); ring.position.set(0, 2.0, -1); S.add(ring);
+    SC.cta = { S: S, c: c, u: function (t, A) { ring.rotation.set(.4 + .1 * Math.sin(t * .5), t * .3, 0); L.look(c, V(0, 1.9, 6), V(0, 1.9, 0), 34); } }; })();
+};
+
+window.REEL = {
+  hookLines: ["SAME GOAL. SAME DAY.", "*ONLY ONE GETS THERE.*"], hookSize: 72, HITT: HITT, P0: P0,
+  blur: function (t) { return (t < RAMP1 + .05) || (t > HITT - .2 && t < HITT + .1) ? 5 : 2; },
+  zoomBlur: function (t) { return Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))); },
+  hookOverlay: function (t, A) { var U = window.U; if (t > 1.0 && t < HITT) U.popChip("1° OFF", A.tilt, t, 1.1, 40, false, 0, -90); },
+  payOverlay: function (p, A) { var U = window.U; U.popChip("BULLSEYE", A.c1, p, .5, 34, true, 0, -40); U.popChip("MISSED", A.c2, p, .6, 34, false, 0, 40); },
+  cta: { t0: n(57.38), t1: n(57.9), line1: "", line2: "" },
+  SC: [[HK, n(7.4), "same", 0], [n(7.05), n(11.6), "diff", 1], [n(11.25), n(16.9), "week3", 1], [n(16.55), n(21.7), "first", 1], [n(21.35), n(31.6), "second", 1], [n(31.25), n(35.1), "futures", 1],
+    [n(34.75), n(40.1), "twist", 1], [n(39.75), n(51.2), "proof", 1], [n(50.85), n(57.4), "app", 1], [n(57.05), P0, "cta", 1]],
+  OV: {
+    same: function (t, A) { var U = window.U; U.popChip("SAME TALENT", A.a, t, n(3.36), 32, false, 0, -70); U.popChip("SAME MOTIVATION", A.b, t, n(4.4), 32, false, 0, -150); U.popChip("ONLY ONE GETS THERE", [540, 1250], t, n(5.9), 38, true); },
+    diff: function (t, A) { var U = window.U, X = U.X, q = U.pop(t, n(7.8)); if (q > 0) { X.save(); X.translate(540, 700); X.scale(q, q); U.text("?", 0, 0, 260, "#FFFFFF", 800, "center", 1, true); X.restore(); } U.popChip("NOT WILLPOWER", A.db, t, n(9.0), 44, false, 0, 120); },
+    week3: function (t, A) { var U = window.U; U.popChip("TIRED", A.a, t, n(12.9), 30, false, n(13.7), -70); U.popChip("TIRED", A.b, t, n(12.95), 30, false, n(13.7), -70); U.popChip("BUSY WEEK", [540, 1250], t, n(14.3), 36, false, n(15.4)); },
+    first: function (t, A) { var U = window.U; U.popChip("“I'M ALREADY BEHIND.”", A.head, t, n(18.0), 36, false, 0, -70); U.popChip("THE PLAN QUIETLY DIES", A.plant, t, n(20.4), 34, false, 0, -110); },
+    second: function (t, A) { var U = window.U; U.popChip("SHE OPENS HER PLAN", A.board, t, n(22.8), 34, true, n(24.2), -60); U.popChip("14 DAYS DONE", A.board, t, n(24.4), 36, true, 0, -60); U.popChip("1 MISSED", A.miss, t, n(25.95), 30, false, 0, 60);
+      U.popChip("“ONE DAY. I'M FINE.”", A.head, t, n(28.0), 36, false, n(29.8), -60); U.popChip("TOMORROW'S STEP", [540, 1250], t, n(30.4), 36, true); },
+    futures: function (t, A) { var U = window.U; U.popChip("SAME SKIP", [540, 380], t, n(31.9), 44, true); U.popChip("BEHIND", A.dn, t, n(33.8), 32, false); U.popChip("THERE", A.up, t, n(33.9), 34, true); },
+    twist: function (t, A) { var U = window.U, X = U.X, k = t > n(35.4) ? U.cl((t - n(35.4)) / .25, 0, 1) : 0; if (k > 0) { X.save(); X.translate(540, 470); X.rotate(U.rad(-6)); var s = U.lerp(1.8, 1, U.eout(k)); X.scale(s, s); X.globalAlpha = k * (1 - U.sm(t, n(37.6), n(38.0)));
+      X.shadowColor = "rgba(0,0,0,.35)"; X.shadowBlur = 30; U.rr(-260, -70, 520, 140, 16); X.fillStyle = "#fff"; X.fill(); X.shadowColor = "transparent"; X.lineWidth = 9; X.strokeStyle = "#FF006E"; X.stroke(); U.text("PLOT TWIST", 0, 4, 64, "#FF006E", 800); X.restore(); }
+      U.popChip("NOT MORE DISCIPLINE", [540, 470], t, n(37.0), 38, false, n(38.4)); U.popChip("BETTER BOOKKEEPING", A.led, t, n(39.1), 40, true, 0, -80); },
+    proof: function (t, A) { var U = window.U; U.popChip("PLAN OUTSIDE HER HEAD", A.board, t, n(40.8), 34, true, n(42.7), -60); U.popChip("CHOICES ALREADY MADE", A.board, t, n(42.9), 34, true, n(45.3), -60); U.popChip("NOT JUST THE MISS", A.board, t, n(45.4), 34, false, n(47.0), -60);
+      U.popChip("BAD DAY", A.cloud, t, n(47.6), 32, false, n(49.2), -100); U.popChip("NOT A SPEECH", A.mic, t, n(49.5), 32, false, n(50.6), 90); U.popChip("PROOF.", A.board, t, n(50.7), 52, true, 0, -60); }
+  }
+};
+})();
+</script>
+<script src="../choices-series/engine/lib3d.js"></script>
+<script src="../choices-series/engine/film-base.js"></script>
+</body></html>

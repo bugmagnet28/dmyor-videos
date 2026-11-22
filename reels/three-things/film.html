@@ -1,0 +1,135 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
+@font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
+html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
+<script src="timeline.js"></script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
+<script>
+// "Three things" (choices series #4). Hook: three hovering boxes, box 1 shakes, light leaks, it bursts. Payoff: all three open and snap into one PLAN block.
+window.NCHARS = 1;
+(function () {
+var HK = TL.hk; function n(x) { return x + HK; }
+var RAMP0 = .3, RAMP1 = .64, HITT = 2.55;
+var P0 = n(66.1);
+
+window.SCENES = function (L, chars, SC) {
+  var V = L.V, M = L.M, mesh = L.mesh, sm = L.sm, seg = L.seg, pop = L.pop, lerp = L.lerp, eout = L.eout, eio = L.eio, rad = L.rad, cl = L.cl, hash = L.hash, C = chars[0];
+  function put(S, s) { if (C.root.parent !== S) S.add(C.root); C.root.scale.setScalar(s || 1); C.root.visible = true; }
+  var COLS = [0xFB5607, 0xFFBE0B, 0xFF006E], WORDS = ["PICTURE", "STEPS", "RECORD"];
+  // gift-style box with a number, separate lid, inner glow light
+  function box(i) { var g = new THREE.Group(), col = COLS[i], tx = L.CT(256, 256), q = tx.g; q.fillStyle = "#" + new THREE.Color(col).getHexString(); q.fillRect(0, 0, 256, 256); q.fillStyle = "#fff"; q.font = L.F(170); q.textAlign = "center"; q.fillText(String(i + 1), 128, 190); tx.t.needsUpdate = true;
+    var b = mesh(new THREE.BoxGeometry(.5, .45, .5), [M(col, .5), M(col, .5), M(col, .5), M(col, .5), M(0xffffff, .5, 0, { map: tx.t }), M(col, .5)]); g.add(b);
+    var rib = mesh(new THREE.BoxGeometry(.08, .46, .51), M(0xFFFFFF, .4)); g.add(rib); var lid = new THREE.Group(), lb = mesh(new THREE.BoxGeometry(.56, .1, .56), M(col, .45)); lid.add(lb); var lr = mesh(new THREE.BoxGeometry(.09, .11, .57), M(0xFFFFFF, .4)); lid.add(lr);
+    var bow = mesh(new THREE.TorusGeometry(.07, .025, 8, 16), M(0xFFFFFF, .4)); bow.position.y = .09; lid.add(bow); lid.position.y = .27; g.add(lid);
+    var glow = new THREE.PointLight(0xFFE7A0, 0, 3, 2); glow.position.y = .2; g.add(glow); var beam = mesh(new THREE.ConeGeometry(.3, 1.2, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFF2B8, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }), false); beam.position.y = .85; beam.rotation.x = Math.PI; g.add(beam);
+    g.userData = { lid: lid, glow: glow, beam: beam }; return g; }
+  function openBox(b, k, t) { b.userData.lid.position.set(.0 + .25 * k, .27 + .55 * k, -.1 * k); b.userData.lid.rotation.set(-.9 * k, 0, -.6 * k); b.userData.glow.intensity = 2.5 * k; b.userData.beam.material.opacity = .35 * k; }
+
+  // ===== hook: three boxes hover; box 1 shakes faster, lid lifts, light leaks, it bursts
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), bx = [box(0), box(1), box(2)]; bx.forEach(function (b) { S.add(b); });
+    SC.hook = { S: S, c: c, u: function (t, A) { var shake = sm(t, .2, 2.4), slow = t > RAMP1 && t < 2.3 ? .25 : 1;
+      bx.forEach(function (b, i) { b.position.set(-.75 + i * .75, 1.55 + .08 * Math.sin(t * 1.6 * slow + i * 1.3), 0); b.rotation.y = -.25 + .1 * Math.sin(t * .6 + i); if (i == 0) { var f = lerp(6, 40, shake) * slow; b.rotation.z = .07 * shake * Math.sin(t * f); b.position.x += .02 * shake * Math.sin(t * f * 1.3); } });
+      var crack = sm(t, 1.2, HITT), burst = t > HITT ? eout(seg(t, HITT, HITT + .3)) : 0; openBox(bx[0], .12 * crack + .88 * burst, t);
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), pp = V(.4, 1.9, 5.6).lerp(V(-.45, 1.75, 2.1), z), tt = V(0, 1.6, 0).lerp(V(-.72, 1.6, 0), z); L.look(c, pp, tt, 34); A.focal = L.proj(c, bx[0].localToWorld(V(0, .3, 0))); } }; })();
+  // ===== payoff: all three open, then snap together into one PLAN block
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), bx = [box(0), box(1), box(2)]; bx.forEach(function (b) { S.add(b); }); var plan = L.card([["PLAN", 150, "#14213D"]], 1.5, .55); S.add(plan);
+    SC.pay = { S: S, c: c, u: function (t, A) { var p = t - P0; bx.forEach(function (b, i) { var o = eout(seg(p, .1 + i * .2, .4 + i * .2)), j = eio(seg(p, 1.2, 1.7)); openBox(b, o * (1 - j), t); b.position.set(lerp(-.75 + i * .75, (i - 1) * .5, j), 1.55 + .05 * Math.sin(t * 2 + i), 0); b.visible = j < .98; });
+      var pk = pop(p, 1.65); plan.visible = pk > 0; plan.scale.setScalar(Math.max(.001, pk)); plan.position.set(0, 1.6, .1); plan.rotation.y = .1 * Math.sin(t); L.look(c, V(.3, 1.9, 5.4), V(0, 1.6, 0), 34); } }; })();
+
+  // ===== the three boxes; most people only have one
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), bx = [box(0), box(1), box(2)]; bx.forEach(function (b) { S.add(b); });
+    SC.boxes = { S: S, c: c, u: function (t, A) { var dim = sm(t, n(5.4), n(5.8)); bx.forEach(function (b, i) { b.position.set(-.75 + i * .75, 1.55 + .06 * Math.sin(t * 1.6 + i), 0); b.rotation.y = -.25 + .1 * Math.sin(t * .6 + i); b.scale.setScalar(i == 0 ? 1 + .15 * dim : 1 - .2 * dim); });
+      openBox(bx[0], .1 * dim, t); L.look(c, V(.3, 1.9, 5.2 - .3 * sm(t, HK, n(7))), V(0, 1.6, 0), 34); A.b = bx.map(function (b) { return L.proj(c, b.localToWorld(V(0, -.45, 0))); }); } }; })();
+
+  // ===== number 1: a picture, not a goal ("GET FIT" grey card vs a framed picture: running a 10K in March)
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.4 }), c = L.cam(34), b = box(0); S.add(b); var goal = L.card([["GET FIT", 90, "#7D8DA0"]], 1.0, .45); S.add(goal);
+    var frame = new THREE.Group(), fb = mesh(new THREE.BoxGeometry(1.6, 1.25, .06), M(0xFFFFFF, .5)); frame.add(fb); var inner = mesh(new THREE.PlaneGeometry(1.45, 1.1), M(0x8FD3FF, .9), false); inner.position.z = .035; frame.add(inner);
+    var track = mesh(new THREE.BoxGeometry(1.45, .02, .35), M(0xFB5607, .7)); track.position.set(0, -.45, .2); frame.add(track); var ban = L.card([["10K · MARCH", 60, "#FFFFFF"]], .9, .2); ban.material.forEach(function (m) { m.color = L.lin(0x06D6A0); }); ban.position.set(.25, .35, .1); frame.add(ban);
+    [-.2, .7].forEach(function (x) { var pst = mesh(new THREE.CylinderGeometry(.02, .02, .8, 8), M(0xFFFFFF, .5)); pst.position.set(x, -.05, .1); frame.add(pst); }); S.add(frame);
+    SC.picture = { S: S, c: c, u: function (t, A) { var o = eout(seg(t, n(7.1), n(7.5))); b.position.set(0, .3, -.4); openBox(b, o, t); b.visible = t < n(13.0);
+      var gk = pop(t, n(10.8)); goal.visible = gk > 0 && t < n(12.6); goal.scale.setScalar(Math.max(.001, gk)); goal.position.set(0, 1.5, 0); goal.rotation.y = .1 * Math.sin(t);
+      var fk = pop(t, n(12.6), .5); frame.visible = fk > 0; frame.scale.setScalar(Math.max(.001, fk)); frame.position.set(0, 1.65, -.1); frame.rotation.y = .06 * Math.sin(t * .7);
+      if (fk > 0) { put(S, .32); var rx = lerp(-.62, .1, seg(t, n(13.2), n(16.0))); var wp = frame.localToWorld(V(rx, -.44, .25)); C.root.position.copy(wp); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: [1, t * 1.6] }); } else C.root.visible = false;
+      L.look(c, V(.2, 1.7, 5.0), V(0, 1.5, 0), 34); A.goal = L.proj(c, V(0, 1.85, 0)); A.frame = L.proj(c, V(0, 2.35, 0)); A.box = L.proj(c, V(0, .05, -.4)); } }; })();
+
+  // ===== number 2: steps small enough for today (a GET FIT wall vs a small step)
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), b = box(1); S.add(b); var wall = L.card([["GET FIT", 80, "#7D8DA0"]], .9, 2.0), step = L.card([["WALK 20 MIN", 44, "#14213D"]], .9, .25); wall.scale.z = 8; step.scale.z = 10; S.add(wall, step);
+    SC.steps = { S: S, c: c, u: function (t, A) { put(S); var o = eout(seg(t, n(19.95), n(20.35))); b.position.set(.7, .25, -.8); openBox(b, o, t);
+      var wk = pop(t, n(23.2)); wall.visible = wk > 0; wall.scale.set(1, Math.max(.001, wk), 8); wall.position.set(.35, 1.0, -.1);
+      var sk = pop(t, n(24.85)); step.visible = sk > 0; step.scale.set(Math.max(.001, sk), Math.max(.001, sk), 10); step.position.set(-.35, .12, .4);
+      var hop = t > n(23.6) && t < n(24.5) ? Math.abs(Math.sin((t - n(23.6)) * 7)) * .12 : 0, up = sm(t, n(25.4), n(25.9));
+      C.root.position.set(lerp(-.9, -.35, up), hop + .25 * up, lerp(.5, .4, up)); C.root.rotation.y = lerp(.9, .3, up); L.pose(C, { t: t, walk: t > n(25.3) && t < n(26.0) ? [1, t * 1.2] : null, agree: t > n(26.1) ? [sm(t, n(26.1), n(26.4)) * .7, t - n(26.1)] : null });
+      L.look(c, V(.2, 1.7, 5.2), V(0, 1.2, 0), 34); A.wall = L.proj(c, V(.35, 2.15, -.1)); A.step = L.proj(c, V(-.35, .1, .4)); } }; })();
+
+  // ===== number 3: a record you can look at
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.2 }), c = L.cam(34), b = box(2); S.add(b); var rt = L.CT(700, 520), rec = mesh(new THREE.BoxGeometry(1.4, 1.04, .05), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .8, 0, { map: rt.t }), M(0xffffff)]); S.add(rec);
+    SC.record = { S: S, c: c, u: function (t, A) { var o = eout(seg(t, n(31.0), n(31.4))); b.position.set(0, .3, -.3); openBox(b, o, t);
+      var rk = eout(seg(t, n(31.6), n(32.3))); rec.visible = rk > 0; rec.position.set(0, lerp(.4, 1.75, rk), 0); rec.scale.setScalar(Math.max(.001, rk));
+      var g = rt.g; g.fillStyle = "#fff"; g.fillRect(0, 0, 700, 520); g.fillStyle = "#14213D"; g.font = L.F(46); g.textAlign = "center"; g.fillText("MY RECORD", 350, 70);
+      for (var i = 0; i < 14; i++) { var x = 60 + (i % 7) * 85, y = 120 + Math.floor(i / 7) * 110, k = seg(t, n(34.0) + i * .07, n(34.1) + i * .07), wait = i == 4 || i == 10; g.strokeStyle = "#14213D"; g.lineWidth = 5; L.rrect(g, x, y, 70, 70, 14); g.stroke();
+        if (k > 0) { if (wait) { g.fillStyle = "#C7CED8"; L.rrect(g, x, y, 70, 70, 14); g.fill(); } else { g.fillStyle = "#06D6A0"; L.rrect(g, x, y, 70, 70, 14); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 9; g.beginPath(); g.moveTo(x + 16, y + 36); g.lineTo(x + 30, y + 50); g.lineTo(x + 54, y + 20); g.stroke(); } } }
+      rt.t.needsUpdate = true; L.look(c, V(.15, 1.8, 4.6), V(0, 1.6, 0), 34); A.rec = L.proj(c, V(0, 2.35, 0)); } }; })();
+
+  // ===== most people: number one, kept in their head, called a plan; a wish with good intentions
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), cl2 = L.cloud(.7), b = box(0); S.add(cl2, b); var stars = [];
+    for (var i = 0; i < 9; i++) { var st = mesh(new THREE.OctahedronGeometry(.05, 0), M(0xFFBE0B, .3, 0, { emissive: 0xFFBE0B, emissiveIntensity: .8 })); S.add(st); stars.push(st); }
+    SC.onlyone = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.4, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, agree: t > n(42.0) && t < n(43.2) ? [.7, t - n(42.0)] : null });
+      var ck = pop(t, n(40.4), .5), cp = V(.35, 2.45, .1); cl2.position.copy(cp); cl2.scale.setScalar(Math.max(.001, ck * .7)); b.position.copy(cp).add(V(0, .02, .25)); b.scale.setScalar(Math.max(.001, ck * .45)); b.rotation.y = t * .5;
+      var wk = sm(t, n(44.6), n(45.2)); stars.forEach(function (s, i) { var a = i / 9 * 6.28 + t * 1.5; s.visible = wk > 0; s.position.copy(cp).add(V(Math.cos(a) * .7 * wk, Math.sin(a) * .45 * wk, .2)); s.rotation.y = t * 3; });
+      L.look(c, V(.3, 1.8, 5.0), V(0, 1.6, 0), 34); A.cloud = L.proj(c, cp); A.head = L.proj(c, V(-.4, 2.0, .2)); } }; })();
+
+  // ===== no steps, no record: she slips, doesn't see it, can't tell why
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.4 }), c = L.cam(34), peel = mesh(new THREE.SphereGeometry(.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xFFBE0B, .5)); peel.scale.set(1.4, .3, .8); S.add(peel);
+    SC.slip = { S: S, c: c, u: function (t, A) { put(S); var w = Math.max(0, t - n(46.9)), x = lerp(-1.4, .2, Math.min(1, w / 2.4)), sl = seg(t, n(49.3), n(49.7));
+      C.root.position.set(x, 0, .2); C.root.rotation.set(0, Math.PI / 2 - (t > n(50.5) ? Math.PI / 2 * sm(t, n(50.5), n(50.9)) : 0), -sl * (1 - sm(t, n(49.9), n(50.4))) * .5);
+      L.pose(C, { t: t, walk: t < n(49.3) ? [1, w * 1.05] : null, shake: t > n(51.3) ? [sm(t, n(51.3), n(51.5)), t - n(51.3)] : null }); peel.position.set(.2, .02, .2);
+      L.look(c, V(.3, 1.6, 5.0), V(-.2, 1.1, 0), 34); A.head = L.proj(c, V(x, 2.0, .2)); } }; })();
+
+  // ===== all three outside your head
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), bx = [box(0), box(1), box(2)]; bx.forEach(function (b) { S.add(b); });
+    SC.all3 = { S: S, c: c, u: function (t, A) { bx.forEach(function (b, i) { var k = pop(t, n(53.0) + i * .25); b.scale.setScalar(Math.max(.001, k)); b.visible = k > 0; b.position.set(-.75 + i * .75, 1.4, 0); b.rotation.y = -.2 + .05 * Math.sin(t + i); openBox(b, eout(seg(t, n(53.3) + i * .25, n(53.6) + i * .25)), t); });
+      L.look(c, V(.2, 1.9, 4.8), V(0, 1.5, 0), 34); A.b = bx.map(function (b) { return L.proj(c, b.localToWorld(V(0, -.45, 0))); }); } }; })();
+
+  // ===== app: vision, plan broken into daily choices, the record
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);
+    SC.app = { S: S, c: c, u: function (t, A) { L.appUI(P.st, function (g) { g.textAlign = "left";
+        var k1 = seg(t, n(59.5), n(59.9)), k2 = seg(t, n(60.4), n(60.8)), k3 = seg(t, n(62.8), n(63.2));
+        if (k1 > 0) { g.globalAlpha = k1; g.fillStyle = "#FB5607"; L.rrect(g, 40, 190, 490, 150, 26); g.fill(); g.fillStyle = "#fff"; g.font = L.F(26); g.fillText("1  VISION", 72, 240); g.font = L.F(38); g.fillText("Run my first 10K", 72, 300); g.globalAlpha = 1; }
+        if (k2 > 0) { g.globalAlpha = k2; g.fillStyle = "#FFBE0B"; L.rrect(g, 40, 370, 490, 250, 26); g.fill(); g.fillStyle = "#14213D"; g.font = L.F(26); g.fillText("2  DAILY CHOICES", 72, 420); g.font = L.F(32); ["Walk 20 min", "Run 1 min x 5", "Stretch 5 min"].forEach(function (r, i) { g.fillText("• " + r, 80, 475 + i * 48); }); g.globalAlpha = 1; }
+        if (k3 > 0) { g.globalAlpha = k3; g.fillStyle = "#FF006E"; L.rrect(g, 40, 650, 490, 220, 26); g.fill(); g.fillStyle = "#fff"; g.font = L.F(26); g.fillText("3  YOUR RECORD", 72, 700); for (var i = 0; i < 14; i++) { g.fillStyle = i == 4 || i == 10 ? "rgba(255,255,255,.45)" : "#fff"; L.rrect(g, 72 + (i % 7) * 64, 725 + Math.floor(i / 7) * 64, 52, 52, 10); g.fill(); } g.globalAlpha = 1; } });
+      var up = eout(seg(t, n(57.4), n(58.1))); P.g.position.set(0, lerp(-2.2, 1.8, up) + .03 * Math.sin(t * 1.4), 0); P.g.rotation.set(lerp(.6, -.05, up), lerp(-.9, -.14, up), 0); L.look(c, V(.25, 1.95, 3.8), V(0, 1.8, 0), 34); } }; })();
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), ring = mesh(new THREE.TorusGeometry(1.3, .045, 12, 128), M(0xFFBE0B, .35, 0, { emissive: 0xFFBE0B, emissiveIntensity: .5 })); ring.position.set(0, 2.0, -1); S.add(ring);
+    SC.cta = { S: S, c: c, u: function (t, A) { ring.rotation.set(.4 + .1 * Math.sin(t * .5), t * .3, 0); L.look(c, V(0, 1.9, 6), V(0, 1.9, 0), 34); } }; })();
+};
+
+window.REEL = {
+  hookLines: ["3 THINGS THAT MAKE", "YOUR SUCCESS", "*FAR MORE LIKELY.*"], hookSize: 74, HITT: HITT, P0: P0,
+  blur: function (t) { return t > HITT - .1 && t < HITT + .2 ? 4 : 1; },
+  zoomBlur: function (t) { return Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))) * .6; },
+  capHide: [[n(34.7), n(36.9)]],
+  cta: { word: "THREE", t0: n(64.72), t1: n(65.4), line1: "TO GET", line2: "STARTED" },
+  SC: [[HK, n(7.0), "boxes", 0], [n(6.65), n(19.65), "picture", 1], [n(19.3), n(30.7), "steps", 1], [n(30.35), n(37.1), "record", 1], [n(36.75), n(46.6), "onlyone", 1], [n(46.25), n(52.9), "slip", 1],
+    [n(52.55), n(57.4), "all3", 1], [n(57.05), n(64.7), "app", 1], [n(64.35), P0, "cta", 1]],
+  OV: {
+    boxes: function (t, A) { var U = window.U; ["1", "2", "3"].forEach(function (s, i) { U.popChip(["PICTURE", "STEPS", "RECORD"][i], A.b[i], t, n(1.0) + i * .3, 30, i == 0, 0, 40); }); U.popChip("MOST HAVE ONLY ONE", [540, 420], t, n(5.5), 40, true); },
+    picture: function (t, A) { var U = window.U; U.popChip("A PICTURE, NOT A GOAL", [540, 380], t, n(8.1), 40, true); U.popChip("A GOAL", A.goal, t, n(11.0), 34, false, n(12.5), -60); U.popChip("A PICTURE", A.frame, t, n(13.0), 38, true, 0, -40); U.popChip("YOUR BRAIN WORKS TOWARD PICTURES", [540, 1260], t, n(17.1), 32, false); },
+    steps: function (t, A) { var U = window.U; U.popChip("STEPS SMALL ENOUGH FOR TODAY", [540, 380], t, n(21.3), 36, true); U.popChip("TOO BIG", A.wall, t, n(23.5), 36, false, 0, -50); U.popChip("DOABLE TODAY", A.step, t, n(25.6), 34, true, 0, 80); },
+    record: function (t, A) { var U = window.U; U.popChip("A RECORD YOU CAN LOOK AT", A.rec, t, n(31.9), 36, true, 0, -60);
+      U.band(t, n(34.7), [["DID YOU DO IT,", n(34.75)], ["OR LET IT WAIT?", n(35.7)]], [["DID IT", n(35.2)], ["LET IT WAIT", n(36.4), 44]]); },
+    onlyone: function (t, A) { var U = window.U; U.popChip("ONLY IN THEIR HEAD", A.cloud, t, n(40.6), 34, false, n(43.1), -150); U.popChip("“MY PLAN”", A.cloud, t, n(42.3), 40, false, n(43.3), 140);
+      U.popChip("A WISH WITH GOOD INTENTIONS", [540, 1250], t, n(44.9), 34, true); },
+    slip: function (t, A) { var U = window.U; U.popChip("NO STEPS. NO RECORD.", [540, 380], t, n(46.95), 40, true); U.popChip("DIDN'T SEE IT", A.head, t, n(50.0), 34, false, n(51.2), -60); U.popChip("CAN'T TELL WHY", A.head, t, n(51.5), 36, false, 0, -60); },
+    all3: function (t, A) { var U = window.U; ["PICTURE", "STEPS", "RECORD"].forEach(function (s, i) { U.popChip(s, A.b[i], t, n(53.3) + i * .25, 30, true, 0, 40); }); U.popChip("NOT GUESSING ANYMORE", [540, 400], t, n(55.8), 40, true); }
+  }
+};
+})();
+</script>
+<script src="../choices-series/engine/lib3d.js"></script>
+<script src="../choices-series/engine/film-base.js"></script>
+</body></html>

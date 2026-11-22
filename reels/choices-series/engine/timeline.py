@@ -8,9 +8,12 @@ out = []; i = 0
 while i < len(W):
     w = W[i]; nx = W[i + 1][0] if i + 1 < len(W) else ""
     if re.match(r"^d$", w[0], re.I) and re.match(r"^'?a?m", nx, re.I): out.append(["Dmyor" + re.sub(r"[A-Za-z']", "", nx), w[1], W[i + 1][2]]); i += 2; continue
-    if re.match(r"^(d'?amou?r|dimyor|demyor|dmeyer|demure|damor|dmior|dmyr|dymer|dimer)([.,!?]*)$", w[0], re.I): w = ["Dmyor" + re.sub(r"[A-Za-z']", "", w[0]), w[1], w[2]]
-    if w[0].lower() == "everyone": w = ["every one", w[1], w[2]]
+    if re.match(r"^(d'?amou?r|dimyor|demyor|dmeyer|demure|damor|dmior|dmyr|dymer|dimer|demore|dmore|dimore)([.,!?]*)$", w[0], re.I): w = ["Dmyor" + re.sub(r"[A-Za-z']", "", w[0]), w[1], w[2]]
+    m2 = re.match(r"^everyone([.,!?]*)$", w[0], re.I)
+    if m2: w = ["every one" + m2.group(1), w[1], w[2]]
     if w[0].lower() == "lincoln": w = ["Link in", w[1], w[2]]
+    m = re.match(r"^(weight)(s?)([.,!?]*)$", w[0], re.I)
+    if m: w = ["wait" + m.group(2) + m.group(3), w[1], w[2]]
     out.append(w); i += 1
 W = out; subs, cur = [], []
 def flush():

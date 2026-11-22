@@ -1,0 +1,132 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
+@font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
+html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
+<script src="timeline.js"></script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
+<script>
+// "You know the answer" (choices series #5). Hook: a runner inches from the finish ribbon, snaps back to the start: ATTEMPT 4. Payoff: attempt 5 with a map of the last four, she breaks the ribbon.
+window.NCHARS = 1;
+(function () {
+var HK = TL.hk; function n(x) { return x + HK; }
+var RAMP0 = .3, RAMP1 = .64, SLOW = .035, HITT = 2.3;
+function speed(t) { if (t < RAMP0) return 1; if (t < RAMP1) { var k = (t - RAMP0) / (RAMP1 - RAMP0); k = k * k * (3 - 2 * k); return 1 + (SLOW - 1) * k; } return SLOW; }
+var TAUS = [], DT = 1 / 600; (function () { var tau = 0; for (var t = 0; t <= 3.2; t += DT) { TAUS.push(tau); tau += speed(t) * DT; } })();
+function tauAt(t) { return TAUS[Math.max(0, Math.min(TAUS.length - 1, Math.round(t / DT)))]; }
+var P0 = n(57.3);
+
+window.SCENES = function (L, chars, SC) {
+  var V = L.V, M = L.M, mesh = L.mesh, sm = L.sm, seg = L.seg, pop = L.pop, lerp = L.lerp, eout = L.eout, eio = L.eio, rad = L.rad, cl = L.cl, hash = L.hash, C = chars[0];
+  function put(S, s) { if (C.root.parent !== S) S.add(C.root); C.root.scale.setScalar(s || 1); C.root.visible = true; C.root.rotation.set(0, 0, 0); }
+  // straight running track along x, finish ribbon at x = FX, start line at x = SX
+  var SX = -3.2, FX = 1.2;
+  function track(S) { var g = new THREE.Group(); var tr = mesh(new THREE.BoxGeometry(7, .02, 1.6), M(0xE85D3A, .8)); tr.position.set(-1, .01, 0); g.add(tr);
+    for (var i = 0; i < 3; i++) { var ln = mesh(new THREE.BoxGeometry(7, .025, .03), M(0xFFFFFF, .6), false); ln.position.set(-1, .02, -.8 + i * .8); g.add(ln); }
+    var st = mesh(new THREE.BoxGeometry(.08, .026, 1.6), M(0xFFFFFF, .6), false); st.position.set(SX, .021, 0); g.add(st);
+    [-1, 1].forEach(function (s) { var p = mesh(new THREE.CylinderGeometry(.04, .04, 1.4, 12), M(0xFFFFFF, .5)); p.position.set(FX, .7, s * .75); g.add(p); });
+    var halves = [-1, 1].map(function (s) { var h = new THREE.Group(), r = mesh(new THREE.BoxGeometry(.03, .06, .75), M(0xFFBE0B, .5)); r.position.z = -s * .375; h.add(r); h.position.set(FX, 1.15, s * .75); g.add(h); return h; });
+    S.add(g); return { g: g, rib: halves }; }
+  function attemptSign(S) { var tx = L.CT(512, 256), m = mesh(new THREE.BoxGeometry(1.1, .55, .05), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .7, 0, { map: tx.t }), M(0xffffff)]); S.add(m); var last = -1;
+    return { m: m, set: function (k) { if (k === last) return; last = k; var g = tx.g; g.fillStyle = "#14213D"; g.fillRect(0, 0, 512, 256); g.fillStyle = "#FFBE0B"; g.font = L.F(60); g.textAlign = "center"; g.fillText("ATTEMPT", 256, 100); g.fillStyle = "#fff"; g.font = L.F(110); g.fillText(String(k), 256, 215); tx.t.needsUpdate = true; } }; }
+
+  // ===== hook: sprint, slow-mo inches from the ribbon, SNAP back to the start: ATTEMPT 4
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01 }), c = L.cam(34), T = track(S), sign = attemptSign(S); sign.m.position.set(SX - .2, 1.6, -1.1); sign.m.rotation.y = .5;
+    SC.hook = { S: S, c: c, u: function (t, A) { put(S); var tau = tauAt(Math.min(t, HITT)), x = lerp(FX - 2.4, FX - .38, Math.min(1, tau / tauAt(HITT)));
+      var snap = t > HITT ? eio(seg(t, HITT, HITT + .18)) : 0; C.root.position.set(lerp(x, SX - .3, snap), 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, run: snap < .5 ? [1, tau * 1.3] : null });
+      sign.set(snap > .5 ? 4 : 3); sign.m.scale.setScalar(snap > .5 ? 1 + .15 * Math.sin(Math.min(1, (t - HITT - .1) * 6) * Math.PI) : 1);
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), pp = V(FX - 1.2, 1.4, 4.2).lerp(V(FX - .05, 1.3, 1.6), z), tt = V(FX - 1.6, 1.0, 0).lerp(V(FX - .4, 1.15, 0), z);
+      if (snap > 0) { pp = pp.clone().lerp(V(SX + 1.0, 1.6, 3.2), snap); tt = tt.clone().lerp(V(SX - .2, 1.4, -1.1), snap); }
+      L.look(c, pp, tt, 34); A.focal = L.proj(c, sign.m.position); A.rib = L.proj(c, V(FX, 1.4, 0)); } }; })();
+  // ===== payoff: attempt 5, map in hand, she breaks the ribbon
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01 }), c = L.cam(34), T = track(S), sign = attemptSign(S); sign.set(5); sign.m.position.set(SX - .2, 1.6, -1.1); sign.m.rotation.y = .5; var map = L.card([["MY LAST 4", 70], ["✓ ✓ ✗ ✓", 80, "#06B888"]], .5, .36); S.add(map);
+    SC.pay = { S: S, c: c, u: function (t, A) { put(S); var p = t - P0, x = lerp(FX - 2.0, FX + 1.2, seg(p, 0, 2.2)); C.root.position.set(x, 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, run: [1, p * 1.3] });
+      var hand = C.bones.RightHand.getWorldPosition(V(0, 0, 0)); map.position.copy(hand).add(V(0, .12, .1)); map.rotation.set(0, Math.PI / 2 - .6, 0);
+      var br = x > FX - .1 ? eout(seg(x, FX - .1, FX + .5)) : 0; T.rib.forEach(function (h, i) { h.rotation.y = (i ? 1 : -1) * br * 1.4; h.rotation.x = br * .3; });
+      L.look(c, V(FX + .6, 1.5, 3.6), V(FX - .2, 1.0, 0), 34); A.rib = L.proj(c, V(FX, 1.6, 0)); } }; })();
+
+  // ===== again and again: lap after lap, snapped back to the start
+  (function () { var S = L.stage({ bg: L.BLUE, disk: .01 }), c = L.cam(36), T = track(S), sign = attemptSign(S); sign.m.position.set(SX + .3, 1.7, -1.1); sign.m.rotation.y = .3;
+    SC.loop = { S: S, c: c, u: function (t, A) { put(S); var k = t - HK, per = 1.15, i = Math.floor(k / per), ph = k - i * per, x = lerp(SX, FX - .4, Math.min(1, ph / .95)); C.root.position.set(x, 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, run: [1, k * 1.3] });
+      sign.set(Math.min(4, 1 + i)); L.look(c, V(-1.0, 2.2, 6.4), V(-1.0, 1.0, 0), 36); A.sign = L.proj(c, V(SX + .3, 2.05, -1.1)); } }; })();
+
+  // ===== you know the answer: three reasons
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), cards = [L.card([["GAVE UP", 64], ["IN WEEK 2", 64, "#FB5607"]], 1.0, .5), L.card([["THE PLAN STOPPED", 50], ["MAKING SENSE", 50, "#FB5607"]], 1.1, .5), L.card([["LIFE GOT", 64], ["IN THE WAY", 64, "#FB5607"]], 1.0, .5)];
+    cards.forEach(function (cd) { S.add(cd); });
+    SC.know = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(0, 0, 0); L.pose(C, { t: t, agree: t > n(6.8) && t < n(8.2) ? [.8, t - n(6.8)] : null });
+      var ts = [n(8.42), n(10.62), n(13.1)], pos = [V(-.65, 2.25, .3), V(.62, 1.75, .3), V(-.6, 1.15, .4)]; cards.forEach(function (cd, i) { var k = pop(t, ts[i]); cd.visible = k > 0; cd.scale.setScalar(Math.max(.001, k * .85)); cd.position.copy(pos[i]).add(V(0, .03 * Math.sin(t * 1.5 + i), 0)); cd.rotation.y = (i % 2 ? -.25 : .25) + .05 * Math.sin(t + i); });
+      L.look(c, V(.2, 1.7, 5.2), V(0, 1.5, 0), 34); A.head = L.proj(c, V(0, 2.0, 0)); } }; })();
+
+  // ===== where the knowledge lives: in your head; every restart wipes it to zero
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), cl2 = L.cloud(.75), mini = [0, 1, 2].map(function (i) { return L.card([[["WEEK 2", "THE PLAN", "LIFE"][i], 70, "#14213D"]], .5, .2); }), zero = L.card([["0", 300, "#FB5607"]], .9, .9); S.add(cl2, zero); mini.forEach(function (m) { S.add(m); });
+    SC.lives = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.35, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, sad: t > n(23.9) ? .5 : 0 });
+      var cp = V(.35, 2.45, .1), ck = pop(t, n(18.6), .5), poof = sm(t, n(22.6), n(22.9)); cl2.position.copy(cp); cl2.scale.setScalar(Math.max(.001, ck * .75 * (1 - poof))); cl2.visible = poof < .99;
+      mini.forEach(function (m, i) { m.position.copy(cp).add(V(-.2 + i * .2, .05 + (i % 2) * .12, .3)); m.scale.setScalar(Math.max(.001, ck * .7 * (1 - poof))); m.visible = poof < .99; m.rotation.z = .1 * Math.sin(t + i); });
+      var zk = pop(t, n(23.9)); zero.visible = zk > 0; zero.scale.setScalar(Math.max(.001, zk * .8)); zero.position.set(.55, 1.8, .2); zero.rotation.y = -.2;
+      L.look(c, V(.3, 1.8, 5.0), V(0, 1.6, 0), 34); A.cloud = L.proj(c, cp); A.zero = L.proj(c, V(.55, 2.4, .2)); } }; })();
+
+  // ===== same plan, same mistakes, fresh motivation... different ending?
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.2 }), c = L.cam(34), cs = [L.card([["SAME PLAN", 80]], 1.2, .3), L.card([["SAME MISTAKES", 70]], 1.2, .3), L.card([["FRESH MOTIVATION", 56, "#06B888"]], 1.2, .3), L.card([["DIFFERENT ENDING?", 56, "#FB5607"]], 1.2, .3)]; cs.forEach(function (x) { S.add(x); });
+    SC.same = { S: S, c: c, u: function (t, A) { var ts = [n(24.94), n(25.92), n(27.18), n(28.4)]; cs.forEach(function (x, i) { var k = seg(t, ts[i], ts[i] + .35); x.visible = k > 0; x.position.set(0, lerp(3.6, .2 + i * .33, eout(k)), 0); x.rotation.set(0, (hash(i) - .5) * .3, (hash(i * 3) - .5) * .08 * (i < 3 ? 1 : 0)); x.scale.setScalar(1); });
+      if (t > n(29.0)) cs[3].rotation.z = .05 * Math.sin(t * 20) * (1 - sm(t, n(29.6), n(30.0)));
+      L.look(c, V(.2, 1.4, 4.4), V(0, .8, 0), 34); } }; })();
+
+  // ===== your last attempt as a board: showed up, waited, the week it fell apart; plan around it
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(36), tiles = [], pat = [1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    pat.forEach(function (v, i) { var w = Math.floor(i / 7), m = mesh(new THREE.BoxGeometry(.24, .24, .06), M(v ? 0x06D6A0 : 0xC7CED8, .5)); m.position.set(-.84 + (i % 7) * .28, 2.5 - w * .34, 0); S.add(m); tiles.push({ m: m, w: w, v: v, i: i, base: m.position.clone() }); });
+    var ring = mesh(new THREE.TorusGeometry(.3, .025, 10, 48), M(0xFB5607, .4, 0, { emissive: 0xFB5607, emissiveIntensity: .5 })); ring.scale.set(3.6, .8, 1); ring.position.set(0, 2.5 - 2 * .34, .06); S.add(ring);
+    var pts = [V(-1.15, 1.2, .2), V(-.3, 1.05, .25), V(.55, 1.2, .35), V(1.2, .9, .2)], route = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .03, 8), M(0xFFBE0B, .4, 0, { emissive: 0xFFBE0B, emissiveIntensity: .4 })); S.add(route);
+    SC.replay = { S: S, c: c, u: function (t, A) { tiles.forEach(function (o) { var k = pop(t, n(33.3) + o.i * .04, .3); o.m.scale.setScalar(Math.max(.001, k)); o.m.visible = k > 0; o.m.position.copy(o.base);
+        if (o.w >= 2) { var d = Math.max(0, t - n(38.6) - (o.i % 7) * .05); o.m.position.y -= 4.9 * d * d; o.m.rotation.z = d * 3; o.m.visible = o.m.visible && o.m.position.y > -1; }
+        if (o.v && t > n(35.1) && t < n(35.9)) o.m.position.z = .06; if (!o.v && t > n(36.3) && t < n(37.2)) o.m.position.z = .06; });
+      var rk = sm(t, n(37.7), n(38.1)) * (1 - sm(t, n(39.0), n(39.3))); ring.visible = rk > 0; ring.scale.set(3.6 * rk + .001, .8 * rk + .001, 1);
+      var rr = sm(t, n(42.8), n(43.6)); route.visible = rr > 0; route.geometry.setDrawRange(0, Math.floor(rr * 60) * 8 * 6);
+      L.look(c, V(.1, 1.9, 5.4), V(0, 1.75, 0), 36); A.top = L.proj(c, V(0, 2.75, 0)); A.ring = L.proj(c, V(0, 1.6, 0)); A.route = L.proj(c, V(.55, 1.2, .35)); } }; })();
+
+  // ===== not trying harder: starting from what you learned (two start lines)
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: .01 }), c = L.cam(36), T = track(S), l2 = mesh(new THREE.BoxGeometry(.08, .03, 1.6), M(0x06D6A0, .5), false); l2.position.set(-.6, .022, 0); S.add(l2); var z0 = L.card([["START: 0", 60]], .8, .22), z1 = L.card([["START: WHAT YOU LEARNED", 40, "#06B888"]], 1.3, .22); S.add(z0, z1);
+    SC.diff = { S: S, c: c, u: function (t, A) { put(S); var mv = eio(seg(t, n(47.1), n(48.3))); C.root.position.set(lerp(SX + .1, -.45, mv), 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: mv > 0 && mv < 1 ? [1, t * 1.2] : null });
+      z0.position.set(SX, .55, -.95); z0.rotation.y = .3; z0.scale.setScalar(Math.max(.001, pop(t, n(45.6)))); z1.position.set(-.6, .55, -.95); z1.rotation.y = .3; z1.scale.setScalar(Math.max(.001, pop(t, n(47.1))));
+      L.look(c, V(-.9, 2.0, 4.6), V(-1.4, .8, 0), 36); A.head = L.proj(c, V(C.root.position.x, 2.0, 0)); } }; })();
+
+  // ===== app: the next start isn't from zero
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);
+    SC.app = { S: S, c: c, u: function (t, A) { L.appUI(P.st, function (g) { g.textAlign = "left"; var k1 = seg(t, n(49.8), n(50.2)), k2 = seg(t, n(50.7), n(51.1)), k3 = seg(t, n(53.0), n(53.4));
+        if (k1 > 0) { g.globalAlpha = k1; g.fillStyle = "#fff"; g.strokeStyle = "#14213D"; g.lineWidth = 5; L.rrect(g, 40, 190, 490, 140, 26); g.fill(); g.stroke(); g.fillStyle = "#7D8DA0"; g.font = L.F(26); g.fillText("YOUR PLAN", 72, 240); g.fillStyle = "#14213D"; g.font = L.F(38); g.fillText("Run 3x a week", 72, 300); g.globalAlpha = 1; }
+        if (k2 > 0) { g.globalAlpha = k2; g.fillStyle = "#7D8DA0"; g.font = L.F(26); g.fillText("EVERY CHOICE, SAVED", 72, 380); for (var i = 0; i < 21; i++) { g.fillStyle = [3, 6, 9, 13, 14].indexOf(i) >= 0 ? "#C7CED8" : "#06D6A0"; L.rrect(g, 60 + (i % 7) * 66, 405 + Math.floor(i / 7) * 66, 56, 56, 12); g.fill(); } g.globalAlpha = 1; }
+        if (k3 > 0) { g.globalAlpha = k3; g.fillStyle = "#06D6A0"; L.rrect(g, 40, 650, 490, 170, 26); g.fill(); g.fillStyle = "#fff"; g.font = L.F(30); g.fillText("ATTEMPT 5", 72, 705); g.font = L.F(34); g.fillText("Starts from what you learned", 72, 765); g.globalAlpha = 1; } });
+      var up = eout(seg(t, n(49.2), n(49.9))); P.g.position.set(0, lerp(-2.2, 1.8, up) + .03 * Math.sin(t * 1.4), 0); P.g.rotation.set(lerp(.6, -.05, up), lerp(-.9, -.14, up), 0); L.look(c, V(.25, 1.95, 3.8), V(0, 1.8, 0), 34); } }; })();
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), ring = mesh(new THREE.TorusGeometry(1.3, .045, 12, 128), M(0xFFBE0B, .35, 0, { emissive: 0xFFBE0B, emissiveIntensity: .5 })); ring.position.set(0, 2.0, -1); S.add(ring);
+    SC.cta = { S: S, c: c, u: function (t, A) { ring.rotation.set(.4 + .1 * Math.sin(t * .5), t * .3, 0); L.look(c, V(0, 1.9, 6), V(0, 1.9, 0), 34); } }; })();
+};
+
+window.REEL = {
+  hookLines: ["WHY DO YOU FAIL,", "EVEN AFTER STARTING", "*AGAIN AND AGAIN?*"], hookSize: 70, HITT: HITT, P0: P0,
+  blur: function (t) { return (t < RAMP1 + .05) || (t > HITT - .05 && t < HITT + .25) ? 4 : 1; },
+  zoomBlur: function (t) { return Math.max(Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))), t > HITT && t < HITT + .25 ? Math.sin(Math.PI * (t - HITT) / .25) : 0); },
+  hookOverlay: function (t, A) { var U = window.U; if (t < HITT) U.popChip("SO CLOSE", A.rib, t, 1.0, 36, false, 0, -70); },
+  payOverlay: function (p, A) { },
+  cta: { word: "AGAIN", t0: n(55.3), t1: n(56.2), line1: "AND I'LL SEND YOU", line2: "HOW" },
+  SC: [[HK, n(4.6), "loop", 0], [n(4.25), n(15.3), "know", 1], [n(14.95), n(24.6), "lives", 1], [n(24.25), n(31.95), "same", 1], [n(31.6), n(44.2), "replay", 1], [n(43.85), n(49.2), "diff", 1],
+    [n(48.85), n(55.3), "app", 1], [n(54.95), P0, "cta", 1]],
+  OV: {
+    loop: function (t, A) { },
+    know: function (t, A) { var U = window.U; U.popChip("YOU KNOW THE ANSWER", [540, 380], t, n(6.9), 40, true); },
+    lives: function (t, A) { var U = window.U; U.popChip("WHERE IT LIVES", A.cloud, t, n(18.7), 34, false, n(22.5), -170); U.popChip("IN YOUR HEAD", A.cloud, t, n(20.2), 40, true, n(22.5), 150); U.popChip("START FROM ZERO", A.zero, t, n(24.0), 38, false, 0, -90); },
+    same: function (t, A) { var U = window.U, X = U.X, k = t > n(30.0) ? U.cl((t - n(30.0)) / .25, 0, 1) : 0; if (k > 0) { X.save(); X.translate(540, 520); X.rotate(U.rad(-8)); var s = U.lerp(1.8, 1, U.eout(k)); X.scale(s, s); X.globalAlpha = k;
+      X.shadowColor = "rgba(0,0,0,.35)"; X.shadowBlur = 30; U.rr(-300, -70, 600, 140, 16); X.fillStyle = "#fff"; X.fill(); X.shadowColor = "transparent"; X.lineWidth = 9; X.strokeStyle = "#FB5607"; X.stroke(); U.text("BOLD STRATEGY", 0, 4, 62, "#FB5607", 800); X.restore(); } },
+    replay: function (t, A) { var U = window.U; U.popChip("YOUR LAST ATTEMPT", A.top, t, n(33.4), 38, true, 0, -60); U.popChip("SHOWED UP", [300, 1150], t, n(35.1), 32, true, n(36.2)); U.popChip("LET IT WAIT", [780, 1150], t, n(36.3), 32, false, n(37.4));
+      U.popChip("WHERE IT FELL APART", A.ring, t, n(37.9), 36, false, n(39.3), 70); U.popChip("NO.", [540, 900], t, n(42.22), 60, false, n(42.9)); U.popChip("PLAN AROUND IT", A.route, t, n(43.0), 38, true, 0, 100); },
+    diff: function (t, A) { var U = window.U; U.popChip("NOT TRYING HARDER", [540, 380], t, n(45.6), 40, false, n(47.0)); U.popChip("START FROM WHAT YOU LEARNED", [540, 380], t, n(47.1), 36, true); }
+  }
+};
+})();
+</script>
+<script src="../choices-series/engine/lib3d.js"></script>
+<script src="../choices-series/engine/film-base.js"></script>
+</body></html>
