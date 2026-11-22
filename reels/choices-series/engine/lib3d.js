@@ -83,6 +83,11 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
   var GMAP = { Spine02: "Spine", Spine01: "Spine1", Spine: "Spine2", neck: "Neck" };
   function mixName(nm) { if (/^mixamorig/.test(nm)) return nm.replace(/^mixamorig:?/, ""); return GMAP[nm] || nm; }
   function childBone(b) { for (var i = 0; i < b.children.length; i++) if (b.children[i].isBone) return b.children[i]; return null; }
+  // extra Mixamo clips (reels/choices-series/anims/<name>.json from fbx2clip.mjs): rotation tracks + hips height curve
+  var ANIM = {}, ANIMP = null;
+  function loadAnims() { if (ANIMP) return ANIMP; var names = window.ANIMS || [], base = window.ANIMDIR || "../choices-series/anims/";
+    ANIMP = Promise.all(names.map(function (nm) { return fetch(base + nm + ".json").then(function (r) { return r.json(); }).then(function (j) { var clip = THREE.AnimationClip.parse(j); clip.name = nm; ANIM[nm] = { clip: clip, hips: j.hips }; }); })); return ANIMP; }
+  function hipsAt(h, t) { if (!h) return [0, 0, 0]; var T = h.times, n = T.length; if (t <= T[0]) return h.v[0]; if (t >= T[n - 1]) return h.v[n - 1]; var lo = 0, hi = n - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; } var k = (t - T[lo]) / (T[hi] - T[lo]); return [0, 1, 2].map(function (i) { return h.v[lo][i] + (h.v[hi][i] - h.v[lo][i]) * k; }); }
   function parseChar(idx) { var name = (window.CHARS || [])[idx];
     return new Promise(function (res) { var L = new GLTFLoader(); L.parse(b64(XBOT_B64), "", function (xb) {
       function onHuman(hm) {
@@ -99,7 +104,9 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
         tr = new THREE.Quaternion().setFromUnitVectors(td, sd).multiply(tr); }
       TR[k] = tr; });
     var mixer = new THREE.AnimationMixer(D), act = {}; xb.animations.forEach(function (a) { act[a.name] = mixer.clipAction(a); act[a.name].play(); act[a.name].setEffectiveWeight(0); });
-    var c = { root: Hm, bones: HB, mixer: mixer, act: act, drv: { root: D, bones: DB }, seed: idx * 1.7 + (name ? name.length : 0) };
+    for (var an in ANIM) { act[an] = mixer.clipAction(ANIM[an].clip); act[an].play(); act[an].setEffectiveWeight(0); }
+    var hipsH = HB.Hips.getWorldPosition(new THREE.Vector3()).y;
+    var c = { hipsH: hipsH, root: Hm, bones: HB, mixer: mixer, act: act, drv: { root: D, bones: DB }, seed: idx * 1.7 + (name ? name.length : 0) };
     c.retarget = function () { D.updateMatrixWorld(true); Hm.updateMatrixWorld(true); var hq = Hm.getWorldQuaternion(new THREE.Quaternion());
       order.forEach(function (k) { var sb = DB[k], tb = HB[k], d = relQ(D, sb).multiply(SR[k]), tw = hq.clone().multiply(d.multiply(TR[k])), pq = tb.parent.getWorldQuaternion(new THREE.Quaternion()); tb.quaternion.copy(pq.invert().multiply(tw)); tb.updateMatrixWorld(true); }); };
     res(c); }
@@ -109,12 +116,14 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
     if (o.walk) { w.walk = o.walk[0]; c.act.walk.time = (o.walk[1] % c.act.walk.getClip().duration); }
     if (o.run) { w.run = o.run[0]; c.act.run.time = (o.run[1] % c.act.run.getClip().duration); }
     if (o.sad) w.sad_pose = o.sad; if (o.shake) { w.headShake = o.shake[0]; c.act.headShake.time = cl(o.shake[1], 0, 2.5); } if (o.agree) { w.agree = o.agree[0]; c.act.agree.time = cl(o.agree[1], 0, 1.8); }
-    w.idle = Math.max(0, 1 - w.walk - w.run - w.sad_pose - w.headShake - w.agree); c.act.idle.time = (o.t || 0) % c.act.idle.getClip().duration;
+    var xa = o.act && ANIM[o.act[0]] ? o.act : null; if (xa) { w[xa[0]] = xa[1]; c.act[xa[0]].time = (o.loop === false ? Math.min(xa[2], ANIM[xa[0]].clip.duration - .001) : xa[2] % ANIM[xa[0]].clip.duration); }
+    w.idle = Math.max(0, 1 - w.walk - w.run - w.sad_pose - w.headShake - w.agree - (xa ? xa[1] : 0)); c.act.idle.time = (o.t || 0) % c.act.idle.getClip().duration;
     for (var k in c.act) c.act[k].setEffectiveWeight(w[k] || 0); c.mixer.update(0);
     var tt = (o.t || 0) + c.seed * 3.1, moving = o.walk || o.run;
     if (!o.still) { var db = c.drv.bones; db.Neck.rotateY(.28 * Math.sin(tt * .45) + .12 * Math.sin(tt * 1.1)); db.Neck.rotateX(.05 * Math.sin(tt * .7)); if (!moving) { db.Spine.rotateZ(.035 * Math.sin(tt * .6)); db.Spine1.rotateY(.06 * Math.sin(tt * .5 + 1)); } }
+    if (xa) { var hp = hipsAt(ANIM[xa[0]].hips, c.act[xa[0]].time), s2 = c.hipsH * xa[1]; c.root.position.y += hp[1] * s2; if (o.hipsXZ) { c.root.position.x += hp[0] * s2; c.root.position.z += hp[2] * s2; } }
     c.root.updateMatrixWorld(true); c.retarget(); c.root.updateMatrixWorld(true);
-    if (!o.still && !moving && !o.shake && !o.agree) gesture(c, tt); }
+    if (!o.still && !moving && !o.shake && !o.agree && !(xa && xa[1] > .3)) gesture(c, tt); }
   // talking-hands gesture: every ~4 s one hand comes up in front of the chest and moves while "speaking"
   function gesture(c, tt) { var per = 4.2, ph = (tt % per) / per, k = Math.sin(Math.PI * Math.min(1, Math.max(0, (ph - .15) / .55))); if (k < .02) return; k = k * k * (3 - 2 * k);
     var side = Math.floor(tt / per) % 2 ? "Left" : "Right", sg = side == "Right" ? 1 : -1, ch = c.bones.Spine2.getWorldPosition(new THREE.Vector3()), q = c.root.getWorldQuaternion(new THREE.Quaternion());
@@ -179,9 +188,9 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
   var L3 = { W: W, H: H, HK: HK, n: n, V: V, hash: hash, cl: cl, lerp: lerp, seg: seg, sm: sm, eout: eout, eio: eio, back: back, pop: pop, rad: rad, lin: lin, M: M, mesh: mesh, CT: CT, F: F, rrect: rrect, shade: shade,
     CLAY: CLAY, INK: INK, SAGE: SAGE, WOOD: WOOD, WOODD: WOODD, STEEL: STEEL, PAPERM: PAPERM, stage: stage, cam: cam, look: look, proj: proj, wp: wp,
     guitarModel: guitarModel, dumbbell: dumbbell, book: book, cameraModel: cameraModel, laptop: laptop, brush: brush, ICONF: ICONF,
-    pose: pose, bendHead: bendHead, rshape: rshape, rplane: rplane, phone: phone, appUI: appUI, cloud: cloud, hole: hole, sign: sign, bulb: bulb, plank: plank, card: card, ikArm: ikArm, chart: chart, real: real, cpt: cpt, confetti: confetti, R: R, BLUE: 0x3A86FF };
+    pose: pose, bendHead: bendHead, ANIM: ANIM, rshape: rshape, rplane: rplane, phone: phone, appUI: appUI, cloud: cloud, hole: hole, sign: sign, bulb: bulb, plank: plank, card: card, ikArm: ikArm, chart: chart, real: real, cpt: cpt, confetti: confetti, R: R, BLUE: 0x3A86FF };
   function build(chars) { window.SCENES(L3, chars, SC); }
   function render(name, t) { var sc = SC[name], A = {}; sc.S.userData.dust(t); sc.u(t, A); R.render(sc.S, sc.c); return A; }
-  function init() { var N = window.NCHARS || 4, P = []; for (var i = 0; i < N; i++) P.push(parseChar(i)); return Promise.all(P).then(function (ch) { build(ch); }); }
+  function init() { var N = window.NCHARS || 4; return loadAnims().then(function () { var P = []; for (var i = 0; i < N; i++) P.push(parseChar(i)); return Promise.all(P); }).then(function (ch) { build(ch); }); }
   window.WORLD = { canvas: cv, init: init, render: render };
 })();

@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0"><canvas id="c" width="1080" height="1920"></canvas>
+<script>var TL = { hk: 3, total: 10, words: [], subs: [] }; window.NCHARS = 1; window.CHARS = [window.CH || "man"]; window.ANIMS = (window.AN || "sit_idle").split(","); window.ANIMDIR = "./"; window.CHARDIR = "../chars/";</script>
+<script src="../../../node_modules/three/build/three.min.js"></script><script src="../engine/gltfloader.js"></script><script src="../engine/xbot.js"></script><script src="../engine/michelle.js"></script>
+<script>
+window.SCENES = function (L, chars, SC) { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), C = chars[0]; S.add(C.root);
+  SC.t = { S: S, c: c, u: function (t, A) { C.root.position.set(0, 0, 0); C.root.rotation.y = .5; L.pose(C, { t: t, act: [window.ACT, 1, t] }); L.look(c, L.V(.3, 1.4, 4.4), L.V(0, 1.0, 0), 34); } }; };
+</script>
+<script src="../engine/lib3d.js"></script>
+<script>WORLD.init().then(function () { var X = document.getElementById("c").getContext("2d"); window.__seek = function (t) { WORLD.render("t", t); X.drawImage(WORLD.canvas, 0, 0); return Promise.resolve(); }; window.ready = 1; });</script>
+</body></html>

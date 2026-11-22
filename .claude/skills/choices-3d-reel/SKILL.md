@@ -71,6 +71,29 @@ description: Fully 3D (three.js) narrated reel in the style of the Dmyor "choice
 
 10. **Dmyor product beats:** the phone (`L.phone()` with a rounded screen, plus `L.appUI`) shows vision → AI-split daily choices with TODAY / LET IT WAIT → pattern or record. Use only these real product features.
 
+## Acting: 32 Mixamo clips
+Characters can act any of these clips, retargeted onto every character. The clips live in `reels/choices-series/anims/*.json`.
+
+| Group | Clips |
+|---|---|
+| Sitting and desk | `sit_idle`, `sit_talk`, `typing`, `write`, `talk` (seated), `stand_up` |
+| Phone | `phone_talk`, `texting` |
+| Positive | `cheer`, `victory`, `clap`, `excited`, `happy_idle`, `nod`, `wave` |
+| Negative | `sad_idle`, `sad_walk`, `cry`, `angry`, `defeated`, `dismiss`, `shrug`, `tired` (yawn) |
+| Thinking and looking | `think`, `look_around`, `point`, `stretch` |
+| Action | `throw`, `pick_up`, `jump`, `climb`, `sleep` (lying down) |
+
+**Usage:**
+- Declare the clips the page needs with `window.ANIMS = ["typing", "cheer"]`. Each one loads a JSON file, so keep the list short.
+- In a scene: `L.pose(C, { t: t, act: ["typing", 1, t - t0] })`. Blend with a weight below 1, and pass `loop: false` for one-shots such as `stand_up`.
+- The hips curve (sitting, sleeping) lowers the character automatically. Add `hipsXZ: true` for clips that travel, such as `climb` or `jump`.
+- **The scene supplies the props:** a chair under `sit_*`, `typing` and `write`, a desk and laptop for `typing`, a phone attached to the hand bone for `phone_talk` and `texting`.
+
+**Adding more clips:**
+- Mixamo export settings: X Bot, FBX, without skin, 30 fps. The export API works from a logged-in mixamo.com tab; see the 2026-11-23 session.
+- If Chrome blocks the second download, Sanyam allows "multiple downloads" for mixamo.com.
+- Convert each file: `node reels/choices-series/engine/fbx2clip.mjs <in.fbx> reels/choices-series/anims/<name>.json`. It re-bakes the clip onto `engine/Xbot.glb`, because the FBX and GLB bone frames differ. Raw quaternions look broken.
+
 ## Build steps
 
 1. **Script and voice:**
