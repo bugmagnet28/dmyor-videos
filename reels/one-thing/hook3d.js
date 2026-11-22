@@ -2,6 +2,7 @@
 // Real-time swing -> speed ramp into deep slow motion + crash zoom -> freeze just before impact.
 // HOOK3D.draw(ctx2d, t, mode): mode "hook" (t = 0..HK) or "pay" (t = seconds since payoff start).
 (function () {
+  function lin(c) { return new THREE.Color(c).convertSRGBToLinear(); }
   var W = 1080, H = 1920;
   var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   var R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true });
@@ -24,8 +25,8 @@
   function fbm(x, y, z) { return noise3(x, y, z) * .55 + noise3(x * 2.1, y * 2.1, z * 2.1) * .3 + noise3(x * 4.3, y * 4.3, z * 4.3) * .15; }
 
   // ---- lights
-  S.add(new THREE.HemisphereLight(0xb5d0ff, 0xfff1c9, .6));
-  var key = new THREE.DirectionalLight(0xfff3e2, 1.7); key.position.set(-3, 5, 4); key.castShadow = true;
+  S.add(new THREE.HemisphereLight(0xb5d0ff, 0x9a6a20, .5));
+  var key = new THREE.DirectionalLight(0xfff3e2, 1.45); key.position.set(-3, 5, 4); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); var sc = key.shadow.camera; sc.left = -4; sc.right = 4; sc.top = 4; sc.bottom = -4; sc.near = .5; sc.far = 20; key.shadow.bias = -.0006; key.shadow.radius = 4; S.add(key);
   var rim = new THREE.DirectionalLight(0xbfd6ff, 1.8); rim.position.set(3, 2.5, -4); S.add(rim);
   var fill = new THREE.PointLight(0xffb070, .6, 6); fill.position.set(1.5, .4, 2.5); S.add(fill);
@@ -34,9 +35,9 @@
   var gGeo = new THREE.PlaneGeometry(30, 30, 120, 120), gp = gGeo.attributes.position;
   for (var i = 0; i < gp.count; i++) { var x = gp.getX(i), y = gp.getY(i); gp.setZ(i, (fbm(x * .8, y * .8, 3) - .5) * .12); }
   gGeo.computeVertexNormals();
-  var ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ color: 0xFFBE0B, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.5; ground.receiveShadow = true; S.add(ground);
+  var ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ color: lin(0xD4912C), roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.5; ground.receiveShadow = true; S.add(ground);
   // pebbles
-  var pebMat = new THREE.MeshStandardMaterial({ color: 0x9a9184, roughness: .95, flatShading: true });
+  var pebMat = new THREE.MeshStandardMaterial({ color: lin(0x9a9184), roughness: .95, flatShading: true });
   for (var i = 0; i < 70; i++) { var r = .015 + hash(i * 3.3) * .05, m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), pebMat); var an = hash(i * 7.7) * 6.28, d = .75 + hash(i * 1.9) * 3;
     m.position.set(Math.cos(an) * d, -.5 + r * .6, Math.sin(an) * d * .8); m.rotation.set(hash(i), hash(i * 2), hash(i * 5)); m.castShadow = true; m.receiveShadow = true; S.add(m); }
 
@@ -50,33 +51,33 @@
   var RG = rockGeo();
   var CUTN = new THREE.Vector3(1, .12, .05).normalize(), CUT0 = .16;
   var planeA = new THREE.Plane(CUTN.clone(), -CUT0), planeB = new THREE.Plane(CUTN.clone().negate(), CUT0);
-  function rockMat(planes) { return new THREE.MeshStandardMaterial({ color: 0xA79E91, vertexColors: true, roughness: .93, metalness: 0, flatShading: true, clippingPlanes: planes || [] }); }
+  function rockMat(planes) { return new THREE.MeshStandardMaterial({ color: lin(0x8C8781), vertexColors: true, roughness: .93, metalness: 0, flatShading: true, clippingPlanes: planes || [] }); }
   var rockWhole = new THREE.Mesh(RG, rockMat()); rockWhole.castShadow = rockWhole.receiveShadow = true; S.add(rockWhole);
   var halves = [planeA, planeB].map(function (pl) { var gpr = new THREE.Group(); var m = new THREE.Mesh(RG, rockMat([pl])); m.castShadow = m.receiveShadow = true; gpr.add(m);
-    var inner = new THREE.Mesh(new THREE.IcosahedronGeometry(RAD * .86, 3), new THREE.MeshBasicMaterial({ color: 0x7a7266, side: THREE.BackSide, clippingPlanes: [pl] })); inner.scale.y = .82; gpr.add(inner); gpr.visible = false; S.add(gpr); return { g: gpr, pl: pl, base: pl.clone() }; });
+    var inner = new THREE.Mesh(new THREE.IcosahedronGeometry(RAD * .86, 3), new THREE.MeshBasicMaterial({ color: lin(0x7a7266), side: THREE.BackSide, clippingPlanes: [pl] })); inner.scale.y = .82; gpr.add(inner); gpr.visible = false; S.add(gpr); return { g: gpr, pl: pl, base: pl.clone() }; });
 
   // crack: raycast a jagged path onto the front of the boulder
   var ray = new THREE.Raycaster(), CRK = [];
   (function () { var K = [[.40, .40], [.33, .31], [.37, .2], [.27, .08], [.31, -.05], [.2, -.17], [.24, -.3], [.14, -.4]], pts2 = [];
     for (var j = 0; j < K.length - 1; j++) for (var u = 0; u < 6; u++) pts2.push([K[j][0] + (K[j + 1][0] - K[j][0]) * u / 6 + (hash(j * 9 + u) - .5) * .012, K[j][1] + (K[j + 1][1] - K[j][1]) * u / 6]); pts2.push(K[K.length - 1]);
     pts2.forEach(function (q) { ray.set(new THREE.Vector3(q[0], q[1], 5), new THREE.Vector3(0, 0, -1)); var h = ray.intersectObject(rockWhole)[0]; if (h) CRK.push(h.point.clone().add(h.face.normal.clone().multiplyScalar(.004))); }); })();
-  var crackMat = new THREE.MeshBasicMaterial({ color: 0x0b0908 }), crackMesh = null;
+  var crackMat = new THREE.MeshBasicMaterial({ color: lin(0x0b0908) }), crackMesh = null;
   function setCrack(k, w) { if (crackMesh) { S.remove(crackMesh); crackMesh.geometry.dispose(); } var n = Math.max(2, Math.round(CRK.length * k)); if (k <= 0) return;
     var curve = new THREE.CatmullRomCurve3(CRK.slice(0, n), false, "catmullrom", .1); crackMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, w, 5, false), crackMat); S.add(crackMesh); }
 
   // ---- sledgehammer: pivot (hands) off-frame right, head on a long handle
   var PIV = new THREE.Vector3(2.45, 1.45, .3), LH = 2.36;
   var HAM = new THREE.Group(); HAM.position.copy(PIV); S.add(HAM);
-  var wood = new THREE.MeshStandardMaterial({ color: 0x9a6a3c, roughness: .6 }), steel = new THREE.MeshStandardMaterial({ color: 0x3c3f44, roughness: .32, metalness: .9 });
+  var wood = new THREE.MeshStandardMaterial({ color: lin(0x9a6a3c), roughness: .6 }), steel = new THREE.MeshStandardMaterial({ color: lin(0x3c3f44), roughness: .32, metalness: .9 });
   var handle = new THREE.Mesh(new THREE.CylinderGeometry(.026, .032, LH + .3, 16), wood); handle.rotation.z = Math.PI / 2; handle.position.x = (LH - .3) / 2; handle.castShadow = true; HAM.add(handle);
   var head = new THREE.Group(); head.position.x = LH; HAM.add(head);
   var hb = new THREE.Mesh(new THREE.BoxGeometry(.17, .34, .17), steel); hb.castShadow = true; head.add(hb);
   [-1, 1].forEach(function (s) { var f = new THREE.Mesh(new THREE.CylinderGeometry(.095, .1, .05, 24), steel); f.position.y = s * .19; f.castShadow = true; head.add(f); });
-  var band = new THREE.Mesh(new THREE.BoxGeometry(.18, .06, .18), new THREE.MeshStandardMaterial({ color: 0x8a6a2a, roughness: .4, metalness: .7 })); head.add(band);
+  var band = new THREE.Mesh(new THREE.BoxGeometry(.18, .06, .18), new THREE.MeshStandardMaterial({ color: lin(0x8a6a2a), roughness: .4, metalness: .7 })); head.add(band);
   // envmap-ish: a soft room for steel reflections
   var pm = new THREE.PMREMGenerator(R), envS = new THREE.Scene(); envS.background = new THREE.Color(0xdde8f0);
-  var lb = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ color: 0xffe2c0 })); lb.position.set(-3, 4, 3); lb.lookAt(0, 0, 0); envS.add(lb);
-  var lb2 = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ color: 0x9fb8e0 })); lb2.position.set(4, 2, -3); lb2.lookAt(0, 0, 0); envS.add(lb2);
+  var lb = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ color: lin(0xffe2c0) })); lb.position.set(-3, 4, 3); lb.lookAt(0, 0, 0); envS.add(lb);
+  var lb2 = new THREE.Mesh(new THREE.PlaneGeometry(4, 2), new THREE.MeshBasicMaterial({ color: lin(0x9fb8e0) })); lb2.position.set(4, 2, -3); lb2.lookAt(0, 0, 0); envS.add(lb2);
   S.environment = pm.fromScene(envS, .04).texture; steel.envMapIntensity = 1.2;
 
   // contact geometry: angle where the head's leading face reaches the boulder
@@ -92,12 +93,12 @@
   var ST = spriteTex(), NDUST = 420, dGeo = new THREE.BufferGeometry(), dPos = new Float32Array(NDUST * 3), DSEED = [];
   for (var i = 0; i < NDUST; i++) DSEED.push([hash(i * 1.3) * 5 - 2, hash(i * 2.9) * 3 - .5, hash(i * 4.1) * 4 - 1.5, hash(i * 8.3)]);
   dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
-  var dust = new THREE.Points(dGeo, new THREE.PointsMaterial({ map: ST, size: .035, transparent: true, opacity: .55, depthWrite: false, color: 0xffffff, sizeAttenuation: true })); S.add(dust);
+  var dust = new THREE.Points(dGeo, new THREE.PointsMaterial({ map: ST, size: .035, transparent: true, opacity: .55, depthWrite: false, color: lin(0xffffff), sizeAttenuation: true })); S.add(dust);
   var NCH = 46, chips = [];
   for (var i = 0; i < NCH; i++) { var r = .012 + hash(i * 5.5) * .05, m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), pebMat); m.castShadow = true; m.visible = false; S.add(m);
     var an = -Math.PI * .1 + hash(i * 3.7) * Math.PI * 1.2, el = hash(i * 9.1) * 1.1, sp = .9 + hash(i * 2.3) * 2.4; chips.push({ m: m, r: r, v: new THREE.Vector3(Math.cos(an) * sp * .8, .6 + el * 2.2, (hash(i * 6.6) - .3) * sp) }); }
   var NB = 60, bGeo = new THREE.BufferGeometry(), bPos = new Float32Array(NB * 3); bGeo.setAttribute("position", new THREE.BufferAttribute(bPos, 3));
-  var burst = new THREE.Points(bGeo, new THREE.PointsMaterial({ map: ST, size: .35, transparent: true, opacity: 0, depthWrite: false, color: 0xd8c8b0 })); S.add(burst);
+  var burst = new THREE.Points(bGeo, new THREE.PointsMaterial({ map: ST, size: .35, transparent: true, opacity: 0, depthWrite: false, color: lin(0xd8c8b0) })); S.add(burst);
 
   // ---- hook timing: speed ramp. s(t)=1 until 0.30, eases to 0.035 by 0.64, freeze from 2.85
   var RAMP0 = .30, RAMP1 = .64, SLOW = .035, FREEZE = 2.85;
