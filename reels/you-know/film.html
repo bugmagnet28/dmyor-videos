@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "You know the answer" (choices series #5). Hook: a runner inches from the finish ribbon, snaps back to the start: ATTEMPT 4. Payoff: attempt 5 with a map of the last four, she breaks the ribbon.
-window.NCHARS = 1; window.CHARS = ["female-athlete"];
+window.ANIMS = ["nod","think","defeated","happy_idle"]; window.NCHARS = 1; window.CHARS = ["female-athlete"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 var RAMP0 = .3, RAMP1 = .64, SLOW = .035, HITT = 2.3;
@@ -58,13 +58,13 @@ window.SCENES = function (L, chars, SC) {
   // ===== you know the answer: three reasons
   (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), cards = [L.card([["GAVE UP", 64], ["IN WEEK 2", 64, "#FB5607"]], 1.0, .5), L.card([["THE PLAN STOPPED", 50], ["MAKING SENSE", 50, "#FB5607"]], 1.1, .5), L.card([["LIFE GOT", 64], ["IN THE WAY", 64, "#FB5607"]], 1.0, .5)];
     cards.forEach(function (cd) { S.add(cd); });
-    SC.know = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(0, 0, 0); L.pose(C, { t: t, agree: t > n(6.8) && t < n(8.2) ? [.8, t - n(6.8)] : null });
+    SC.know = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(0, 0, 0); L.pose(C, { t: t, act: L.actAt(t, [["nod", n(6.7), n(8.3), .9], ["think", n(8.3), n(15.4)]]) });
       var ts = [n(8.42), n(10.62), n(13.1)], pos = [V(-.65, 2.25, .3), V(.62, 1.75, .3), V(-.6, 1.15, .4)]; cards.forEach(function (cd, i) { var k = pop(t, ts[i]); cd.visible = k > 0; cd.scale.setScalar(Math.max(.001, k * .85)); cd.position.copy(pos[i]).add(V(0, .03 * Math.sin(t * 1.5 + i), 0)); cd.rotation.y = (i % 2 ? -.25 : .25) + .05 * Math.sin(t + i); });
       L.look(c, V(.2, 1.75, 6.4), V(0, 1.55, 0), 34); A.head = L.proj(c, V(0, 2.0, 0)); } }; })();
 
   // ===== where the knowledge lives: in your head; every restart wipes it to zero
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), cl2 = L.cloud(.75), mini = [0, 1, 2].map(function (i) { return L.card([[["WEEK 2", "THE PLAN", "LIFE"][i], 70, "#14213D"]], .5, .2); }), zero = L.card([["0", 300, "#FB5607"]], .9, .9); S.add(cl2, zero); mini.forEach(function (m) { S.add(m); });
-    SC.lives = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.35, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, sad: t > n(23.9) ? .5 : 0 });
+    SC.lives = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.35, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, act: L.actAt(t, [["think", n(15.0), n(22.5), .8], ["defeated", n(23.7), n(24.7)]]) });
       var cp = V(.35, 2.45, .1), ck = pop(t, n(18.6), .5), poof = sm(t, n(22.6), n(22.9)); cl2.position.copy(cp); cl2.scale.setScalar(Math.max(.001, ck * .75 * (1 - poof))); cl2.visible = poof < .99;
       mini.forEach(function (m, i) { m.position.copy(cp).add(V(-.2 + i * .2, .05 + (i % 2) * .12, .3)); m.scale.setScalar(Math.max(.001, ck * .7 * (1 - poof))); m.visible = poof < .99; m.rotation.z = .1 * Math.sin(t + i); });
       var zk = pop(t, n(23.9)); zero.visible = zk > 0; zero.scale.setScalar(Math.max(.001, zk * .8)); zero.position.set(.55, 1.8, .2); zero.rotation.y = -.2;
@@ -90,7 +90,7 @@ window.SCENES = function (L, chars, SC) {
 
   // ===== not trying harder: starting from what you learned (two start lines)
   (function () { var S = L.stage({ bg: 0x3683FA, disk: .01 }), c = L.cam(36), T = track(S), l2 = mesh(new THREE.BoxGeometry(.08, .03, 1.6), M(0x06D6A0, .5), false); l2.position.set(-.6, .022, 0); S.add(l2); var z0 = L.card([["START: 0", 60]], .8, .22), z1 = L.card([["START: WHAT YOU LEARNED", 40, "#06B888"]], 1.3, .22); S.add(z0, z1);
-    SC.diff = { S: S, c: c, u: function (t, A) { put(S); var mv = eio(seg(t, n(47.1), n(48.3))); C.root.position.set(lerp(SX + .1, -.45, mv), 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: mv > 0 && mv < 1 ? [1, t * 1.2] : null });
+    SC.diff = { S: S, c: c, u: function (t, A) { put(S); var mv = eio(seg(t, n(47.1), n(48.3))); C.root.position.set(lerp(SX + .1, -.45, mv), 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: mv > 0 && mv < 1 ? [1, t * 1.2] : null, act: L.actAt(t, [["happy_idle", n(48.3), n(49.4)]]) });
       z0.position.set(SX, .55, -.95); z0.rotation.y = .3; z0.scale.setScalar(Math.max(.001, pop(t, n(45.6)))); z1.position.set(-.6, .55, -.95); z1.rotation.y = .3; z1.scale.setScalar(Math.max(.001, pop(t, n(47.1))));
       L.look(c, V(-1.5, 2.2, 5.8), V(-1.9, .9, 0), 36); A.head = L.proj(c, V(C.root.position.x, 2.0, 0)); } }; })();
 

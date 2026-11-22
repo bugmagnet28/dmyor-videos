@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "Three things" (choices series #4). Hook: three hovering boxes, box 1 shakes, light leaks, it bursts. Payoff: all three open and snap into one PLAN block.
-window.NCHARS = 1; window.CHARS = ["woman"];
+window.ANIMS = ["jump","excited","think","shrug","sad_idle"]; window.NCHARS = 1; window.CHARS = ["woman"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 var RAMP0 = .3, RAMP1 = .64, HITT = 2.55;
@@ -63,8 +63,8 @@ window.SCENES = function (L, chars, SC) {
     SC.steps = { S: S, c: c, u: function (t, A) { put(S); var o = eout(seg(t, n(19.95), n(20.35))); b.position.set(.7, .25, -.8); openBox(b, o, t);
       var wk = pop(t, n(23.2)); wall.visible = wk > 0; wall.scale.set(1, Math.max(.001, wk), 8); wall.position.set(.35, 1.0, -.1);
       var sk = pop(t, n(24.85)); step.visible = sk > 0; step.scale.set(Math.max(.001, sk), Math.max(.001, sk), 10); step.position.set(-.35, .12, .4);
-      var hop = t > n(23.6) && t < n(24.5) ? Math.abs(Math.sin((t - n(23.6)) * 7)) * .12 : 0, up = sm(t, n(25.4), n(25.9));
-      C.root.position.set(lerp(-.9, -.35, up), hop + .25 * up, lerp(.5, .4, up)); C.root.rotation.y = lerp(.9, .3, up); L.pose(C, { t: t, walk: t > n(25.3) && t < n(26.0) ? [1, t * 1.2] : null, agree: t > n(26.1) ? [sm(t, n(26.1), n(26.4)) * .7, t - n(26.1)] : null });
+      var hop = 0, up = sm(t, n(25.4), n(25.9));
+      C.root.position.set(lerp(-.9, -.35, up), hop + .25 * up, lerp(.5, .4, up)); C.root.rotation.y = lerp(.9, .3, up); L.pose(C, { t: t, walk: t > n(25.3) && t < n(26.0) ? [1, t * 1.2] : null, act: L.actAt(t, [["jump", n(23.6), n(24.55)], ["excited", n(26.1), n(30.8)]]) });
       L.look(c, V(.2, 1.7, 5.2), V(0, 1.2, 0), 34); A.wall = L.proj(c, V(.35, 2.15, -.1)); A.step = L.proj(c, V(-.35, .1, .4)); } }; })();
 
   // ===== number 3: a record you can look at
@@ -79,7 +79,7 @@ window.SCENES = function (L, chars, SC) {
   // ===== most people: number one, kept in their head, called a plan; a wish with good intentions
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), cl2 = L.cloud(.7), b = box(0); S.add(cl2, b); var stars = [];
     for (var i = 0; i < 9; i++) { var st = mesh(new THREE.OctahedronGeometry(.05, 0), M(0xFFBE0B, .3, 0, { emissive: 0xFFBE0B, emissiveIntensity: .8 })); S.add(st); stars.push(st); }
-    SC.onlyone = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.4, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, agree: t > n(42.0) && t < n(43.2) ? [.7, t - n(42.0)] : null });
+    SC.onlyone = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.4, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, act: L.actAt(t, [["think", n(40.3), n(43.3)], ["shrug", n(43.3), n(45.6)], ["sad_idle", n(45.5), n(46.8), .8]]) });
       var ck = pop(t, n(40.4), .5), cp = V(.35, 2.45, .1); cl2.position.copy(cp); cl2.scale.setScalar(Math.max(.001, ck * .7)); b.position.copy(cp).add(V(0, .02, .25)); b.scale.setScalar(Math.max(.001, ck * .45)); b.rotation.y = t * .5;
       var wk = sm(t, n(44.6), n(45.2)); stars.forEach(function (s, i) { var a = i / 9 * 6.28 + t * 1.5; s.visible = wk > 0; s.position.copy(cp).add(V(Math.cos(a) * .7 * wk, Math.sin(a) * .45 * wk, .2)); s.rotation.y = t * 3; });
       L.look(c, V(.3, 1.8, 5.0), V(0, 1.6, 0), 34); A.cloud = L.proj(c, cp); A.head = L.proj(c, V(-.4, 2.0, .2)); } }; })();
@@ -88,7 +88,7 @@ window.SCENES = function (L, chars, SC) {
   (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.4 }), c = L.cam(34), peel = mesh(new THREE.SphereGeometry(.12, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(0xFFBE0B, .5)); peel.scale.set(1.4, .3, .8); S.add(peel);
     SC.slip = { S: S, c: c, u: function (t, A) { put(S); var w = Math.max(0, t - n(46.9)), x = lerp(-.85, .2, Math.min(1, w / 2.4)), sl = seg(t, n(49.3), n(49.7));
       C.root.position.set(x, 0, .2); C.root.rotation.set(0, Math.PI / 2 - (t > n(50.5) ? Math.PI / 2 * sm(t, n(50.5), n(50.9)) : 0), -sl * (1 - sm(t, n(49.9), n(50.4))) * .5);
-      L.pose(C, { t: t, walk: t < n(49.3) ? [1, w * 1.05] : null, shake: t > n(51.3) ? [sm(t, n(51.3), n(51.5)), t - n(51.3)] : null }); peel.position.set(.2, .02, .2);
+      L.pose(C, { t: t, walk: t < n(49.3) ? [1, w * 1.05] : null, act: L.actAt(t, [["shrug", n(51.2), n(53.2)]]) }); peel.position.set(.2, .02, .2);
       L.look(c, V(.3, 1.6, 5.0), V(-.2, 1.1, 0), 34); A.head = L.proj(c, V(x, 2.0, .2)); } }; })();
 
   // ===== all three outside your head

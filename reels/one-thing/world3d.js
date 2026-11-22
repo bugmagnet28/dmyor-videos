@@ -79,12 +79,17 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
   function b64(x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }).buffer; }
   function relQ(root, bone) { return root.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(bone.getWorldQuaternion(new THREE.Quaternion())); }
   // a human (Mixamo "Michelle") driven by the X Bot animation rig: the hidden X Bot is animated, its bone rotations are retargeted onto the human every frame
+  var ANIM = {}, ANIMS = ["shrug", "sad_walk", "sad_idle", "think"];
+  function loadAnims() { return Promise.all(ANIMS.map(function (nm) { return fetch("../choices-series/anims/" + nm + ".json").then(function (r) { return r.json(); }).then(function (j) { var c = THREE.AnimationClip.parse(j); c.name = nm; ANIM[nm] = { clip: c, hips: j.hips }; }); })); }
+  function hipsAt(h, t) { if (!h) return [0, 0, 0]; var T = h.times, n = T.length; if (t <= T[0]) return h.v[0]; if (t >= T[n - 1]) return h.v[n - 1]; var lo = 0, hi = n - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; } var k = (t - T[lo]) / (T[hi] - T[lo]); return [0, 1, 2].map(function (i) { return h.v[lo][i] + (h.v[hi][i] - h.v[lo][i]) * k; }); }
+  function actAt(t, list) { var best = null; (list || []).forEach(function (e) { if (t < e[1] || t > e[2]) return; var w = sm(t, e[1], e[1] + .3) * (1 - sm(t, e[2] - .3, e[2])) * (e[3] == null ? 1 : e[3]); if (!best || w > best[1]) best = [e[0], w, t - e[1]]; }); return best && best[1] > .01 ? best : null; }
   function parseChar() { return new Promise(function (res) { var L = new GLTFLoader(); L.parse(b64(XBOT_B64), "", function (xb) { L.parse(b64(MICH_B64), "", function (hm) {
     var D = xb.scene, Hm = hm.scene, DB = {}, HB = {}, order = [];
     D.traverse(function (o) { if (o.isBone) DB[o.name] = o; });
     Hm.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone) { HB[o.name.replace("mixamorig", "")] = o; order.push(o.name); } });
     D.updateMatrixWorld(true); Hm.updateMatrixWorld(true); var SR = {}, TR = {}; order.forEach(function (nm) { if (DB[nm]) { SR[nm] = relQ(D, DB[nm]).invert(); TR[nm] = relQ(Hm, Hm.getObjectByName(nm)); } });
     var mixer = new THREE.AnimationMixer(D), act = {}; xb.animations.forEach(function (a) { act[a.name] = mixer.clipAction(a); act[a.name].play(); act[a.name].setEffectiveWeight(0); });
+    for (var an in ANIM) { act[an] = mixer.clipAction(ANIM[an].clip); act[an].play(); act[an].setEffectiveWeight(0); }
     var drvB = {}; for (var k in DB) drvB[k.replace("mixamorig", "")] = DB[k];
     var c = { root: Hm, bones: HB, mixer: mixer, act: act, drv: { root: D, bones: drvB } };
     c.retarget = function () { D.updateMatrixWorld(true); Hm.updateMatrixWorld(true); var hq = Hm.getWorldQuaternion(new THREE.Quaternion());
@@ -94,7 +99,8 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
   function pose(c, o) { var w = { idle: 1, walk: 0, sad_pose: 0, headShake: 0, agree: 0 };
     if (o.walk) { w.walk = o.walk[0]; c.act.walk.time = (o.walk[1] % c.act.walk.getClip().duration); }
     if (o.sad) w.sad_pose = o.sad; if (o.shake) { w.headShake = o.shake[0]; c.act.headShake.time = cl(o.shake[1], 0, 2.5); } if (o.agree) { w.agree = o.agree[0]; c.act.agree.time = cl(o.agree[1], 0, 1.8); }
-    w.idle = Math.max(0, 1 - w.walk - w.sad_pose - w.headShake - w.agree); c.act.idle.time = (o.t || 0) % c.act.idle.getClip().duration;
+    var xa = o.act && ANIM[o.act[0]] ? o.act : null; if (xa) { w[xa[0]] = xa[1]; c.act[xa[0]].time = xa[2] % ANIM[xa[0]].clip.duration; }
+    w.idle = Math.max(0, 1 - w.walk - w.sad_pose - w.headShake - w.agree - (xa ? xa[1] : 0)); c.act.idle.time = (o.t || 0) % c.act.idle.getClip().duration;
     for (var k in c.act) c.act[k].setEffectiveWeight(w[k] || 0); c.mixer.update(0); c.retarget(); c.root.updateMatrixWorld(true); }
   function bendHead(c, x) { c.drv.bones.Neck.rotateX(x * .6); c.drv.bones.Spine2.rotateX(x * .4); c.retarget(); c.root.updateMatrixWorld(true); }
   function aim(bone, childPos, desired) { var p = wp(bone), v1 = childPos.clone().sub(p).normalize(), v2 = desired.clone().sub(p).normalize(); var q = new THREE.Quaternion().setFromUnitVectors(v1, v2);
@@ -138,7 +144,7 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
           if (i == 0) { var g = eio(fall); m.position.set(lerp(x, cx, g), lerp(y, cy - .45, g), lerp(0, .3, g)); m.scale.setScalar(s * (1 + 1.1 * g)); m.rotation.set(0, Math.sin(t * .8) * .35 * (1 - g) + Math.sin(t * .6) * .15, 0); return; }
           var ft = Math.max(0, t - n(2.18) - i * .05); m.position.set(x + (i % 2 ? .3 : -.3) * ft, y - 4.9 * ft * ft, ft * .5); m.rotation.set(t * .5 + ft * 4 * (i % 2 ? 1 : -1), t * .7 + i, ft * 3); m.scale.setScalar(s); m.visible = k > 0 && m.position.y > -3; });
         var rk = sm(t, n(3.55), n(4.2)); if (Math.abs(rk - ringK) > .004) { ring.geometry.dispose(); ring.geometry = new THREE.TorusGeometry(1.05, .022, 10, Math.max(2, Math.round(160 * rk)), Math.max(.001, rk * Math.PI * 2)); ringK = rk; } ring.visible = rk > 0; ring.rotation.z = Math.PI / 2; ring.position.set(0, cy - .45 + .45, .3);
-        var ap = sm(t, n(4.3), n(4.9)); C.root.position.set(lerp(1.9, .72, ap), 0, .9); C.root.rotation.y = lerp(-1.3, -.5, ap); pose(C, { t: t, walk: ap < 1 ? [1 - ap * ap, t * 1.1] : null, shake: t > n(5.0) ? [sm(t, n(5.0), n(5.2)), t - n(5.0)] : null });
+        var ap = sm(t, n(4.3), n(4.9)); C.root.position.set(lerp(1.9, .72, ap), 0, .9); C.root.rotation.y = lerp(-1.3, -.5, ap); pose(C, { t: t, walk: ap < 1 ? [1 - ap * ap, t * 1.1] : null, act: actAt(t, [["shrug", n(4.95), n(6.9)]]) });
         look(c, V(.15, 1.85, 8.0 - .5 * sm(t, HK, n(6.85))), V(0, 1.8, 0), 34); A.one = proj(c, V(0, 3.4, 0)); A.q = proj(c, V(.72, 2.25, .9)); } }; })();
 
     // ===== S2: chart, what we expect vs real results
@@ -165,10 +171,10 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
       SC.guitar = { S: S, c: c, u: function (t, A) {
         var day = t < n(14.38) ? 1 : t < n(17.18) ? 10 : 11, prevDay = t < n(14.38) ? 1 : t < n(17.18) ? 1 : 10, tearT = t < n(14.38) ? -9 : t < n(17.18) ? n(14.38) : n(17.18);
         pad.material.map = CTX[day]; var tk = seg(t, tearT, tearT + .9); page.material.map = CTX[prevDay]; pg.visible = tk > 0 && tk < 1; pg.rotation.set(-tk * 2.2, 0, tk * .6); pg.position.set(CAL.x + tk * .4, CAL.y + .31 - 1.6 * tk * tk, CAL.z + .03 + tk * .8);
-        var leaveT = n(18.6), turn = sm(t, leaveT, leaveT + .45), walkK = Math.max(0, t - leaveT - .3), wx = -1.35 * walkK;
+        var leaveT = n(18.6), turn = sm(t, leaveT, leaveT + .45), walkK = Math.max(0, t - leaveT - .3), wx = -.85 * walkK;
         C.root.position.set(.05 + wx, 0, -.35); C.root.rotation.y = lerp(0, -Math.PI / 2, turn);
         var sad = t > n(14.6) ? .45 * sm(t, n(14.6), n(15.4)) : 0; if (t > n(17.3)) sad = .7;
-        pose(C, { t: t, walk: walkK > 0 ? [sm(walkK, 0, .25), walkK * 1.05] : null, sad: walkK > 0 ? 0 : sad });
+        pose(C, { t: t, sad: walkK > 0 ? 0 : sad, act: walkK > 0 ? ["sad_walk", sm(walkK, 0, .25), walkK * 1.05] : null });
         bendHead(C, t > n(15.0) && walkK <= 0 ? .25 : 0);
         // guitar: leaning on the floor -> picked up -> held -> thrown down
         var pick = eio(seg(t, n(10.4), n(11.3))), drop = t > n(18.25), spine = C.bones.Spine1; spine.updateMatrixWorld(true);
@@ -228,7 +234,7 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
       var xs = [1, -1].map(function (sd) { var b = mesh(new THREE.BoxGeometry(.6, .025, .05), INK, false); b.position.set(.42, .085, .55); b.scale.y = 1; b.rotation.y = sd * Math.PI / 4; S.add(b); return b; });
       var cloud = new THREE.Group(); [[0, 0, .26], [.3, .05, .2], [-.3, .04, .21], [.15, .22, .2], [-.16, .2, .19], [.45, -.08, .15], [-.45, -.07, .15], [0, -.12, .2]].forEach(function (p) { var b = mesh(new THREE.SphereGeometry(p[2], 24, 18), M(0xFFFFFF, .7)); b.position.set(p[0], p[1], 0); b.scale.z = .6; cloud.add(b); });
       [[.42, -.42, .07], [.55, -.6, .05]].forEach(function (p) { var b = mesh(new THREE.SphereGeometry(p[2], 16, 12), M(0xFFFFFF, .7)); b.position.set(p[0], p[1], 0); cloud.add(b); }); cloud.position.set(-.05, 2.5, .3); S.add(cloud);
-      function upd(t, A, mode) { C.root.position.set(0, 0, .2); C.root.rotation.y = 0; pose(C, { t: t, sad: .75 }); bendHead(C, .2);
+      function upd(t, A, mode) { C.root.position.set(0, 0, .2); C.root.rotation.y = 0; pose(C, { t: t, act: actAt(t, mode == "b" ? [["think", n(43.3), n(47.4)]] : [["sad_idle", n(35.8), n(43.9)]]) });
         ghosts.forEach(function (g, i) { var k = pop(t, n(36.5) + i * .05, .3); g.m.scale.setScalar(Math.max(.001, k)); var gl = .15 + .55 * sm(t, n(41.2), n(41.6)) * (.6 + .4 * Math.sin(t * 6 + i)); g.e.material.opacity = .45 + .5 * gl; g.cm.opacity = .25 + .6 * gl; });
         var xk = sm(t, n(37.8), n(38.2)); xs.forEach(function (b, i) { var k = seg(xk, i * .5, i * .5 + .5); b.scale.set(Math.max(.001, k), 1, 1); b.visible = k > 0; }); t11.scale.setScalar(Math.max(.001, pop(t, n(36.9))));
         var ck = mode == "b" ? pop(t, n(43.6), .5) : 0; cloud.visible = ck > 0; cloud.scale.setScalar(Math.max(.001, ck) * .62); cloud.rotation.y = Math.sin(t * .7) * .15;
@@ -298,6 +304,6 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
       SC.cta = { S: S, c: c, u: function (t, A) { ring.rotation.set(.4 + .1 * Math.sin(t * .5), t * .3, 0); look(c, V(0, 1.9, 6), V(0, 1.9, 0), 34); } }; })();
   }
   function render(name, t) { var sc = SC[name], A = {}; sc.S.userData.dust(t); sc.u(t, A); R.render(sc.S, sc.c); return A; }
-  function init() { return Promise.all([parseChar(), parseChar(), parseChar(), parseChar()]).then(function (ch) { build(ch); }); }
+  function init() { return loadAnims().then(function () { return Promise.all([parseChar(), parseChar(), parseChar(), parseChar()]); }).then(function (ch) { build(ch); }); }
   window.WORLD = { canvas: cv, init: init, render: render };
 })();

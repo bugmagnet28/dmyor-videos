@@ -88,6 +88,8 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
   function loadAnims() { if (ANIMP) return ANIMP; var names = window.ANIMS || [], base = window.ANIMDIR || "../choices-series/anims/";
     ANIMP = Promise.all(names.map(function (nm) { return fetch(base + nm + ".json").then(function (r) { return r.json(); }).then(function (j) { var clip = THREE.AnimationClip.parse(j); clip.name = nm; ANIM[nm] = { clip: clip, hips: j.hips }; }); })); return ANIMP; }
   function hipsAt(h, t) { if (!h) return [0, 0, 0]; var T = h.times, n = T.length; if (t <= T[0]) return h.v[0]; if (t >= T[n - 1]) return h.v[n - 1]; var lo = 0, hi = n - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; } var k = (t - T[lo]) / (T[hi] - T[lo]); return [0, 1, 2].map(function (i) { return h.v[lo][i] + (h.v[hi][i] - h.v[lo][i]) * k; }); }
+  // timed acting: list of [clip, t0, t1, weight] -> [clip, w, localTime] with 0.3 s blends
+  function actAt(t, list) { var best = null; (list || []).forEach(function (e) { if (t < e[1] || t > e[2]) return; var w = sm(t, e[1], e[1] + .3) * (1 - sm(t, e[2] - .3, e[2])) * (e[3] == null ? 1 : e[3]); if (!best || w > best[1]) best = [e[0], w, t - e[1]]; }); return best && best[1] > .01 ? best : null; }
   function parseChar(idx) { var name = (window.CHARS || [])[idx];
     return new Promise(function (res) { var L = new GLTFLoader(); L.parse(b64(XBOT_B64), "", function (xb) {
       function onHuman(hm) {
@@ -188,7 +190,7 @@ var DUSTTEX = (function () { var c = document.createElement("canvas"); c.width =
   var L3 = { W: W, H: H, HK: HK, n: n, V: V, hash: hash, cl: cl, lerp: lerp, seg: seg, sm: sm, eout: eout, eio: eio, back: back, pop: pop, rad: rad, lin: lin, M: M, mesh: mesh, CT: CT, F: F, rrect: rrect, shade: shade,
     CLAY: CLAY, INK: INK, SAGE: SAGE, WOOD: WOOD, WOODD: WOODD, STEEL: STEEL, PAPERM: PAPERM, stage: stage, cam: cam, look: look, proj: proj, wp: wp,
     guitarModel: guitarModel, dumbbell: dumbbell, book: book, cameraModel: cameraModel, laptop: laptop, brush: brush, ICONF: ICONF,
-    pose: pose, bendHead: bendHead, ANIM: ANIM, rshape: rshape, rplane: rplane, phone: phone, appUI: appUI, cloud: cloud, hole: hole, sign: sign, bulb: bulb, plank: plank, card: card, ikArm: ikArm, chart: chart, real: real, cpt: cpt, confetti: confetti, R: R, BLUE: 0x3A86FF };
+    pose: pose, bendHead: bendHead, ANIM: ANIM, actAt: actAt, rshape: rshape, rplane: rplane, phone: phone, appUI: appUI, cloud: cloud, hole: hole, sign: sign, bulb: bulb, plank: plank, card: card, ikArm: ikArm, chart: chart, real: real, cpt: cpt, confetti: confetti, R: R, BLUE: 0x3A86FF };
   function build(chars) { window.SCENES(L3, chars, SC); }
   function render(name, t) { var sc = SC[name], A = {}; sc.S.userData.dust(t); sc.u(t, A); R.render(sc.S, sc.c); return A; }
   function init() { var N = window.NCHARS || 4; return loadAnims().then(function () { var P = []; for (var i = 0; i < N; i++) P.push(parseChar(i)); return Promise.all(P); }).then(function (ch) { build(ch); }); }

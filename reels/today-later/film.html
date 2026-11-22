@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "Today vs Later" (choices series #7). Hook: bullets engraved TODAY and LATER collide in extreme slow-mo; the video starts in the collision. Payoff: TODAY punches through LATER.
-window.NCHARS = 1; window.CHARS = ["businessman"];
+window.ANIMS = ["think","look_around","texting","point","victory"]; window.NCHARS = 1; window.CHARS = ["businessman"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 var RAMP0 = .25, RAMP1 = .6, SLOW = .03, HITT = 2.55;
@@ -48,7 +48,7 @@ window.SCENES = function (L, chars, SC) {
 
   // ===== these two collide in your head
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), cl2 = L.cloud(.8), bT = bullet("TODAY", "#06B888"), bL = bullet("LATER", "#FB5607"); S.add(cl2, bT, bL); bL.rotation.y = Math.PI;
-    SC.collide = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.1, 0, 0); C.root.rotation.y = .2; L.pose(C, { t: t }); var cp = V(.1, 2.55, .1); cl2.position.copy(cp); cl2.scale.setScalar(.8 * Math.max(.001, pop(t, HK + .1, .5)));
+    SC.collide = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.1, 0, 0); C.root.rotation.y = .2; L.pose(C, { t: t, act: L.actAt(t, [["think", HK, n(6.4)]]) }); var cp = V(.1, 2.55, .1); cl2.position.copy(cp); cl2.scale.setScalar(.8 * Math.max(.001, pop(t, HK + .1, .5)));
       var k = (t * 1.2) % 1, d = .5 * Math.abs(Math.cos(k * Math.PI)); bT.position.copy(cp).add(V(-d - .12, .02, .35)); bL.position.copy(cp).add(V(d + .12, .02, .35)); bT.scale.setScalar(.6); bL.scale.setScalar(.6); bT.rotation.x = t * 4; bL.rotation.x = -t * 4;
       L.look(c, V(.2, 2.0, 4.6), V(0, 1.8, 0), 34); A.cloud = L.proj(c, cp); } }; })();
 
@@ -69,7 +69,7 @@ window.SCENES = function (L, chars, SC) {
     return function (t, cx, cy, k, grey) { for (var i = 0; i < SWN; i++) { var a = hash(i) * 6.28 + t * (.25 + hash(i * 3) * .4), r = (.5 + hash(i * 5) * 1.3) * k, y = cy + (hash(i * 7) - .5) * 2.6 * k + .1 * Math.sin(t + i); o.position.set(cx + Math.cos(a) * r, y, Math.sin(a) * r * .6); o.rotation.set(t + i, t * 1.3, 0); o.scale.setScalar(k > .01 ? 1 : .001); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.instanceMatrix.needsUpdate = true; }; }
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(36), sw = swarm(S), apple = mesh(new THREE.SphereGeometry(.12, 24, 16), M(0xE53935, .4)), bub = L.card([["...", 90]], .35, .22), ph = L.phone(); ph.g.scale.setScalar(.2); S.add(apple, bub, ph.g);
     L.appUI(ph.st, function (g) { for (var i = 0; i < 6; i++) { g.fillStyle = ["#FFBE0B", "#FF006E", "#8FD3FF"][i % 3]; L.rrect(g, 60, 200 + i * 160, 450, 130, 20); g.fill(); } });
-    SC.thousand = { S: S, c: c, u: function (t, A) { put(S); var w = t - n(21.9); C.root.position.set(.0, 0, .2); C.root.rotation.y = w > 0 ? t * .6 : .2; L.pose(C, { t: t, walk: w > 0 ? [.9, t * .7] : null }); sw(t, 0, 1.4, sm(t, n(14.4), n(15.6)));
+    SC.thousand = { S: S, c: c, u: function (t, A) { put(S); var w = t - n(21.9); C.root.position.set(.0, 0, .2); C.root.rotation.y = w > 0 ? t * .6 : .2; L.pose(C, { t: t, walk: w > 0 ? [.9, t * .7] : null, act: w > 0 ? null : L.actAt(t, [["look_around", n(14.3), n(16.8), .8], ["texting", n(16.8), n(22.0)]]) }); sw(t, 0, 1.4, sm(t, n(14.4), n(15.6)));
       var it = [[apple, n(16.9)], [bub, n(18.9)], [ph.g, n(20.3)]]; it.forEach(function (o, i) { var k = pop(t, o[1]); o[0].visible = k > 0; o[0].scale.setScalar(Math.max(.001, k * (o[0] === ph.g ? .2 : 1))); o[0].position.set([-.7, .7, -.6][i], [2.1, 2.3, 1.2][i] + .05 * Math.sin(t * 2 + i), .5); o[0].rotation.y = .4 * Math.sin(t + i); });
       L.look(c, V(.2, 1.7, 5.2), V(0, 1.4, 0), 36); A.it = [L.proj(c, V(-.7, 2.4, .5)), L.proj(c, V(.7, 2.6, .5)), L.proj(c, V(-.6, 1.6, .5))]; A.head = L.proj(c, V(0, 2.1, .2)); } }; })();
 
@@ -83,7 +83,7 @@ window.SCENES = function (L, chars, SC) {
     var pw = mesh(new THREE.ConeGeometry(.08, .3, 4), M(0xFFFFFF, .5)); pw.rotation.z = -Math.PI / 2; pw.scale.set(1, 1, .25); plane.add(pw);
     for (var i = 0; i < 12; i++) { var b = mesh(new THREE.BoxGeometry(.28, .2, .28), M(i < 9 ? 0xFFFFFF : 0xFF006E, .5)); b.position.set(-.3 + (i % 3) * .3, .1 + Math.floor(i / 3) * .2, 0); if (i >= 9) b.position.y = .82; shop.add(b); blocks.push(b); }
     var sign = L.card([["MY SHOP", 60, "#14213D"]], .7, .18); sign.position.set(0, .62, .17); shop.add(sign);
-    SC.business = { S: S, c: c, u: function (t, A) { put(S); var sh = sm(t, n(35.6), n(36.0)); C.root.position.set(-.55, 0, .25); C.root.rotation.y = .5; L.pose(C, { t: t, agree: t > n(31.2) && t < n(32.4) ? [.6, t - n(31.2)] : null });
+    SC.business = { S: S, c: c, u: function (t, A) { put(S); var sh = sm(t, n(35.6), n(36.0)); C.root.position.set(-.55, 0, .25); C.root.rotation.y = .5; L.pose(C, { t: t, act: L.actAt(t, [["think", n(29.0), n(33.2)], ["point", n(33.3), n(35.3)], ["victory", n(38.2), n(43.2)]]) });
       lap.position.set(.35, .95, .35); lap.scale.setScalar(Math.max(.001, 1.3 * pop(t, n(28.9)) * (1 - sh))); lap.visible = sh < 1;
       var fk = seg(t, n(33.84), n(35.0)); plane.visible = fk > 0 && fk < 1; plane.position.set(.35 + fk * 1.6, 1.25 + fk * 1.4, .35 - fk); plane.rotation.z = .4;
       shop.position.set(.45, 0, -.1); blocks.forEach(function (b, i) { var k = pop(t, n(36.06) + i * .19, .3); b.visible = k > 0; b.scale.setScalar(Math.max(.001, k)); }); sign.visible = t > n(38.3); sign.scale.setScalar(Math.max(.001, pop(t, n(38.3))));

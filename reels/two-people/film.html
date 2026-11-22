@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "Two people" (choices series #6). Hook: two arrows side by side toward one target, one tilted a single degree. Payoff: one hits the centre, the other the wall.
-window.NCHARS = 2; window.CHARS = ["doctor", "woman"];
+window.ANIMS = ["look_around","happy_idle","tired","shrug","texting","defeated","think","nod","sad_idle","victory"]; window.NCHARS = 2; window.CHARS = ["doctor", "woman"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 var RAMP0 = .3, RAMP1 = .64, SLOW = .04, UP0 = 2.28, UP1 = 2.46, HITT = 2.55;
@@ -43,7 +43,7 @@ window.SCENES = function (L, chars, SC) {
 
   // ===== same goal, same day, same talent; only one gets there
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), jan = L.card([["JAN 1", 120, "#FF006E"]], .9, .45), spot = mesh(new THREE.CircleGeometry(.55, 40), M(0xFFF2B8, .5, 0, { emissive: 0xFFE7A0, emissiveIntensity: .9 }), false); spot.rotation.x = -Math.PI / 2; spot.position.y = .01; S.add(jan, spot);
-    SC.same = { S: S, c: c, u: function (t, A) { put(S, CA); put(S, CB); CA.root.position.set(-.5, 0, 0); CB.root.position.set(.5, 0, 0); CA.root.rotation.y = .15; CB.root.rotation.y = -.15; L.pose(CA, { t: t }); L.pose(CB, { t: t + .4 });
+    SC.same = { S: S, c: c, u: function (t, A) { put(S, CA); put(S, CB); CA.root.position.set(-.5, 0, 0); CB.root.position.set(.5, 0, 0); CA.root.rotation.y = .15; CB.root.rotation.y = -.15; L.pose(CA, { t: t, act: L.actAt(t, [["look_around", n(5.6), n(7.5), .8]]) }); L.pose(CB, { t: t + .4, act: L.actAt(t, [["happy_idle", n(5.8), n(7.5)]]) });
       jan.position.set(0, 2.55, -.2); jan.scale.setScalar(Math.max(.001, pop(t, n(1.9)))); var sk = sm(t, n(5.9), n(6.4)); spot.visible = sk > 0; spot.position.x = .5; spot.scale.setScalar(Math.max(.001, sk));
       L.look(c, V(0, 1.7, 5.2), V(0, 1.45, 0), 34); A.a = L.proj(c, V(-.5, 2.05, 0)); A.b = L.proj(c, V(.5, 2.05, 0)); } }; })();
 
@@ -54,7 +54,7 @@ window.SCENES = function (L, chars, SC) {
 
   // ===== week 3: both tired, both busy, both skip a day
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), wk = L.card([["WEEK 3", 110]], .9, .4), sk = [L.card([["SKIP", 90, "#FB5607"]], .55, .25), L.card([["SKIP", 90, "#FB5607"]], .55, .25)]; S.add(wk, sk[0], sk[1]);
-    SC.week3 = { S: S, c: c, u: function (t, A) { put(S, CA); put(S, CB); CA.root.position.set(-.5, 0, 0); CB.root.position.set(.5, 0, 0); CA.root.rotation.y = .15; CB.root.rotation.y = -.15; var sd = sm(t, n(12.6), n(13.1)) * .7; L.pose(CA, { t: t, sad: sd }); L.pose(CB, { t: t + .4, sad: sd });
+    SC.week3 = { S: S, c: c, u: function (t, A) { put(S, CA); put(S, CB); CA.root.position.set(-.5, 0, 0); CB.root.position.set(.5, 0, 0); CA.root.rotation.y = .15; CB.root.rotation.y = -.15; var sd = sm(t, n(12.6), n(13.1)) * .7; L.pose(CA, { t: t, sad: sd * .5, act: L.actAt(t, [["tired", n(12.6), n(15.4)], ["shrug", n(15.6), n(17.0)]]) }); L.pose(CB, { t: t + .4, sad: sd * .5, act: L.actAt(t, [["texting", n(13.7), n(15.5)], ["shrug", n(15.65), n(17.0)]]) });
       wk.position.set(0, 2.6, -.2); wk.scale.setScalar(Math.max(.001, pop(t, n(10.9)))); sk.forEach(function (s, i) { var k = pop(t, n(15.6) + i * .12); s.visible = k > 0; s.scale.setScalar(Math.max(.001, k)); s.position.set(i ? .5 : -.5, 2.15, .1); s.rotation.z = (i ? -1 : 1) * .12; });
       L.look(c, V(0, 1.7, 5.2), V(0, 1.45, 0), 34); A.a = L.proj(c, V(-.5, 2.05, 0)); A.b = L.proj(c, V(.5, 2.05, 0)); } }; })();
 
@@ -62,7 +62,7 @@ window.SCENES = function (L, chars, SC) {
   (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.2 }), c = L.cam(34), pot = mesh(new THREE.CylinderGeometry(.18, .14, .28, 24), M(0xFB5607, .6)), stem = mesh(new THREE.CylinderGeometry(.015, .015, .5, 8), M(0x2E8B57, .6)), leaves = []; S.add(pot, stem);
     for (var i = 0; i < 6; i++) { var lf = mesh(new THREE.SphereGeometry(.1, 16, 8), M(0x06D6A0, .5)); lf.scale.set(1, .35, .55); S.add(lf); leaves.push(lf); }
     var tag = L.card([["PLAN", 60]], .35, .14); S.add(tag);
-    SC.first = { S: S, c: c, u: function (t, A) { put(S, CA); hide(CB); CA.root.position.set(-.45, 0, 0); CA.root.rotation.y = .4; L.pose(CA, { t: t, sad: .8 }); L.bendHead(CA, .2);
+    SC.first = { S: S, c: c, u: function (t, A) { put(S, CA); hide(CB); CA.root.position.set(-.45, 0, 0); CA.root.rotation.y = .4; L.pose(CA, { t: t, act: L.actAt(t, [["defeated", n(16.6), n(21.8)]]) });
       var w = sm(t, n(20.0), n(21.2)); pot.position.set(.45, 1.04, .3); var box = mesh; stem.position.set(.45, 1.42, .3); stem.rotation.z = w * .9; stem.material.color.copy(L.lin(0x2E8B57)).lerp(L.lin(0x8C8781), w);
       leaves.forEach(function (lf, i) { var y = .3 + (i >> 1) * .14, side = i % 2 ? 1 : -1; lf.position.set(.45 + side * .1 + w * (y * .9) * .6, 1.2 + y - w * y * .7, .3); lf.rotation.z = side * (.4 + w * 1.2); lf.material.color.copy(L.lin(0x06D6A0)).lerp(L.lin(0x9C8B6E), w); });
       tag.position.set(.45, .95, .48); var tbl = 0; L.look(c, V(.2, 1.65, 4.4), V(0, 1.3, 0), 34); A.head = L.proj(c, V(-.45, 2.0, 0)); A.plant = L.proj(c, V(.45, 1.9, .3)); } };
@@ -73,7 +73,7 @@ window.SCENES = function (L, chars, SC) {
     var bk = mesh(new THREE.BoxGeometry(1.5, .95, .04), M(0xFFFFFF, .6)); board.add(bk); for (var i = 0; i < 15; i++) { var m = mesh(new THREE.BoxGeometry(.16, .16, .03), M(i == 14 ? 0xC7CED8 : 0x06D6A0, .5)); m.position.set(-.6 + (i % 8) * .17, .2 - Math.floor(i / 8) * .22, .03); board.add(m); tiles.push(m); }
     SC.second = { S: S, c: c, u: function (t, A) { put(S, CB); hide(CA); var open = eout(seg(t, n(22.7), n(23.3))); board.position.set(.2, 1.75, .1); board.rotation.y = -.2; board.scale.setScalar(Math.max(.001, open));
       tiles.forEach(function (m, i) { var k = pop(t, n(24.2) + i * .06, .25); m.scale.setScalar(Math.max(.001, k)); m.visible = k > 0; });
-      var mv = Math.max(0, t - n(29.9)); CB.root.position.set(-.55 + Math.min(.9, mv * .55), 0, .25 + Math.min(.6, mv * .35)); CB.root.rotation.y = mv > 0 ? .7 : .3; L.pose(CB, { t: t, agree: t > n(27.4) && t < n(29.3) ? [.8, t - n(27.4)] : null, walk: mv > 0 && mv < 1.6 ? [1, mv * 1.05] : null });
+      var mv = Math.max(0, t - n(29.9)); CB.root.position.set(-.55 + Math.min(.9, mv * .55), 0, .25 + Math.min(.6, mv * .35)); CB.root.rotation.y = mv > 0 ? .7 : .3; L.pose(CB, { t: t, act: L.actAt(t, [["think", n(23.0), n(27.3)], ["nod", n(27.3), n(29.6)]]), walk: mv > 0 && mv < 1.6 ? [1, mv * 1.05] : null });
       L.look(c, V(.1, 1.75, 5.6), V(0, 1.5, 0), 34); A.board = L.proj(c, V(.2, 2.3, .1)); A.miss = L.proj(c, V(.2 + .51, 1.52, .2)); A.head = L.proj(c, V(CB.root.position.x, 2.0, CB.root.position.z)); } }; })();
 
   // ===== same skip, two completely different futures
@@ -97,7 +97,7 @@ window.SCENES = function (L, chars, SC) {
     var bk = mesh(new THREE.BoxGeometry(1.5, .95, .04), M(0xFFFFFF, .6)); board.add(bk); var tiles = []; for (var i = 0; i < 15; i++) { var m = mesh(new THREE.BoxGeometry(.16, .16, .03), M(i == 14 ? 0xC7CED8 : 0x06D6A0, .5)); m.position.set(-.6 + (i % 8) * .17, .2 - Math.floor(i / 8) * .22, .03); board.add(m); tiles.push(m); }
     var mh = mesh(new THREE.SphereGeometry(.09, 20, 14), M(0x3A3A3A, .4, .6)); mh.position.y = .12; mic.add(mh); var mb = mesh(new THREE.CylinderGeometry(.03, .025, .28, 12), M(0x1c1c1e, .4)); mic.add(mb);
     var drops = []; for (var i = 0; i < 16; i++) { var d = mesh(new THREE.CylinderGeometry(.008, .008, .08, 6), M(0x8FD3FF, .3), false); S.add(d); drops.push(d); }
-    SC.proof = { S: S, c: c, u: function (t, A) { put(S, CB); hide(CA); CB.root.position.set(-.6, 0, .3); CB.root.rotation.y = .4; L.pose(CB, { t: t, sad: t > n(47.6) && t < n(48.9) ? .5 : 0 });
+    SC.proof = { S: S, c: c, u: function (t, A) { put(S, CB); hide(CA); CB.root.position.set(-.6, 0, .3); CB.root.rotation.y = .4; L.pose(CB, { t: t, act: L.actAt(t, [["sad_idle", n(47.5), n(49.3)], ["victory", n(50.5), n(51.3)]]) });
       board.position.set(.25, 1.65, 0); board.rotation.y = -.2; board.scale.setScalar(Math.max(.001, pop(t, n(40.3))));
       tiles.forEach(function (m, i) { m.position.z = i < 14 && t > n(42.8) && t < n(44.8) ? .03 + .04 * Math.sin((t - n(42.8)) * 6 + i * .3) * .5 + .03 : .03; });
       var rk = pop(t, n(47.4)), cp = V(-.6, 2.55, .3); cl2.visible = rk > 0 && t < n(49.3); cl2.scale.setScalar(Math.max(.001, rk * .5)); cl2.position.copy(cp); drops.forEach(function (d, i) { d.visible = cl2.visible; d.position.set(cp.x - .3 + (i % 8) * .08, cp.y - .25 - ((t * 1.4 + hash(i)) % 1) * .6, cp.z + (i > 7 ? .1 : -.1)); });

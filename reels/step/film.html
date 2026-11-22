@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "Your step is too big" (choices series #9). Hook: a running leap at a giant cliff, mid-air slow-mo, just before the splat. Payoff: she walks up stairs carved into the same cliff.
-window.NCHARS = 1; window.CHARS = ["elderly-man"];
+window.ANIMS = ["think","shrug","defeated","nod","victory"]; window.NCHARS = 1; window.CHARS = ["elderly-man"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 var RAMP0 = .35, RAMP1 = .7, SLOW = .04, HITT = 2.5;
@@ -47,7 +47,7 @@ window.SCENES = function (L, chars, SC) {
   function mountain() { var g = new THREE.Group(), m = mesh(new THREE.ConeGeometry(1.6, 3.2, 7, 1), ROCK); m.position.y = 1.6; g.add(m); var cap = mesh(new THREE.ConeGeometry(.5, .9, 7, 1), M(0xFFFFFF, .6, 0, { flatShading: true })); cap.position.y = 2.82; g.add(cap);
     var fl = L.card([["BOOK", 60, "#FF006E"]], .45, .22); fl.position.set(.25, 3.55, 0); g.add(fl); var pole = mesh(new THREE.CylinderGeometry(.02, .02, .5, 8), L.STEEL); pole.position.set(0, 3.4, 0); g.add(pole); return g; }
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.6 }), c = L.cam(36), Mt = mountain(), big = mesh(new THREE.BoxGeometry(.9, 2.3, .9), M(0xFB5607, .6)); S.add(Mt, big); Mt.position.set(.6, 0, -2.2);
-    SC.notbig = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.8, 0, .6); C.root.rotation.y = .4; L.pose(C, { t: t }); var bk = pop(t, n(2.5)); big.visible = bk > 0; big.scale.set(1, Math.max(.001, bk), 1); big.position.set(0, 1.15 * bk, .4);
+    SC.notbig = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.8, 0, .6); C.root.rotation.y = .4; L.pose(C, { t: t, act: L.actAt(t, [["think", HK, n(3.8)]]) }); var bk = pop(t, n(2.5)); big.visible = bk > 0; big.scale.set(1, Math.max(.001, bk), 1); big.position.set(0, 1.15 * bk, .4);
       L.look(c, V(.1, 2.0, 6.4), V(0, 1.7, -.6), 36); A.mt = L.proj(c, V(.6, 3.7, -2.2)); A.big = L.proj(c, V(0, 2.5, .4)); } }; })();
 
   // ===== lower it: the mountain shrinks, the target shrinks; then the dream is fine again, the step was the problem
@@ -62,7 +62,7 @@ window.SCENES = function (L, chars, SC) {
     lap.add(base); lid.position.set(0, .02, -.35); lap.add(lid); shell.position.y = .33; lid.add(shell); scr.position.set(0, .33, .017); lid.add(scr); S.add(lap);
     var note = L.card([["TODAY:", 50, "#7D8DA0"], ["WRITE THE BOOK", 56, "#14213D"]], .9, .4); note.material.forEach(function (m) { m.color = L.lin(0xFFE08A); }); S.add(note);
     var plate = mesh(new THREE.CylinderGeometry(.3, .25, .04, 32), M(0xFFFFFF, .4)), din = L.card([["BY DINNER", 60, "#FB5607"]], .7, .2); S.add(plate, din); var cnt = L.card([["DAY 1", 70]], .5, .22); S.add(cnt);
-    SC.book = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.62, 0, .45); C.root.rotation.y = .7; L.pose(C, { t: t, sad: t > n(22.0) ? .6 : 0 });
+    SC.book = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.62, 0, .45); C.root.rotation.y = .7; L.pose(C, { t: t, act: L.actAt(t, [["think", n(13.4), n(18.4)], ["shrug", n(18.4), n(20.6)], ["defeated", n(22.0), n(25.4)]]) });
       var cyc = t > n(20.9) ? ((t - n(20.9)) % 1.2) / 1.2 : 0, open = t < n(20.9) ? sm(t, n(14.6), n(15.2)) : (cyc < .2 ? cyc / .2 : cyc < .75 ? 1 : 1 - (cyc - .75) / .25), ang = lerp(1.55, -.25, open); lid.rotation.x = ang;
       lap.position.set(.35, 1.0, 0); lap.rotation.y = -.25;
       var g = lt.g; g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 600, 400); g.fillStyle = "#14213D"; g.font = L.F(40); g.textAlign = "left"; g.fillText("MY BOOK.docx", 30, 60); g.fillStyle = "#C7CED8"; g.fillRect(30, 80, 540, 3); if (Math.floor(t * 2.5) % 2 == 0) { g.fillStyle = "#14213D"; g.fillRect(34, 110, 4, 44); } lt.t.needsUpdate = true;
@@ -94,7 +94,7 @@ window.SCENES = function (L, chars, SC) {
   // ===== something you can do on a Tuesday: steps carved into the mountain
   (function () { var S = L.stage({ bg: 0x3683FA, disk: .01, fog0: 12, fog1: 40 }), c = L.cam(36), K = cliff(true); K.position.x = 1.0; S.add(K); var tue = L.card([["TUESDAY", 60, "#06B888"]], .7, .22); S.add(tue);
     SC.tuesday = { S: S, c: c, u: function (t, A) { put(S); K.userData.stairs.forEach(function (s, i) { var k = pop(t, n(45.8) + i * .12, .3); s.visible = k > 0; s.scale.setScalar(Math.max(.001, k)); });
-      K.updateMatrixWorld(true); var s0 = K.userData.stairs[1].getWorldPosition(V(0, 0, 0)); C.root.position.copy(s0).add(V(0, .15, 0)); C.root.rotation.set(0, Math.PI * .95, 0); L.pose(C, { t: t, agree: t > n(48.6) ? [.6, t - n(48.6)] : null });
+      K.updateMatrixWorld(true); var s0 = K.userData.stairs[1].getWorldPosition(V(0, 0, 0)); C.root.position.copy(s0).add(V(0, .15, 0)); C.root.rotation.set(0, Math.PI * .95, 0); L.pose(C, { t: t, act: L.actAt(t, [["nod", n(45.9), n(48.4), .8], ["victory", n(48.5), n(50.3)]]) });
       var tk = pop(t, n(49.2)); tue.visible = tk > 0; tue.scale.setScalar(Math.max(.001, tk)); tue.position.copy(s0).add(V(-.3, 2.1, .2));
       L.look(c, V(-2.8, 2.6, 5.2), V(.4, 1.9, 0), 36); A.top = L.proj(c, V(1.2, 4.9, 0)); A.st = L.proj(c, s0); } }; })();
 

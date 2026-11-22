@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "The hack" (choices series #2). Hook: foot hovering over the same hole, three ghost falls below. Payoff: a plank, she walks across.
-window.NCHARS = 1; window.CHARS = ["man"];
+window.ANIMS = ["excited","think","phone_talk","tired","look_around","defeated","shrug","point","nod"]; window.NCHARS = 1; window.CHARS = ["man"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 // ---- hook time warp: real speed -> deep slow-mo -> snaps back at the step (HITT)
@@ -49,7 +49,7 @@ window.SCENES = function (L, chars, SC) {
 
   // ===== one: the hack (bulb lights above her head)
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), b = L.bulb(); S.add(b); var hs = holeSet(S); hs.h.position.set(1.3, 0, -.6);
-    SC.one = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.1, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, agree: t > n(.9) ? [sm(t, n(.9), n(1.2)) * .8, t - n(.9)] : null });
+    SC.one = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.1, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, act: L.actAt(t, [["excited", n(.7), n(3.9), .9]]) });
       var k = pop(t, n(.3)); b.scale.setScalar(Math.max(.001, k)); b.position.set(-.1, 2.05 + .04 * Math.sin(t * 3), .2); b.rotation.z = .2 * Math.sin(t * 2); b.userData.on(sm(t, n(.6), n(.9)) * (.85 + .15 * Math.sin(t * 20)));
       L.look(c, V(.4, 1.55, 4.6 - .3 * sm(t, HK, n(4))), V(0, 1.25, 0), 34); A.bulb = L.proj(c, V(-.1, 2.35, .2)); } }; })();
 
@@ -61,7 +61,7 @@ window.SCENES = function (L, chars, SC) {
     for (var i = 0; i < 12; i++) { var x = 22 + (i % 4) * 56, y = 80 + Math.floor(i / 4) * 56; ct.g.strokeRect(x, y, 46, 46); if (i == 5 || i == 6) { ct.g.lineWidth = 8; ct.g.strokeStyle = "#FB5607"; ct.g.beginPath(); ct.g.moveTo(x + 8, y + 8); ct.g.lineTo(x + 38, y + 38); ct.g.moveTo(x + 38, y + 8); ct.g.lineTo(x + 8, y + 38); ct.g.stroke(); ct.g.lineWidth = 3; ct.g.strokeStyle = "#14213D"; } } ct.t.needsUpdate = true;
     cal.add(mesh(new THREE.BoxGeometry(.5, .5, .04), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .8, 0, { map: ct.t }), M(0xffffff)]));
     var pieces = []; for (var i = 0; i < 12; i++) { var pc = mesh(new THREE.BoxGeometry(.4, .3, .04), M(i % 3 ? 0xFFFFFF : 0x06D6A0, .6)); pc.position.set(-.6 + (i % 4) * .4, 2.5 - Math.floor(i / 4) * .3, -1.2); board.add(pc); pieces.push([pc, pc.position.clone()]); }
-    SC.reasons = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(0, 0, 0); C.root.rotation.y = 0; L.pose(C, { t: t, sad: .35 + .4 * sm(t, n(12.5), n(13.2)) });
+    SC.reasons = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(0, 0, 0); C.root.rotation.y = 0; L.pose(C, { t: t, sad: .2, act: L.actAt(t, [["think", n(4.2), n(8.5)], ["phone_talk", n(8.6), n(10.1)], ["tired", n(10.0), n(11.5)], ["look_around", n(11.4), n(12.7), .8], ["defeated", n(12.6), n(15.0)]]) });
       var it = [[lap, n(8.7), -.72, 1.6], [clk, n(10.05), .72, 1.65], [cal, n(11.35), -.62, .6]]; it.forEach(function (o, i) { var k = pop(o[0] === lap ? t : t, o[1]); o[0].scale.setScalar(Math.max(.001, k * (o[0] === lap ? 1.4 : 1))); o[0].visible = k > 0; o[0].position.set(o[2] + .05 * Math.sin(t + i), o[3] + .06 * Math.sin(t * 1.3 + i), .5); o[0].rotation.y = .3 * Math.sin(t * .7 + i); });
       hand1.rotation.z = -t * 6; hand2.rotation.z = -t * 1.2;
       pieces.forEach(function (p, i) { var dt = Math.max(0, t - n(12.75) - (i % 5) * .04); p[0].position.set(p[1].x + (i % 2 ? .3 : -.3) * dt, p[1].y - 4.9 * dt * dt, p[1].z + dt * .4); p[0].rotation.set(dt * 3 * (i % 2 ? 1 : -1), dt * 2, dt * 4); p[0].visible = p[0].position.y > -2; });
@@ -70,7 +70,7 @@ window.SCENES = function (L, chars, SC) {
   // ===== the same hole three times; a subscription renews
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.6 }), c = L.cam(34), hs = holeSet(S); hs.gs.forEach(function (g) { g.material.opacity = .45; });
     SC.hole = { S: S, c: c, u: function (t, A) { put(S); var t0 = n(15.0), per = .85, k = t - t0, i = Math.floor(Math.max(0, k) / per), ph = Math.max(0, k) - i * per;
-      if (k < 0 || i > 2) { C.root.position.set(-1.6, 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, sad: .2 }); if (i > 2) { C.root.position.set(-1.4, 0, .1); C.root.rotation.y = .4; L.pose(C, { t: t, shake: [sm(t, n(17.9), n(18.1)), t - n(17.9)] }); } }
+      if (k < 0 || i > 2) { C.root.position.set(-1.6, 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, sad: .2 }); if (i > 2) { C.root.position.set(-1.4, 0, .1); C.root.rotation.y = .4; L.pose(C, { t: t, act: L.actAt(t, [["shrug", n(17.8), n(20.0)]]) }); } }
       else { var x = -1.6 + 2.4 * Math.min(ph, .55) / .55 * .62, fall = Math.max(0, ph - .5); C.root.position.set(x, -9 * fall * fall, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: [1, ph * 2] }); C.root.visible = C.root.position.y > -1.8; }
       L.look(c, V(.5, 2.6, 4.4), V(-.2, .2, 0), 34); A.cnt = Math.min(3, Math.max(0, Math.floor((k + .5) / per))); A.holeP = L.proj(c, V(0, .2, 0)); } }; })();
 
@@ -87,7 +87,7 @@ window.SCENES = function (L, chars, SC) {
   (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.0 }), c = L.cam(34), cl2 = L.cloud(.75); S.add(cl2); var pt = L.CT(600, 800), paper = mesh(new THREE.BoxGeometry(.75, 1.0, .02), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .85, 0, { map: pt.t }), M(0xffffff)]); S.add(paper);
     var q = pt.g; q.fillStyle = "#fff"; q.fillRect(0, 0, 600, 800); q.fillStyle = "#14213D"; q.font = L.F(52); q.textAlign = "center"; q.fillText("MY PLAN", 300, 110); q.textAlign = "left"; q.font = L.F(38, 700); ["1. Walk 10 min", "2. Run 1 min x 5", "3. Run 2 min x 5", "4. Run 5K"].forEach(function (l, i) { q.fillText(l, 70, 230 + i * 120); }); pt.t.needsUpdate = true;
     var sun = mesh(new THREE.SphereGeometry(.14, 24, 16), M(0xFFBE0B, .4, 0, { emissive: 0xFFBE0B, emissiveIntensity: .6 })), rain = L.cloud(.25); S.add(sun, rain); rain.children.forEach(function (m) { m.material = M(0x6b7a90, .8); });
-    SC.out = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.45, 0, 0); C.root.rotation.y = .4; L.pose(C, { t: t });
+    SC.out = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.45, 0, 0); C.root.rotation.y = .4; L.pose(C, { t: t, act: L.actAt(t, [["point", n(27.5), n(29.4), .9], ["shrug", n(29.9), n(31.9)], ["nod", n(32.3), n(34.2)]]) });
       var cp = V(-.55, 2.5, .1); cl2.position.copy(cp); cl2.scale.setScalar(.75 * Math.max(.001, pop(t, n(25.9), .5)));
       var fly = eio(seg(t, n(27.6), n(28.9))), ps = cp.clone().lerp(V(.42, 1.3, .35), fly); paper.position.copy(ps); paper.rotation.set(0, lerp(0, -.35, fly), lerp(.8, 0, fly) + (1 - fly) * t * 4); paper.scale.setScalar(lerp(.2, 1, fly)); paper.visible = t > n(27.55);
       var mood = t > n(29.8) && t < n(32.2), mk = Math.floor((t - n(29.8)) * 2) % 2; sun.visible = mood && mk == 0; rain.visible = mood && mk == 1; sun.position.copy(cp).add(V(.45, .35, .2)); rain.position.copy(cp).add(V(.45, .35, .2)); cl2.rotation.z = mood ? .12 * Math.sin(t * 9) : 0;

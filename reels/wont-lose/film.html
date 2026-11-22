@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "This time you won't lose" (choices series #3). Hook: a LATER block slides out of a tall block tower, it tips. Payoff: pushed back, tower settles.
-window.NCHARS = 1; window.CHARS = ["hoodie-teen"];
+window.ANIMS = ["victory","tired","dismiss","wave","nod","texting","shrug"]; window.NCHARS = 1; window.CHARS = ["hoodie-teen"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 var RAMP0 = .3, RAMP1 = .64, SLOW = .04, UP0 = 2.28, UP1 = 2.46, HITT = 2.55;
@@ -49,7 +49,7 @@ window.SCENES = function (L, chars, SC) {
 
   // ===== one: the tower stands, she nods
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), T = tower(14, []); T.g.position.set(.55, 0, -.2); S.add(T.g);
-    SC.one = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.5, 0, .3); C.root.rotation.y = .3; L.pose(C, { t: t, agree: t > n(2.2) ? [sm(t, n(2.2), n(2.5)), t - n(2.2)] : null }); L.look(c, V(.3, 1.6, 5.4 - .3 * sm(t, HK, n(3.6))), V(0, 1.25, 0), 34); A.top = L.proj(c, V(.55, 2.3, -.2)); } }; })();
+    SC.one = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.5, 0, .3); C.root.rotation.y = .3; L.pose(C, { t: t, act: L.actAt(t, [["victory", n(2.0), n(3.7)]]) }); L.look(c, V(.3, 1.6, 5.4 - .3 * sm(t, HK, n(3.6))), V(0, 1.25, 0), 34); A.top = L.proj(c, V(.55, 2.3, -.2)); } }; })();
 
   // ===== nobody quits in one day: alarm rings, "today I quit?" she shakes her head
   (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), clk = new THREE.Group(); S.add(clk);
@@ -57,7 +57,7 @@ window.SCENES = function (L, chars, SC) {
     [-1, 1].forEach(function (s) { var bell = mesh(new THREE.SphereGeometry(.1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0xFFBE0B, .3, .4)); bell.position.set(s * .15, .22, 0); bell.rotation.z = -s * .5; clk.add(bell); var leg = mesh(new THREE.CylinderGeometry(.015, .015, .12, 8), L.INK); leg.position.set(s * .13, -.25, 0); leg.rotation.z = s * .4; clk.add(leg); });
     var h1 = mesh(new THREE.BoxGeometry(.02, .12, .01), L.INK); h1.geometry.translate(0, .06, 0); h1.position.z = .065; clk.add(h1); var h2 = mesh(new THREE.BoxGeometry(.015, .15, .01), L.INK); h2.geometry.translate(0, .075, 0); h2.position.z = .066; clk.add(h2);
     var day = L.card([["ONE DAY", 70], ["QUIT", 110, "#FB5607"]], .9, .7); S.add(day);
-    SC.oneday = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.35, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, shake: t > n(5.6) && t < n(7.6) ? [sm(t, n(5.6), n(5.8)) * (1 - sm(t, n(7.3), n(7.6))), t - n(5.6)] : t > n(11.2) ? [sm(t, n(11.2), n(11.4)), t - n(11.2)] : null });
+    SC.oneday = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.35, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, shake: t > n(5.6) && t < n(7.6) ? [sm(t, n(5.6), n(5.8)) * (1 - sm(t, n(7.3), n(7.6))), t - n(5.6)] : null, act: L.actAt(t, [["tired", n(8.0), n(10.6)], ["dismiss", n(11.1), n(11.1 + 3.2)]]) });
       var dk = pop(t, n(4.3)); day.scale.setScalar(Math.max(.001, dk)); day.position.set(.42, 2.25, 0); day.rotation.y = -.3 + .05 * Math.sin(t * 2); day.visible = t < n(7.9);
       var ck = pop(t, n(8.0)), ring = t > n(8.2) && t < n(9.6); clk.scale.setScalar(Math.max(.001, ck * 1.4)); clk.visible = ck > 0; clk.position.set(.7 + (ring ? .02 * Math.sin(t * 90) : 0), 1.9 + (ring ? .015 * Math.sin(t * 70) : 0), .3); clk.rotation.z = ring ? .1 * Math.sin(t * 60) : 0; h1.rotation.z = -1; h2.rotation.z = -t * .5;
       L.look(c, V(.3, 1.6, 5.4), V(.1, 1.45, 0), 34); A.clk = L.proj(c, V(.7, 2.35, .3)); A.head = L.proj(c, V(-.35, 1.95, .2)); } }; })();
@@ -65,7 +65,7 @@ window.SCENES = function (L, chars, SC) {
   // ===== quit politely, one "tomorrow" at a time (notes pile up)
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), notes = [];
     for (var i = 0; i < 6; i++) { var nt = L.card([["TOMORROW", 70, "#14213D"]], .8, .32); nt.material.forEach(function (m) { m.color = L.lin(0xFFE08A); }); S.add(nt); notes.push(nt); }
-    SC.polite = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.45, 0, .2); C.root.rotation.y = .4; L.pose(C, { t: t, agree: t > n(12.0) ? [sm(t, n(12.0), n(12.3)) * .8, t - n(12.0)] : null });
+    SC.polite = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.45, 0, .2); C.root.rotation.y = .4; L.pose(C, { t: t, act: L.actAt(t, [["wave", n(11.9), n(13.6)], ["nod", n(13.6), n(15.7), .8]]) });
       notes.forEach(function (nt, i) { var t0 = n(13.7) + i * .22, k = seg(t, t0, t0 + .35); nt.visible = k > 0; nt.position.set(.55 + (hash(i) - .5) * .12, lerp(3.4, .02 + i * .045, eout(k)), .2 + (hash(i * 3) - .5) * .1); nt.rotation.set(-Math.PI / 2 * eout(k), (hash(i * 7) - .5) * .5, 0); });
       L.look(c, V(.3, 1.9, 5.0), V(.1, 1.0, 0), 34); A.pile = L.proj(c, V(.55, .55, .2)); A.head = L.proj(c, V(-.45, 1.95, .2)); } }; })();
 
@@ -83,7 +83,7 @@ window.SCENES = function (L, chars, SC) {
 
   // ===== three laters in a row: the tower already has three blocks missing; she doesn't notice
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), T = tower(14, [16, 19, 22]), piv = new THREE.Group(); piv.position.set(.15, 0, -.3); S.add(piv); piv.add(T.g); [16, 19, 22].forEach(function (i, k) { T.bl[i].out = k; });
-    SC.tower = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.65, 0, .4); C.root.rotation.y = .25; L.pose(C, { t: t });
+    SC.tower = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.65, 0, .4); C.root.rotation.y = .25; L.pose(C, { t: t, act: L.actAt(t, [["texting", n(24.8), n(30.1)]]) });
       T.bl.forEach(function (o) { if (o.out != null) { var k = eout(seg(t, n(25.36) + o.out * .3, n(25.66) + o.out * .3)); o.m.position.x = o.base.x + 1.1 * k; o.m.position.y = o.base.y - (k >= 1 ? 4.9 * Math.pow(Math.max(0, t - n(25.66) - o.out * .3), 2) : 0); o.m.visible = o.m.position.y > -1; } });
       piv.rotation.z = sm(t, n(26.5), n(27)) * .02 * Math.sin(t * 9);
       L.look(c, V(1.5, 1.8, 5.4), V(.1, 1.2, 0), 34); A.gap = L.proj(c, V(.15, 1.25, -.3)); } }; })();
@@ -98,7 +98,7 @@ window.SCENES = function (L, chars, SC) {
   // ===== don't be a hero: cape off; boulder shrinks to a pebble; 10 minutes, one page, one call
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.4 }), c = L.cam(34), cape = mesh(new THREE.PlaneGeometry(.55, .9, 4, 6), M(0xFF006E, .5, 0, { side: THREE.DoubleSide })), rock = mesh(new THREE.DodecahedronGeometry(.6, 1), M(0x8C8781, .9, 0, { flatShading: true })); S.add(cape, rock);
     var tmr = new THREE.Group(), tb = mesh(new THREE.CylinderGeometry(.16, .16, .08, 32), M(0xFFFFFF, .4)); tb.rotation.x = Math.PI / 2; tmr.add(tb); var tr = mesh(new THREE.TorusGeometry(.16, .025, 8, 32), M(0x06D6A0, .4)); tmr.add(tr); var bk = L.book(), ph = L.phone(); ph.g.scale.setScalar(.25); S.add(tmr, bk, ph.g); L.appUI(ph.st, function (g) { g.fillStyle = "#06D6A0"; g.beginPath(); g.arc(285, 600, 120, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = L.F(60); g.textAlign = "center"; g.fillText("CALL", 285, 620); });
-    SC.small = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.6, 0, .2); C.root.rotation.y = .3; var hero = t > n(41.6) && t < n(42.9); L.pose(C, { t: t, agree: hero ? [.6, (t - n(41.6)) * .5] : null });
+    SC.small = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.6, 0, .2); C.root.rotation.y = .3; var hero = t > n(41.6) && t < n(42.9); L.pose(C, { t: t, act: L.actAt(t, [["victory", n(41.5), n(42.7)], ["shrug", n(42.6), n(44.4)], ["nod", n(46.7), n(49.5), .8]]) });
       var cs = sm(t, n(41.6), n(41.9)) * (1 - sm(t, n(42.6), n(42.9))); cape.visible = cs > 0; cape.scale.set(Math.max(.001, cs), Math.max(.001, cs), 1); cape.position.copy(C.bones.Spine2.getWorldPosition(V(0, 0, 0))).add(V(0, -.35, -.18)); cape.rotation.set(.15 + .08 * Math.sin(t * 6), .3, .05 * Math.sin(t * 5)); if (t > n(42.6)) cape.position.y += -3 * Math.pow(t - n(42.6), 2) + 1.5 * (t - n(42.6));
       var rk = pop(t, n(43.1)), shr = eio(seg(t, n(44.2), n(45.3))); rock.visible = rk > 0 && t < n(46.7); rock.scale.setScalar(Math.max(.001, rk * lerp(1, .12, shr))); rock.position.set(.55, lerp(.6, .07, shr), .2); rock.rotation.y = t * .4;
       var it = [[tmr, n(46.84)], [bk, n(47.66)], [ph.g, n(48.66)]]; it.forEach(function (o, i) { var k = pop(t, o[1]); o[0].visible = k > 0; o[0].scale.setScalar(Math.max(.001, k * (o[0] === ph.g ? .25 : 1))); o[0].position.set(.0 + i * .5 - .1, 1.0 + .05 * Math.sin(t * 2 + i), .5); o[0].rotation.y = .3 * Math.sin(t + i); });
