@@ -71,7 +71,7 @@ var OV = {
   headB: function (t, A) { if (!A.cloud) return; var a = sm(t, n(43.9), n(44.2)); text("IN YOUR HEAD", A.cloud[0], A.cloud[1] - 55, 34, "#8E877C", 800, "center", a);
     var tw = "NOTHING CHANGED.", nc = Math.floor(tw.length * seg(t, n(45.5), n(46.1))); text(tw.slice(0, nc), A.cloud[0], A.cloud[1] + 10, 50, "#24211D", 800, "center", 1); },
   paper: function (t, A) { popChip("10 DAYS IN A ROW", A.row, t, n(48.9), 40, true, 0, 60); },
-  measure: function (t, A) { var band = sm(t, n(53.9), n(54.4)); if (band <= 0) return; X.save(); X.fillStyle = "rgba(255,255,255," + .35 * band + ")"; X.fillRect(0, 0, W, H); X.restore();
+  measure: function (t, A) { var band = sm(t, n(53.9), n(54.4)); if (band <= 0) return; X.save(); X.fillStyle = "rgba(20,50,120," + .3 * band + ")"; X.fillRect(0, 0, W, H); X.restore();
     var bw = W * eio(band), y0 = 640, y1 = 1260; X.save(); X.fillStyle = "#FFFFFF"; X.fillRect(0, y0, bw, y1 - y0); X.fillStyle = INK; X.fillRect(0, y0, bw, 9); X.fillRect(W - bw, y1 - 9, bw, 9); X.restore();
     popChip("EVERY DAY, ONE QUESTION", [540, 540], t, n(54.3), 38, true);
     text("DID I DO IT TODAY,", 540, 810, 74, INK, 800, "center", sm(t, n(55.75), n(56.0))); text("OR DID I LET IT WAIT?", 540, 910, 74, INK, 800, "center", sm(t, n(57.45), n(57.7)));
