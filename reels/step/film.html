@@ -35,8 +35,8 @@ window.SCENES = function (L, chars, SC) {
   (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 12, fog1: 40 }), c = L.cam(36), K = cliff(false); K.position.x = 1.0; S.add(K);
     SC.hook = { S: S, c: c, u: function (t, A) { put(S); var tau = tauAt(Math.min(t, HITT + .1)), takeoff = .32, x = -3.2 + tau * 4.6, air = Math.max(0, tau - takeoff), y = air > 0 ? air * 3.2 - 4.9 * air * air * .8 : 0;
       C.root.position.set(Math.min(x, .9), Math.max(0, y), 0); C.root.rotation.set(0, Math.PI / 2, -air * .4); L.pose(C, { t: t, run: [1, tau * 1.3 + (air > 0 ? air * 2 : 0)] });
-      var z = eio(seg(t, RAMP0, RAMP1 + .06)), cp = C.root.position.clone().add(V(0, 1.0, 0)), pp = V(-1.0, 1.8, 6.4).lerp(cp.clone().add(V(-.9, .35, 2.4)), z); if (t > RAMP1) pp = cp.clone().add(V(-.9 - .4 * sm(t, RAMP1, HITT), .35, 2.4 + .6 * sm(t, RAMP1, HITT)));
-      L.look(c, pp, cp.clone().lerp(V(1.9, 2.0, 0), .35), 36); A.focal = L.proj(c, V(1.0, cp.y + .1, .2)); A.wall = L.proj(c, V(1.0, cp.y + 1.2, .3)); } }; })();
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), cp = C.root.position.clone().add(V(0, 1.0, 0)), pp = V(-2.2, 1.7, 6.2).lerp(cp.clone().add(V(-.9, .35, 2.4)), z); if (t > RAMP1) pp = cp.clone().add(V(-.9 - .4 * sm(t, RAMP1, HITT), .35, 2.4 + .6 * sm(t, RAMP1, HITT)));
+      L.look(c, pp, cp.clone().lerp(V(1.0, 1.6, 0), t < RAMP0 ? .15 : .35), 36); A.focal = L.proj(c, V(1.0, cp.y + .1, .2)); A.wall = L.proj(c, V(1.0, cp.y + 1.2, .3)); } }; })();
   // ===== payoff: stairs carved into the cliff, she walks up and reaches the top
   (function () { var S = L.stage({ bg: L.BLUE, disk: .01, fog0: 12, fog1: 40 }), c = L.cam(36), K = cliff(true); K.position.x = 1.0; S.add(K);
     SC.pay = { S: S, c: c, u: function (t, A) { put(S); var p = t - P0, k = Math.min(13.99, Math.max(0, (p - .2) * 6)), i = Math.floor(k), f = k - i, s = K.userData.stairs; K.updateMatrixWorld(true);
@@ -66,7 +66,7 @@ window.SCENES = function (L, chars, SC) {
       var cyc = t > n(20.9) ? ((t - n(20.9)) % 1.2) / 1.2 : 0, open = t < n(20.9) ? sm(t, n(14.6), n(15.2)) : (cyc < .2 ? cyc / .2 : cyc < .75 ? 1 : 1 - (cyc - .75) / .25), ang = lerp(1.55, -.25, open); lid.rotation.x = ang;
       lap.position.set(.35, 1.0, 0); lap.rotation.y = -.25;
       var g = lt.g; g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 600, 400); g.fillStyle = "#14213D"; g.font = L.F(40); g.textAlign = "left"; g.fillText("MY BOOK.docx", 30, 60); g.fillStyle = "#C7CED8"; g.fillRect(30, 80, 540, 3); if (Math.floor(t * 2.5) % 2 == 0) { g.fillStyle = "#14213D"; g.fillRect(34, 110, 4, 44); } lt.t.needsUpdate = true;
-      var nk = pop(t, n(16.4)); note.visible = nk > 0; note.scale.setScalar(Math.max(.001, nk)); note.position.set(.35, 2.05, .1);
+      var nk = pop(t, n(16.4)); note.visible = nk > 0; note.scale.setScalar(Math.max(.001, nk)); note.position.set(.15, 2.1, .15);
       var dk = pop(t, n(18.6)); plate.visible = din.visible = dk > 0 && t < n(20.6); plate.scale.setScalar(Math.max(.001, dk)); plate.position.set(-.1, 2.6, .2); plate.rotation.x = 1.2; din.scale.setScalar(Math.max(.001, dk)); din.position.set(.55, 2.6, .25);
       var ck = pop(t, n(23.9)), day = 1 + Math.floor(Math.max(0, t - n(23.9)) * 5); cnt.visible = ck > 0; cnt.scale.setScalar(Math.max(.001, ck)); cnt.position.set(.35, 2.6, .2);
       if (cnt.visible && cnt.userData.d !== day) { cnt.userData.d = day; var tx = cnt.material[4].map, cg = tx.image.getContext("2d"); cg.fillStyle = "#fff"; cg.fillRect(0, 0, tx.image.width, tx.image.height); cg.fillStyle = "#14213D"; cg.font = L.F(70); cg.textAlign = "center"; cg.fillText("DAY " + Math.min(day, 9), tx.image.width / 2, tx.image.height / 2 + 25); tx.needsUpdate = true; }

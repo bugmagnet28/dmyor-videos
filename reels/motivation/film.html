@@ -59,7 +59,7 @@ window.SCENES = function (L, chars, SC) {
     var lb = L.card([[label, 60]], .9, .2); lb.position.set(0, 1.85, 0); g.add(lb); g.userData.level = function (k) { k = Math.max(.01, k); fill.scale.y = 1.56 * k; fill.position.y = .02 + .78 * k; }; return g; }
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), G = gauge("MOTIVATION", 0x06D6A0); S.add(G);
     SC.plenty = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.45, 0, .2); C.root.rotation.y = .4; L.pose(C, { t: t, agree: t > n(5.2) ? [sm(t, n(5.2), n(5.5)) * .7, t - n(5.2)] : null });
-      G.position.set(.55, 0, 0); G.userData.level(sm(t, n(2.8), n(4.2))); L.look(c, V(.2, 1.6, 5.0), V(0, 1.25, 0), 34); A.g = L.proj(c, V(.55, 2.2, 0)); } }; })();
+      G.position.set(.4, 0, 0); G.userData.level(sm(t, n(2.8), n(4.2))); L.look(c, V(.15, 1.65, 5.8), V(0, 1.3, 0), 34); A.g = L.proj(c, V(.4, 2.2, 0)); } }; })();
 
   // ===== motivation is the booster: lift-off, then the booster drops away
   (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(36), R = rocket(), sm2 = smoke(S, 16); S.add(R); pad(S);
@@ -72,15 +72,15 @@ window.SCENES = function (L, chars, SC) {
   (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), G = gauge("MOTIVATION", 0x06D6A0), cal = L.card([["DAY 14", 110, "#FF006E"]], .8, .38), clk = new THREE.Group(); S.add(G, cal, clk);
     var face = mesh(new THREE.CylinderGeometry(.22, .22, .06, 40), M(0xFFFFFF, .5)); face.rotation.x = Math.PI / 2; clk.add(face); var hand = mesh(new THREE.BoxGeometry(.02, .17, .02), L.INK); hand.geometry.translate(0, .085, 0); hand.position.z = .04; clk.add(hand);
     SC.twoweeks = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.4, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, sad: .3 + .5 * sm(t, n(16.3), n(17.0)) }); L.bendHead(C, sm(t, n(19.5), n(20.2)) * .25);
-      G.position.set(.55, 0, 0); G.userData.level(1 - .95 * sm(t, n(16.3), n(17.6))); cal.position.set(0, 2.55, -.3); cal.scale.setScalar(Math.max(.001, pop(t, n(14.3))));
+      G.position.set(.4, 0, 0); G.userData.level(1 - .95 * sm(t, n(16.3), n(17.6))); cal.position.set(0, 2.55, -.3); cal.scale.setScalar(Math.max(.001, pop(t, n(14.3))));
       var ck = pop(t, n(20.9)); clk.visible = ck > 0; clk.scale.setScalar(Math.max(.001, ck)); clk.position.set(-1.05, 2.0, .2); hand.rotation.z = -Math.floor((t - n(20.9)) * 2) * .5;
-      L.look(c, V(.15, 1.7, 5.4), V(0, 1.4, 0), 34); A.g = L.proj(c, V(.55, 2.2, 0)); A.head = L.proj(c, V(-.4, 2.0, .2)); } }; })();
+      L.look(c, V(.1, 1.7, 5.9), V(0, 1.4, 0), 34); A.g = L.proj(c, V(.4, 2.2, 0)); A.head = L.proj(c, V(-.4, 2.0, .2)); } }; })();
 
   // ===== the bus already left; you could just walk
   (function () { var S = L.stage({ bg: 0x3F8BFF, disk: .01 }), c = L.cam(36), road = mesh(new THREE.BoxGeometry(14, .02, 1.3), M(0x2B3A55, .9)); road.position.set(0, .01, -1.2); S.add(road);
     var bus = new THREE.Group(), bb = mesh(new THREE.BoxGeometry(2.2, .9, .8), M(0xFFBE0B, .5)); bb.position.y = .6; bus.add(bb); for (var i = 0; i < 4; i++) { var w = mesh(new THREE.PlaneGeometry(.35, .3), M(0x8FD3FF, .2, .3), false); w.position.set(-.75 + i * .5, .75, .41); bus.add(w); }
     [-.7, .7].forEach(function (x) { [-.41, .41].forEach(function (z) { var wh = mesh(new THREE.CylinderGeometry(.16, .16, .1, 20), M(0x1c1c1e, .6)); wh.rotation.x = Math.PI / 2; wh.position.set(x, .16, z); bus.add(wh); }); }); S.add(bus);
-    var post = mesh(new THREE.CylinderGeometry(.03, .03, 1.8, 10), L.STEEL); post.position.set(.65, .9, .2); S.add(post); var bs = L.card([["BUS STOP", 54]], .6, .26); bs.position.set(.65, 1.85, .2); S.add(bs);
+    var post = mesh(new THREE.CylinderGeometry(.03, .03, 1.8, 10), L.STEEL); post.position.set(.5, .9, .2); S.add(post); var bs = L.card([["BUS STOP", 54]], .6, .26); bs.position.set(.42, 1.85, .25); S.add(bs);
     SC.bus = { S: S, c: c, u: function (t, A) { put(S); var walk = Math.max(0, t - n(27.6)); C.root.position.set(.2 - walk * .9, 0, .3); C.root.rotation.y = walk > 0 ? -Math.PI / 2 : .2; L.pose(C, { t: t, sad: walk > 0 ? 0 : .5, walk: walk > 0 ? [1, walk * 1.05] : null });
       bus.position.set(-1 - Math.max(0, t - n(24.0)) * 1.6, 0, -1.2);
       L.look(c, V(.4, 1.6, 5.0), V(-.2, 1.0, -.4), 36); A.bus = L.proj(c, V(bus.position.x + .6, 1.4, -1.2)); A.head = L.proj(c, V(C.root.position.x, 2.0, .3)); } }; })();
