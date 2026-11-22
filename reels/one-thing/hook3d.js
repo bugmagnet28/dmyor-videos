@@ -128,14 +128,11 @@
     var glow = sm(t, HITT, HITT + .25); crackMat.color.copy(lin(0x0b0908)).lerp(lin(0xFFF2B8), glow);
     setCrack(t < HITT ? .55 + .3 * sm(t, .6, 2.3) : 1, (.007 + .0025 * Math.max(0, Math.sin(t * 7.5))) * (1 + 2.2 * glow));
     var z = eio((t - RAMP0) / (RAMP1 - RAMP0 + .06)), pulse = 0;[.9, 1.1, 1.9, 2.1].forEach(function (b) { pulse += Math.exp(-Math.pow((t - b) / .06, 2)); });
-    var cam = t < RAMP0 ? 0 : z; HAM.updateMatrixWorld(true); var F = V(0, .21, 0); head.localToWorld(F);
-    var push = sm(t, RAMP1, FREEZE), tg = F.clone().lerp(FHIT, .55).add(V(0, .34, 0)), off = V(.95, .16, 2.3).lerp(V(.72, .06, 1.7), push), DYN = { p: tg.clone().add(off), t: tg, f: 30 };
+    var cam = t < RAMP0 ? 0 : z; HAM.updateMatrixWorld(true); var F = V(0, .21, 0); head.localToWorld(F); if (t > HITT) F.copy(FHIT);
+    var push = sm(t, RAMP1, HITT), tg = F.clone().lerp(FHIT, .45).add(V(0, .32, 0)), off = V(2.0, .3, 5.0).lerp(V(1.5, .2, 3.6), push), DYN = { p: tg.clone().add(off), t: tg, f: 30 };
     setCam(WIDE, DYN, cam, -.07 * cam - .03 * push, 0);
     CAM.fov -= .9 * pulse; CAM.updateProjectionMatrix();
-    if (t > HITT) { // dive into the crack
-      var dk = Math.pow(Math.min(1, (t - HITT) / (3.0 - HITT)), 1.6), cp = CRK[2].clone(), from = CAM.position.clone(), dir = from.clone().sub(cp).normalize(), dist = from.distanceTo(cp);
-      var shake = .02 * Math.exp(-(t - HITT) * 10); CAM.position.copy(cp).addScaledVector(dir, lerp(dist, .015, dk)); CAM.position.x += shake * (hash(Math.floor(t * 60)) - .5); CAM.position.y += shake * (hash(Math.floor(t * 60) + 4) - .5);
-      CAM.fov = lerp(CAM.fov, 18, dk); CAM.updateProjectionMatrix(); CAM.up.set(Math.sin(-.1 - .25 * dk), Math.cos(-.1 - .25 * dk), 0); CAM.lookAt(cp); }
+    if (t > HITT) { var sh = .012 * Math.exp(-(t - HITT) * 10); CAM.position.x += sh * (hash(Math.floor(t * 60)) - .5); CAM.position.y += sh * (hash(Math.floor(t * 60) + 4) - .5); }
     CAM.updateMatrixWorld(true); dustUpdate(t * (t < RAMP0 ? 1 : .25)); R.render(S, CAM);
   }
   // payoff: p seconds since start. Slow-mo resumes, ramps back to real time, contact at PHIT, the boulder splits
@@ -162,7 +159,7 @@
     for (var i = 0; i < sub; i++) { var ts = t - shutter * i / sub; if (mode == "hook") hookScene(Math.max(0, ts)); else payScene(Math.max(0, ts)); AX.globalAlpha = 1 / (i + 1); AX.drawImage(cv, 0, 0); }
     AX.globalAlpha = 1; X.filter = "saturate(1.25) contrast(1.08)"; X.drawImage(ACC, 0, 0); X.filter = "none";
     // crash-zoom radial blur
-    var zb = mode == "hook" ? Math.max(Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))), Math.min(1, Math.max(0, (t - HITT) / .3)) * 1.2) : 0;
+    var zb = mode == "hook" ? Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))) : 0;
     if (zb > .02) { for (var k = 1; k <= 5; k++) { var s = 1 + .025 * k * zb; X.save(); X.globalAlpha = .16 * zb; X.translate(W / 2, H * .45); X.scale(s, s); X.translate(-W / 2, -H * .45); X.drawImage(ACC, 0, 0); X.restore(); } }
     // grade + vignette + grain
     

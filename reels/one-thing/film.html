@@ -50,18 +50,19 @@ function hookText(a) { X.save(); X.shadowColor = "rgba(10,20,60,.55)"; X.shadowB
   X.fillStyle = "#FFFFFF"; X.fillText("ALL YOU HAVE TO DO IS", W / 2, 250); var l2a = "GET GOOD AT ", l2b = "ONE THING.", w1 = X.measureText(l2a).width, w2 = X.measureText(l2b).width, x0 = W / 2 - (w1 + w2) / 2;
   X.textAlign = "left"; X.fillText(l2a, x0, 340); X.fillStyle = LSAGE; X.fillText(l2b, x0 + w1, 340); X.restore(); }
 function hitChip(num, k) { X.save(); scaleAt(540, 450, k); chip("HIT #" + num, 540, 450, 1, 38, true); X.restore(); }
-function portal(t, hk) { var P = HOOK3D.crackScreen(), k = Math.pow(seg(t, hk + .08, HK), 2.2), cx = 0, cy = 0; P.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= P.length; cy /= P.length;
-  var w = lerp(4, 60, k), sc = lerp(1, 14, k * k), L = [], Rr = [];
-  for (var i = 0; i < P.length; i++) { var a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, ww = w * Math.sin(Math.PI * (i + .5) / P.length);
-    L.push([P[i][0] + nx * ww, P[i][1] + ny * ww]); Rr.push([P[i][0] - nx * ww, P[i][1] - ny * ww]); }
-  var poly = L.concat(Rr.reverse()).map(function (p) { return [cx + (p[0] - cx) * sc, cy + (p[1] - cy) * sc]; });
-  var A = WORLD.render("one", HK), B = BUF[0]; B.x.setTransform(1, 0, 0, 1, 0, 0); B.x.filter = "saturate(1.12) contrast(1.06)"; B.x.drawImage(WORLD.canvas, 0, 0); B.x.filter = "none";
-  X.save(); X.beginPath(); poly.forEach(function (p, i) { if (i) X.lineTo(p[0], p[1]); else X.moveTo(p[0], p[1]); }); X.closePath();
-  X.shadowColor = "rgba(255,240,190,1)"; X.shadowBlur = 60; X.fillStyle = "#FFF2B8"; X.fill(); X.shadowColor = "transparent"; X.clip(); X.drawImage(B.c, 0, 0);
-  X.fillStyle = "rgba(255,242,184," + (1 - k) * .7 + ")"; X.fillRect(0, 0, W, H); X.restore(); }
+// after hit #99: a straight 2D zoom into the crack, then the crack opens into scene one
+var HB = (function () { var c = document.createElement("canvas"); c.width = W; c.height = H; return { c: c, x: c.getContext("2d") }; })();
+function zoomPortal(t, hk) { var P = HOOK3D.crackScreen(), z = Math.pow(seg(t, hk + .05, HK), 1.7), sc = lerp(1, 9, z), cx = P[2][0], cy = P[2][1];
+  X.save(); X.translate(W / 2, H / 2); X.scale(sc, sc); X.translate(-lerp(W / 2, cx, Math.min(1, z * 3)), -lerp(H / 2, cy, Math.min(1, z * 3))); X.drawImage(HB.c, 0, 0);
+  var ok = seg(t, hk + .2, HK); if (ok > 0) { var w = lerp(1.5, 26, Math.pow(ok, 2)), L = [], Rr = [];
+    for (var i = 0; i < P.length; i++) { var a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, ww = w * (.35 + .65 * Math.sin(Math.PI * (i + .5) / P.length)); L.push([P[i][0] + nx * ww, P[i][1] + ny * ww]); Rr.push([P[i][0] - nx * ww, P[i][1] - ny * ww]); }
+    var poly = L.concat(Rr.reverse()); WORLD.render("one", HK); var B = BUF[0]; B.x.setTransform(1, 0, 0, 1, 0, 0); B.x.filter = "saturate(1.12) contrast(1.06)"; B.x.drawImage(WORLD.canvas, 0, 0); B.x.filter = "none";
+    X.beginPath(); poly.forEach(function (p, i) { if (i) X.lineTo(p[0], p[1]); else X.moveTo(p[0], p[1]); }); X.closePath(); X.shadowColor = "rgba(255,240,190,1)"; X.shadowBlur = 30 / sc * 4; X.fillStyle = "#FFF2B8"; X.fill(); X.shadowColor = "transparent"; X.clip();
+    X.setTransform(1, 0, 0, 1, 0, 0); X.drawImage(B.c, 0, 0); }
+  X.restore(); }
 function hook(t, pay) {
-  if (!pay) { HOOK3D.draw(X, t, "hook"); var hk = HOOK3D.HITT, ta = 1 - sm(t, hk + .1, hk + .3); hookText(ta); hitChip(99, t > hk ? back(seg(t, hk, hk + .3)) * ta : 1);
-    if (t > hk + .08) portal(t, hk); return; }
+  if (!pay) { var hk = HOOK3D.HITT; if (t <= hk + .05) { HOOK3D.draw(X, t, "hook"); hookText(1); hitChip(99, t > hk ? back(seg(t, hk, hk + .3)) : 1); return; }
+    var M0 = X; X = HB.x; X.setTransform(1, 0, 0, 1, 0, 0); HOOK3D.draw(X, t, "hook"); X = M0; zoomPortal(t, hk); var ta = 1 - sm(t, hk + .1, hk + .25); hookText(ta); if (ta > 0) hitChip(99, ta); return; }
   var p = t - P0; HOOK3D.draw(X, p, "pay"); hookText(1); var hit = p > HOOK3D.PHIT; hitChip(hit ? 100 : 99, hit ? back(seg(p, HOOK3D.PHIT, HOOK3D.PHIT + .3)) : 1);
 }
 
