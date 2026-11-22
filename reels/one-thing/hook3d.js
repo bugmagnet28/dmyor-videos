@@ -8,8 +8,8 @@
   R.setPixelRatio(1); R.setSize(W, H, false);
   R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.localClippingEnabled = true;
-  var SKYTEX = (function () { var c = document.createElement("canvas"); c.width = 16; c.height = 512; var g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#5DB9F0"); gr.addColorStop(.55, "#ADDFFA"); gr.addColorStop(1, "#E4F7EE"); g.fillStyle = gr; g.fillRect(0, 0, 16, 512); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
-  var S = new THREE.Scene(); S.background = SKYTEX; S.fog = new THREE.Fog(0xBFE4F7, 12, 34);
+  var SKYTEX = (function () { var c = document.createElement("canvas"); c.width = 16; c.height = 512; var g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#1F5FE0"); gr.addColorStop(.6, "#3A86FF"); gr.addColorStop(1, "#8DB9FF"); g.fillStyle = gr; g.fillRect(0, 0, 16, 512); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+  var S = new THREE.Scene(); S.background = SKYTEX; S.fog = new THREE.Fog(0x6FA4FF, 12, 34);
   var CAM = new THREE.PerspectiveCamera(35, W / H, .05, 60);
 
   function hash(n) { var s = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); }
@@ -24,7 +24,7 @@
   function fbm(x, y, z) { return noise3(x, y, z) * .55 + noise3(x * 2.1, y * 2.1, z * 2.1) * .3 + noise3(x * 4.3, y * 4.3, z * 4.3) * .15; }
 
   // ---- lights
-  S.add(new THREE.HemisphereLight(0xcfe9ff, 0xf2e6cf, .55));
+  S.add(new THREE.HemisphereLight(0xb5d0ff, 0xfff1c9, .6));
   var key = new THREE.DirectionalLight(0xfff3e2, 1.7); key.position.set(-3, 5, 4); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); var sc = key.shadow.camera; sc.left = -4; sc.right = 4; sc.top = 4; sc.bottom = -4; sc.near = .5; sc.far = 20; key.shadow.bias = -.0006; key.shadow.radius = 4; S.add(key);
   var rim = new THREE.DirectionalLight(0xbfd6ff, 1.8); rim.position.set(3, 2.5, -4); S.add(rim);
@@ -34,7 +34,7 @@
   var gGeo = new THREE.PlaneGeometry(30, 30, 120, 120), gp = gGeo.attributes.position;
   for (var i = 0; i < gp.count; i++) { var x = gp.getX(i), y = gp.getY(i); gp.setZ(i, (fbm(x * .8, y * .8, 3) - .5) * .12); }
   gGeo.computeVertexNormals();
-  var ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ color: 0xD9BC8A, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.5; ground.receiveShadow = true; S.add(ground);
+  var ground = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ color: 0xFFBE0B, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.y = -.5; ground.receiveShadow = true; S.add(ground);
   // pebbles
   var pebMat = new THREE.MeshStandardMaterial({ color: 0x9a9184, roughness: .95, flatShading: true });
   for (var i = 0; i < 70; i++) { var r = .015 + hash(i * 3.3) * .05, m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), pebMat); var an = hash(i * 7.7) * 6.28, d = .75 + hash(i * 1.9) * 3;
@@ -92,7 +92,7 @@
   var ST = spriteTex(), NDUST = 420, dGeo = new THREE.BufferGeometry(), dPos = new Float32Array(NDUST * 3), DSEED = [];
   for (var i = 0; i < NDUST; i++) DSEED.push([hash(i * 1.3) * 5 - 2, hash(i * 2.9) * 3 - .5, hash(i * 4.1) * 4 - 1.5, hash(i * 8.3)]);
   dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
-  var dust = new THREE.Points(dGeo, new THREE.PointsMaterial({ map: ST, size: .035, transparent: true, opacity: .55, depthWrite: false, color: 0x8fd0ff, sizeAttenuation: true })); S.add(dust);
+  var dust = new THREE.Points(dGeo, new THREE.PointsMaterial({ map: ST, size: .035, transparent: true, opacity: .55, depthWrite: false, color: 0xffffff, sizeAttenuation: true })); S.add(dust);
   var NCH = 46, chips = [];
   for (var i = 0; i < NCH; i++) { var r = .012 + hash(i * 5.5) * .05, m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), pebMat); m.castShadow = true; m.visible = false; S.add(m);
     var an = -Math.PI * .1 + hash(i * 3.7) * Math.PI * 1.2, el = hash(i * 9.1) * 1.1, sp = .9 + hash(i * 2.3) * 2.4; chips.push({ m: m, r: r, v: new THREE.Vector3(Math.cos(an) * sp * .8, .6 + el * 2.2, (hash(i * 6.6) - .3) * sp) }); }

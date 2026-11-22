@@ -3,7 +3,7 @@
 <style>
 @font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
 @font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
-html,body{margin:0;background:#DDF1FF;overflow:hidden}
+html,body{margin:0;background:#3A86FF;overflow:hidden}
 canvas{display:block;width:100vw;height:100vh;object-fit:contain}
 #playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
 </style></head><body>
@@ -19,7 +19,7 @@ canvas{display:block;width:100vw;height:100vh;object-fit:contain}
 // "One thing" (choices series #1), v3: fully 3D. Cinematic hook (hook3d.js) + 3D scenes (world3d.js) + 2D overlays/captions here.
 (function () {
 var W = 1080, H = 1920, cv = document.getElementById("c"), MAIN = cv.getContext("2d"), X = MAIN, DUR = TL.total, HK = TL.hk, T = 0;
-var INK = "#1F2A3C", DSAGE = "#2FA36B", LSAGE = "#2FA36B";
+var INK = "#14213D", DSAGE = "#06B888", LSAGE = "#FFBE0B";
 function n(x) { return x + HK; }
 function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function lerp(a, b, k) { return a + (b - a) * k; }
@@ -45,8 +45,8 @@ function check(x, y, s, k, col, lw) { if (k <= 0) return; var P = [[x - .45 * s,
 
 // ---------- hook + payoff (hook3d.js) ----------
 var P0 = n(69.95);
-function hookText(a) { X.save(); X.shadowColor = "rgba(255,255,255,.9)"; X.shadowBlur = 26; X.font = font(70, 800); X.textAlign = "center"; X.textBaseline = "middle"; X.globalAlpha = a;
-  X.fillStyle = INK; X.fillText("ALL YOU HAVE TO DO IS", W / 2, 250); var l2a = "GET GOOD AT ", l2b = "ONE THING.", w1 = X.measureText(l2a).width, w2 = X.measureText(l2b).width, x0 = W / 2 - (w1 + w2) / 2;
+function hookText(a) { X.save(); X.shadowColor = "rgba(10,20,60,.55)"; X.shadowBlur = 24; X.font = font(70, 800); X.textAlign = "center"; X.textBaseline = "middle"; X.globalAlpha = a;
+  X.fillStyle = "#FFFFFF"; X.fillText("ALL YOU HAVE TO DO IS", W / 2, 250); var l2a = "GET GOOD AT ", l2b = "ONE THING.", w1 = X.measureText(l2a).width, w2 = X.measureText(l2b).width, x0 = W / 2 - (w1 + w2) / 2;
   X.textAlign = "left"; X.fillText(l2a, x0, 340); X.fillStyle = LSAGE; X.fillText(l2b, x0 + w1, 340); X.restore(); }
 function hitChip(num, k) { X.save(); scaleAt(540, 450, k); chip("HIT #" + num, 540, 450, 1, 38, true); X.restore(); }
 function hook(t, pay) {
@@ -57,12 +57,12 @@ function hook(t, pay) {
 // ---------- overlays per 3D scene ----------
 var OV = {
   one: function (t, A) { popChip("ONE THING", A.one, t, n(3.6), 50, true);
-    var q = pop(t, n(5.0)); if (q > 0 && A.q) { X.save(); X.translate(A.q[0] + 40, A.q[1] - 150); X.rotate(rad(8 * Math.sin(t * 6))); X.scale(q, q); text("?", 0, 0, 230, INK, 800, "center", 1); X.restore(); } },
+    var q = pop(t, n(5.0)); if (q > 0 && A.q) { X.save(); X.translate(A.q[0] + 40, A.q[1] - 150); X.rotate(rad(8 * Math.sin(t * 6))); X.scale(q, q); text("?", 0, 0, 230, "#FFFFFF", 800, "center", 1, true); X.restore(); } },
   graph: function (t, A) { popChip("REAL RESULTS", A.real, t, n(8.6), 36, true, 0, -60); popChip("WHAT WE EXPECT", A.exp, t, n(9.2), 36, false, 0, -70); },
   guitar: function (t, A) { popChip("OUCH", A.ouch, t, n(13.1), 42, false, n(14.0));
     if (t > n(18.9) && t < n(20.6)) { var b = pop(t, n(18.9)), x = cl(A.head[0], 260, W - 260), y = A.head[1] - 40; X.save(); scaleAt(x, y, cl(b, 0, 1.1)); chip("“NOT FOR ME.”", x, y, cl(b, 0, 1) * (1 - sm(t, n(20.3), n(20.6))), 46); X.restore(); } },
   sarc: function (t, A) { popChip("FOR YOU", A.foryou, t, n(22.0), 32, true, 0, -40);
-    var bk = sm(t, n(24.0), n(24.4)); if (bk > 0 && A.b0) { var y = A.b0[1] - 30; X.save(); X.globalAlpha = bk; X.strokeStyle = INK; X.lineWidth = 7; X.lineCap = "round"; X.beginPath(); X.moveTo(A.b0[0], y + 26); X.lineTo(A.b0[0], y); X.lineTo(lerp(A.b0[0], A.b1[0], bk), y); if (bk >= 1) X.lineTo(A.b1[0], y + 26); X.stroke(); X.restore();
+    var bk = sm(t, n(24.0), n(24.4)); if (bk > 0 && A.b0) { var y = A.b0[1] - 30; X.save(); X.globalAlpha = bk; X.strokeStyle = "#FFFFFF"; X.lineWidth = 7; X.lineCap = "round"; X.beginPath(); X.moveTo(A.b0[0], y + 26); X.lineTo(A.b0[0], y); X.lineTo(lerp(A.b0[0], A.b1[0], bk), y); if (bk >= 1) X.lineTo(A.b1[0], y + 26); X.stroke(); X.restore();
       popChip("THE BORING PART", [(A.b0[0] + A.b1[0]) / 2, y - 70], t, n(24.08), 38); } },
   cards: function (t, A) { var st = t > n(28.5) ? seg(t, n(28.5), n(28.75)) : 0; if (st > 0) { X.save(); X.translate(540, A.stamp[1]); X.rotate(rad(-7)); var s = lerp(1.8, 1, eout(st)); X.scale(s, s); X.globalAlpha = st;
       X.shadowColor = "rgba(0,0,0,.4)"; X.shadowBlur = 30; rr(-330, -70, 660, 140, 16); X.fillStyle = "#FFFFFF"; X.fill(); X.shadowColor = "transparent"; X.lineWidth = 9; X.strokeStyle = INK; X.stroke(); text("VERY CONSISTENT", 30, 4, 58, INK, 800); check(-268, 2, 54, sm(t, n(28.8), n(29.2)), DSAGE, 10); X.restore(); } },
@@ -80,14 +80,14 @@ var OV = {
     if (b2 > 0) { X.save(); scaleAt(750, 1110, cl(b2, 0, 1.1)); rr(580, 1050, 340, 120, 60); X.fillStyle = "#FFFFFF"; X.fill(); X.lineWidth = 6; X.strokeStyle = INK; X.stroke(); text("LET IT WAIT", 750, 1112, 46, INK, 800); X.restore(); } },
   app: function () {},
   cta: function (t) { var a = sm(t, n(67.1), n(67.5)), t0 = n(67.36);
-    text("COMMENT", W / 2, 700, 110, INK, 800, "center", a);
+    text("COMMENT", W / 2, 700, 110, "#FFFFFF", 800, "center", a, true);
     var bx = 190, by = 790, bw = 700, bh = 150; X.save(); X.globalAlpha = a; X.shadowColor = "rgba(0,0,0,.4)"; X.shadowBlur = 30; rr(bx, by, bw, bh, 75); X.fillStyle = "#FFFFFF"; X.fill(); X.restore();
     var word = "ONE", nc = Math.floor(word.length * seg(t, t0 + .2, t0 + .6)); text(word.slice(0, nc), bx + 70, by + bh / 2 + 3, 80, DSAGE, 800, "left", a);
     X.save(); X.font = font(80, 800); if (nc < word.length || Math.floor(T * 2.5) % 2 == 0) { X.globalAlpha = a; X.fillStyle = INK; X.fillRect(bx + 76 + X.measureText(word.slice(0, nc)).width, by + 42, 5, 66); } X.restore();
     var pk = sm(t, t0 + .75, t0 + 1.0), pul = 1 + .06 * Math.sin(T * 5) * pk; X.save(); X.globalAlpha = a; X.translate(bx + bw - 75, by + bh / 2); X.scale(pul, pul); X.beginPath(); X.arc(0, 0, 52, 0, 7); X.fillStyle = pk > .5 ? DSAGE : "#C9C7C0"; X.fill();
     X.fillStyle = "#FFFFFF"; X.beginPath(); X.moveTo(-18, -22); X.lineTo(26, 0); X.lineTo(-18, 22); X.lineTo(-10, 0); X.closePath(); X.fill(); X.restore();
-    var b = sm(t, n(68.1), n(68.5)); text("AND I'LL SEND YOU", W / 2, 1050, 50, INK, 700, "center", b); text("HOW TO START", W / 2, 1118, 50, DSAGE, 800, "center", b);
-    text("dmyor", W / 2, 1300, 56, INK, 800, "center", sm(t, n(68.6), n(69.0)) * .9); }
+    var b = sm(t, n(68.1), n(68.5)); text("AND I'LL SEND YOU", W / 2, 1050, 50, "#FFFFFF", 700, "center", b, true); text("HOW TO START", W / 2, 1118, 50, LSAGE, 800, "center", b, true);
+    text("dmyor", W / 2, 1300, 56, "#FFFFFF", 800, "center", sm(t, n(68.6), n(69.0)) * .9); }
 };
 var SC = [[HK, n(6.85), "one", 0], [n(6.5), n(10.2), "graph", 1], [n(9.85), n(20.95), "guitar", 1], [n(20.6), n(26.3), "sarc", 1], [n(25.95), n(30.4), "cards", 1], [n(30.05), n(36.3), "time", 1],
   [n(35.95), n(43.75), "headA", 1], [n(43.4), n(47.25), "headB", 1], [n(46.9), n(50.1), "paper", 1], [n(49.75), n(58.85), "measure", 1], [n(58.5), n(67.2), "app", 1], [n(66.85), P0, "cta", 1]];
@@ -102,13 +102,13 @@ function caption(t) {
       var a = sm(t, s[0], s[0] + .1) * (1 - sm(t, s[1] - .08, s[1])); X.font = font(50, 800); var w = X.measureText(s[2]).width;
       X.save(); X.globalAlpha = a * .85; rr(W / 2 - w / 2 - 26, 1453, w + 52, 84, 18); X.fillStyle = INK; X.fill(); X.restore(); text(s[2], W / 2, 1497, 50, "#FFFFFF", 800, "center", a); return; } }
 }
-function border() { var m = 30; X.save(); rr(m, m, W - 2 * m, H - 2 * m, 26); X.lineWidth = 3; X.strokeStyle = "rgba(31,42,60,.16)"; X.stroke(); X.restore(); }
+function border() { var m = 30; X.save(); rr(m, m, W - 2 * m, H - 2 * m, 26); X.lineWidth = 3; X.strokeStyle = "rgba(255,255,255,.28)"; X.stroke(); X.restore(); }
 function frame(t) {
-  T = t; X = MAIN; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.fillStyle = "#DDF1FF"; X.fillRect(0, 0, W, H);
+  T = t; X = MAIN; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.fillStyle = "#3A86FF"; X.fillRect(0, 0, W, H);
   if (t < HK) hook(t, false);
   else if (t >= P0) hook(t, true);
   else { var bi = 0; SC.forEach(function (s) { if (t < s[0] || t > s[1]) return; var pi = s[3] ? seg(t, s[0], s[0] + SL) : 1, po = seg(t, s[1] - SL, s[1]), inK = eio(pi), outK = eio(po), B = BUF[bi++ % 2];
-      var A = WORLD.render(s[2], t); X = B.x; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = "saturate(1.3) contrast(1.1)"; X.drawImage(WORLD.canvas, 0, 0); X.filter = "none"; OV[s[2]](t, A); X = MAIN;
+      var A = WORLD.render(s[2], t); X = B.x; X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = "saturate(1.12) contrast(1.06)"; X.drawImage(WORLD.canvas, 0, 0); X.filter = "none"; OV[s[2]](t, A); X = MAIN;
       var off = W * (1 - inK) - W * outK, vel = Math.max(s[3] ? Math.sin(Math.PI * pi) : 0, Math.sin(Math.PI * po));
       if (vel < .04) X.drawImage(B.c, off, 0); else { var N = 7; for (var i = 0; i < N; i++) { X.globalAlpha = 1 / (i + 1); X.drawImage(B.c, off + (i / (N - 1) - .5) * 160 * vel, 0); } X.globalAlpha = 1; } }); grade(t); }
   var f = t >= HK && t < P0 ? 1 - seg(t, HK, HK + .22) : 0; if (f > 0) { X.fillStyle = "rgba(255,255,255," + f + ")"; X.fillRect(0, 0, W, H); }
