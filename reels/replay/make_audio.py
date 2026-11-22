@@ -1,11 +1,10 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 63.56; n = lambda x: x + HK; init(TOT)
-# hook: kick, crowd hush, speed ramp, the dive, FREEZE, REPLAY stamp, hard rewind
-put(snd("kick", 0, .4, .002, .2), .0, .26); put(snd("swipe", 0, .5, .005, .2), .05, .16)
-put(snd("warp", 0, 1.8, .01, .8), .26, .3); put(snd("subboom", 0, 1.6, .005, .8), .3, .2); put(snd("heartbeat", 0, 1.1, .01, .15), .8, .3); put(snd("drone", 0, 1.6, .3, .3), .35, .18)
-put(snd("rustle", 0, .6, .01, .2), 1.0, .12); POP(1.0, .14)
-put(snd("stamp", .4, .8, .003, .3), 1.9, .3); put(snd("kick", 0, .5, .002, .3), 1.9, .2)
-put(snd("warp2", 0, .8, .005, .3), 2.45, .32); put(snd("swipe", 0, .5, .005, .2), 2.5, .2); put(snd("whoosh", 0, .8, .05, .3), 2.6, .24)
+# hook: crowd and the kick at real speed, slow-mo crowd pitched down, the whistle and REPLAY, tape rewinds
+put(snd("crowd", 6.0, .4, .05, .1), .0, .22); put(snd("ballkick", 0, .5, .002, .2), .0, .26)
+put(snd("crowd", 6.4, 1.6, .05, .4, rate=.42), .35, .24); put(snd("rustle", 0, .6, .01, .2, rate=.6), 1.0, .12); POP(1.0, .14)
+put(snd("whistle", .1, 1.0, .005, .3), 1.9, .24); put(snd("stamp", .4, .8, .003, .3), 1.92, .26)
+put(snd("warp2", 0, .5, .005, .2), 2.15, .3); put(snd("swipe", 0, .5, .005, .2), 2.18, .18); put(snd("whoosh", 0, .8, .05, .3), 2.6, .22)
 # forward / look back
 for k in range(4): STEP(HK + k * .46, .16)
 POP(n(1.0)); put(snd("rustle", 0, .5, .01, .2), n(4.4), .1); put(snd("shimmer", 0, 1.0, .1, .4), n(4.6), .12); POP(n(4.8), .16)

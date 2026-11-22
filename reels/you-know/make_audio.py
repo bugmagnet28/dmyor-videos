@@ -1,10 +1,12 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 63.52; n = lambda x: x + HK; init(TOT)
-# hook: sprint steps, speed ramp, heartbeat, rewind snap back, ATTEMPT 4
+# hook: crowd and sprinting feet at real speed, then slow-mo (crowd, breath and steps pitched down), inches from the ribbon, rewind snap back to the start
+put(snd("crowd", 2.0, .45, .05, .1), .0, .22)
 for k in range(3): STEP(.02 + k * .16, .2)
-put(snd("warp", 0, 2.2, .01, 1.0), .26, .3); put(snd("subboom", 0, 2.0, .005, 1.0), .3, .2); put(snd("heartbeat", 0, 1.45, .01, .15), .7, .3); put(snd("drone", 0, 1.7, .3, .3), .35, .18)
-POP(1.0, .14); put(snd("warp2", 0, .6, .005, .3), 2.25, .3); put(snd("swipe", 0, .5, .005, .2), 2.28, .24); put(snd("cardflip", .4, .5, .003, .15), 2.4, .2); put(snd("kick", 0, .5, .002, .3), 2.42, .16)
-put(snd("whoosh", 0, 1.0, .05, .3), 2.5, .24); put(snd("risershort", .4, .6, .05, .2), 2.6, .12)
+put(snd("crowd", 2.45, 1.8, .05, .4, rate=.45), .4, .22); put(snd("breathing", .4, 1.8, .1, .4, rate=.6), .45, .2)
+for k in range(3): put(snd("steps", .55, .7, .005, .2, rate=.5), .6 + k * .55, .12)
+POP(1.0, .14); put(snd("warp2", 0, .6, .005, .3), 2.25, .3); put(snd("swipe", 0, .5, .005, .2), 2.28, .22); put(snd("cardflip", .4, .5, .003, .15), 2.4, .2); put(snd("kick", 0, .5, .002, .3), 2.42, .14)
+put(snd("whoosh", 0, 1.0, .05, .3), 2.5, .22)
 # laps
 for i in range(4):
     t0 = HK + i * 1.15

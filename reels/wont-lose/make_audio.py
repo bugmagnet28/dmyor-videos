@@ -1,11 +1,12 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 66.92; n = lambda x: x + HK; init(TOT)
-# hook: wood scrape as the LATER block slides, speed ramp, heartbeat, creaks, the tower tips
-put(snd("woodthud", 0, .4, .003, .15), .0, .12); put(snd("rustle", 0, .6, .01, .2), .05, .14)
-put(snd("warp", 0, 2.4, .01, 1.0), .26, .30); put(snd("subboom", 0, 2.0, .005, 1.0), .3, .2); put(snd("drone", 0, 2.0, .3, .3), .35, .2); put(snd("heartbeat", 0, 1.45, .01, .15), .85, .3)
-for i in range(4): put(snd("woodthud", 0, .3, .003, .1), 1.0 + i * .35, .05)
-put(snd("heavyswing", 0, .5, .005, .2), 2.4, .16); put(snd("woodthud", 0, .5, .003, .2), 2.55, .26); put(snd("kick", 0, .6, .002, .3), 2.55, .2)
-put(snd("whoosh", 0, 1.0, .05, .3), 2.62, .26); put(snd("risershort", .4, .7, .05, .2), 2.7, .14)
+# hook: the LATER block scrapes out, real speed then slow-mo creaks, the tower groans, tips
+put(snd("swipe", 0, .5, .005, .2, rate=.8), .0, .18); put(snd("creak2", .2, .4, .01, .1), .1, .16)
+put(snd("swipe", 0, 1.6, .05, .4, rate=.35), .45, .16)
+for i in range(5): put(snd("creak2", .2, .6, .01, .2, rate=.55), .7 + i * .33, .1 + i * .02)
+put(snd("creak", 0, 1.6, .1, .5, rate=.5), 1.3, .2)
+put(snd("creak", 0, 1.0, .01, .4), 2.45, .24); put(snd("woodthud", 0, .5, .003, .2), 2.55, .26); put(snd("woodthud", 0, .4, .003, .2), 2.62, .18)
+put(snd("whoosh", 0, 1.0, .05, .3), 2.62, .22)
 # one
 POP(n(2.3)); put(snd("rustle", 0, .5, .01, .2), n(2.2), .08)
 # one day / alarm / no

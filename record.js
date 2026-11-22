@@ -39,6 +39,7 @@ const W = 1080, H = 1920;
       protocolTimeout: 900000,           // machine stalls killed records at the 180s default (2026-10-14)
       args: [
         "--no-sandbox",
+        "--allow-file-access-from-files",
         "--force-device-scale-factor=1",
         "--hide-scrollbars",
         "--disable-lcd-text",              // greyscale AA, avoids colour fringing in video

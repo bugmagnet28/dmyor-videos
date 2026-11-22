@@ -3,8 +3,11 @@ import os, subprocess, numpy as np, soundfile as sf
 SR = 44100; SFX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sfx"); FX = None
 def init(tot):
     global FX; FX = np.zeros(int((tot + 1) * SR))
-def snd(name, start=0.0, dur=None, fin=.02, fout=.3):
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(start)] + (["-t", str(dur)] if dur else []) + ["-i", os.path.join(SFX, name + ".mp3"), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+def snd(name, start=0.0, dur=None, fin=.02, fout=.3, rate=1.0):
+    # rate < 1 slows and pitches the sound down (slow-motion version of the real thing); dur is in output seconds
+    src_dur = dur * rate if dur else None
+    af = ["-af", f"asetrate={int(SR * rate)},aresample={SR}"] if rate != 1.0 else []
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(start)] + (["-t", str(src_dur)] if src_dur else []) + ["-i", os.path.join(SFX, name + ".mp3")] + af + ["-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
     x = np.frombuffer(raw, dtype=np.float32).astype(np.float64); m = len(x); e = np.ones(m); fi, fo = int(fin * SR), int(min(fout, m / SR / 2) * SR); e[:fi] = np.linspace(0, 1, fi); e[m - fo:] *= np.linspace(1, 0, fo); x = x * e
     r = np.sqrt(np.mean(x[np.abs(x) > 1e-4] ** 2)); return x / r
 def put(x, t, g):

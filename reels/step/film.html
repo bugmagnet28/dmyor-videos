@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "Your step is too big" (choices series #9). Hook: a running leap at a giant cliff, mid-air slow-mo, just before the splat. Payoff: she walks up stairs carved into the same cliff.
-window.NCHARS = 1;
+window.NCHARS = 1; window.CHARS = ["elderly-man"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 var RAMP0 = .35, RAMP1 = .7, SLOW = .04, HITT = 2.5;
@@ -62,7 +62,7 @@ window.SCENES = function (L, chars, SC) {
     lap.add(base); lid.position.set(0, .02, -.35); lap.add(lid); shell.position.y = .33; lid.add(shell); scr.position.set(0, .33, .017); lid.add(scr); S.add(lap);
     var note = L.card([["TODAY:", 50, "#7D8DA0"], ["WRITE THE BOOK", 56, "#14213D"]], .9, .4); note.material.forEach(function (m) { m.color = L.lin(0xFFE08A); }); S.add(note);
     var plate = mesh(new THREE.CylinderGeometry(.3, .25, .04, 32), M(0xFFFFFF, .4)), din = L.card([["BY DINNER", 60, "#FB5607"]], .7, .2); S.add(plate, din); var cnt = L.card([["DAY 1", 70]], .5, .22); S.add(cnt);
-    SC.book = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.85, 0, .4); C.root.rotation.y = .7; L.pose(C, { t: t, sad: t > n(22.0) ? .6 : 0 });
+    SC.book = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.62, 0, .45); C.root.rotation.y = .7; L.pose(C, { t: t, sad: t > n(22.0) ? .6 : 0 });
       var cyc = t > n(20.9) ? ((t - n(20.9)) % 1.2) / 1.2 : 0, open = t < n(20.9) ? sm(t, n(14.6), n(15.2)) : (cyc < .2 ? cyc / .2 : cyc < .75 ? 1 : 1 - (cyc - .75) / .25), ang = lerp(1.55, -.25, open); lid.rotation.x = ang;
       lap.position.set(.35, 1.0, 0); lap.rotation.y = -.25;
       var g = lt.g; g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 600, 400); g.fillStyle = "#14213D"; g.font = L.F(40); g.textAlign = "left"; g.fillText("MY BOOK.docx", 30, 60); g.fillStyle = "#C7CED8"; g.fillRect(30, 80, 540, 3); if (Math.floor(t * 2.5) % 2 == 0) { g.fillStyle = "#14213D"; g.fillRect(34, 110, 4, 44); } lt.t.needsUpdate = true;

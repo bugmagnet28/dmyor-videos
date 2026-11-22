@@ -1,10 +1,10 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 65.84; n = lambda x: x + HK; init(TOT)
-# hook: running steps, the leap, speed ramp, mid-air heartbeat, wall rushing in
+# hook: running steps, breath, the leap, mid-air slow-mo (wind and breath pitched down), the wall rushing in
 for k in range(3): STEP(.0 + k * .14, .22)
-put(snd("heavyswing", 0, .6, .005, .2), .3, .22); put(snd("warp", 0, 2.2, .01, 1.0), .32, .3); put(snd("subboom", 0, 2.0, .005, 1.0), .36, .2); put(snd("drone", 0, 1.8, .3, .3), .4, .2); put(snd("heartbeat", 0, 1.45, .01, .15), .85, .3)
-put(snd("wind", 0, 1.8, .3, .4), .7, .12); put(snd("risershort", 0, 1.0, .05, .3), 1.6, .12)
-put(snd("whoosh", 0, 1.0, .05, .3), 2.55, .26); put(snd("risershort", .4, .6, .05, .2), 2.65, .14)
+put(snd("breathing", .4, .4, .02, .1), .0, .14); put(snd("heavyswing", 0, .6, .005, .2), .3, .22)
+put(snd("wind", 0, 2.0, .3, .4, rate=.55), .45, .18); put(snd("breathing", .9, 1.8, .1, .4, rate=.55), .5, .2)
+put(snd("risershort", 0, 1.0, .05, .3), 1.6, .12); put(snd("whoosh", 0, 1.0, .05, .3), 2.55, .24)
 # not too big
 put(snd("kick", 0, .5, .002, .3), n(2.5), .16); POP(n(.3)); POP(n(2.6))
 # lower it, the dream is fine

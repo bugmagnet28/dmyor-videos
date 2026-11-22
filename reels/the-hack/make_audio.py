@@ -1,11 +1,12 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 66.32; n = lambda x: x + HK; init(TOT)
-# hook: footsteps at real speed, speed ramp into slow-mo, heartbeat, ghosts appear, the step, dive into the hole
+# hook: real footsteps to the edge, slow-mo (steps and wind pitched down), gravel crumbles at the edge, three ghosts, the step, a drop into the hole
 for k in range(2): STEP(.02 + k * .45, .22)
-put(snd("warp", 0, 2.4, .01, 1.0), .26, .30); put(snd("subboom", 0, 2.0, .005, 1.0), .3, .22); put(snd("drone", 0, 2.0, .3, .3), .35, .2); put(snd("heartbeat", 0, 1.45, .01, .15), .85, .3)
-for i in range(3): put(snd("shimmer", 0, .6, .05, .3), .9 + i * .35, .08)
-POP(1.7, .14); put(snd("heavyswing", 0, .4, .005, .2), 2.35, .14); STEP(2.5, .26)
-put(snd("whoosh", 0, 1.0, .05, .3), 2.6, .26); put(snd("risershort", .4, .7, .05, .2), 2.7, .14)
+put(snd("steps", .55, 1.0, .01, .3, rate=.45), .55, .2); put(snd("wind", 0, 2.0, .3, .5, rate=.6), .4, .14)
+put(snd("crumble", .3, 1.4, .05, .4, rate=.55), .8, .2)
+for i in range(3): put(snd("shimmer", 0, .6, .05, .3, rate=.6), .9 + i * .35, .07)
+POP(1.7, .14); put(snd("crumble", .4, .8, .01, .3), 2.4, .22); STEP(2.5, .26); put(snd("objfall", 0, .8, .005, .3), 2.58, .2)
+put(snd("whoosh", 0, 1.0, .05, .3, rate=.8), 2.6, .24)
 # one: bulb
 put(snd("bubble", 0, .6, .003, .2), n(.3), .16); put(snd("switch", 0, .5, .005, .1), n(.6), .22); put(snd("chime", 0, 1.2, .02, .5), n(.65), .12); POP(n(.7))
 # reasons

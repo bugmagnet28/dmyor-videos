@@ -1,10 +1,10 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 75.8; n = lambda x: x + HK; init(TOT)
-# hook: two shots, whizz, extreme slow-mo with heartbeat, metallic hum, the collision
-put(snd("kick", 0, .5, .002, .3), .0, .26); put(snd("kick", 0, .5, .002, .3), .04, .22); put(snd("heavyswing", 0, .5, .005, .2), .05, .24)
-put(snd("warp", 0, 2.4, .01, 1.0), .22, .32); put(snd("subboom", 0, 2.0, .005, 1.0), .26, .22); put(snd("drone", 0, 2.2, .3, .3), .3, .22); put(snd("heartbeat", 0, 1.5, .01, .15), .8, .32)
-POP(1.0, .14); POP(1.15, .14); put(snd("risershort", 0, 1.4, .05, .3), 1.2, .14)
-put(snd("impact", 0, 1.4, .002, .6), 2.55, .3); put(snd("boulder", 0, .8, .002, .4), 2.55, .14); put(snd("whoosh", 0, 1.0, .05, .3), 2.6, .26); put(snd("shimmer", 0, .8, .05, .3), 2.62, .14)
+# hook: two gunshots, the bullets whizz, then extreme slow-mo (a deep, slowed whizz and a metal hum), nose to nose, impact
+put(snd("gunshot", 0, .8, .002, .3), .0, .28); put(snd("gunshot", 0, .8, .002, .3), .04, .24); put(snd("whizz", .5, .5, .005, .2), .08, .2)
+put(snd("whizz", .45, 2.2, .1, .5, rate=.28), .3, .26); put(snd("shimmer", 0, 1.6, .3, .4, rate=.45), .8, .1)
+POP(1.0, .14); POP(1.15, .14)
+put(snd("impact", 0, 1.4, .002, .6), 2.55, .3); put(snd("gunshot", 0, .6, .002, .3, rate=.6), 2.55, .14); put(snd("whoosh", 0, 1.0, .05, .3), 2.6, .22)
 # collide in your head
 put(snd("bubble", 0, .5, .003, .2), HK + .1, .12)
 for i in range(5): put(snd("woodthud", 0, .25, .002, .08), HK + .45 + i * .83, .06)

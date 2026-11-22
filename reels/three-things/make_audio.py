@@ -1,11 +1,11 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 72.56; n = lambda x: x + HK; init(TOT)
-# hook: hum of hovering boxes, box 1 rattles faster, light leaks, burst
-put(snd("drone", 0, 2.4, .3, .3), 0, .18); put(snd("warp", 0, 2.4, .01, 1.0), .26, .26); put(snd("heartbeat", 0, 1.45, .01, .15), .85, .28)
-for i in range(14): put(snd("woodthud", 0, .2, .002, .08), .3 + i * (.16 - i * .006), .04 + i * .006)
-put(snd("shimmer", 0, 1.6, .2, .4), 1.2, .14); put(snd("risershort", 0, 1.2, .05, .3), 1.35, .14)
-put(snd("popper", 0, 1.0, .002, .4), 2.55, .26); put(snd("kick", 0, .6, .002, .3), 2.55, .2); put(snd("chime", 0, 1.2, .02, .5), 2.6, .16)
-put(snd("whoosh", 0, 1.0, .05, .3), 2.62, .24)
+# hook: the boxes hum and rattle, box 1 shakes harder and harder (slowed), light leaks, it bursts open
+put(snd("boxshake", 4.4, 1.0, .05, .3), .0, .16)
+put(snd("boxshake", 5.2, 1.8, .1, .4, rate=.6), .55, .18); put(snd("boxshake", 6.4, .9, .05, .3), 1.6, .22)
+put(snd("shimmer", 0, 1.4, .2, .4, rate=.7), 1.2, .14); put(snd("risershort", 0, 1.2, .05, .3), 1.35, .12)
+put(snd("boxopen", .1, 1.0, .005, .4), 2.55, .26); put(snd("popper", 0, 1.0, .002, .4), 2.55, .2); put(snd("chime", 0, 1.2, .02, .5), 2.6, .16)
+put(snd("whoosh", 0, 1.0, .05, .3), 2.62, .2)
 # boxes
 for i in range(3): POP(n(1.0) + i * .3, .12)
 POP(n(5.5), .16); put(snd("shimmer", 0, .8, .05, .3), n(5.4), .1)

@@ -12,7 +12,7 @@ html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width
 <script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
 <script>
 // "Two people" (choices series #6). Hook: two arrows side by side toward one target, one tilted a single degree. Payoff: one hits the centre, the other the wall.
-window.NCHARS = 2;
+window.NCHARS = 2; window.CHARS = ["doctor", "woman"];
 (function () {
 var HK = TL.hk; function n(x) { return x + HK; }
 var RAMP0 = .3, RAMP1 = .64, SLOW = .04, UP0 = 2.28, UP1 = 2.46, HITT = 2.55;

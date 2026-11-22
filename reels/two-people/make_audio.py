@@ -1,9 +1,9 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 64.94; n = lambda x: x + HK; init(TOT)
-# hook: bowstrings release, arrows whistle, speed ramp, heartbeat, the tilted one, dive
-put(snd("swipe", 0, .5, .005, .2), .0, .22); put(snd("swipe", 0, .5, .005, .2), .05, .18); put(snd("heavyswing", 0, .7, .005, .3), .1, .2)
-put(snd("warp", 0, 2.2, .01, 1.0), .26, .3); put(snd("subboom", 0, 2.0, .005, 1.0), .3, .2); put(snd("drone", 0, 2.0, .3, .3), .35, .18); put(snd("heartbeat", 0, 1.45, .01, .15), .85, .3)
-POP(1.1, .16); put(snd("heavyswing", 0, .5, .005, .2), 2.3, .16); put(snd("whoosh", 0, 1.0, .05, .3), 2.6, .26); put(snd("risershort", .4, .6, .05, .2), 2.7, .14)
+# hook: two bows release, arrows swish past, then a long slowed whizz, the tilted one, impact incoming
+put(snd("bowrelease", .3, .6, .005, .2), .0, .26); put(snd("bowrelease", .3, .6, .005, .2), .05, .22); put(snd("arrowswish", .15, .5, .005, .2), .12, .22)
+put(snd("whizz", .45, 2.2, .1, .5, rate=.32), .35, .24); put(snd("wind", 0, 1.8, .3, .5, rate=.7), .5, .1)
+POP(1.1, .16); put(snd("arrowswish", .15, .6, .005, .2), 2.4, .24); put(snd("whoosh", 0, 1.0, .05, .3), 2.6, .22)
 # same goal
 put(snd("cardflip", .4, .5, .003, .15), n(1.9), .16); POP(n(3.36)); POP(n(4.4)); put(snd("switch", 0, .5, .005, .1), n(5.9), .2); put(snd("chime", 0, 1.0, .02, .4), n(6.0), .1)
 # difference / not willpower

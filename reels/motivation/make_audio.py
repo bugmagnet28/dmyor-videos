@@ -1,11 +1,11 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "choices-series", "engine")); from mix import *
 D = os.path.dirname(os.path.abspath(__file__)); HK = 3.0; TOT = 66.7; n = lambda x: x + HK; init(TOT)
-# hook: roar of the climb, speed ramp, sputter, booster drops, stall, heartbeat
-put(snd("subdrop", 1.5, 1.2, .01, .5), 0, .26); put(snd("wind", 0, 1.0, .05, .4), 0, .2)
-put(snd("warp", 0, 2.2, .01, 1.0), .26, .3); put(snd("drone", 0, 2.0, .3, .3), .35, .2); put(snd("heartbeat", 0, 1.45, .01, .15), .85, .3)
-for i in range(5): put(snd("kick", 0, .2, .002, .1), .9 + i * .12, .06)
-put(snd("swipe", 0, .6, .005, .2), 1.15, .14); POP(1.05, .14); put(snd("risershort", 0, 1.0, .05, .3), 1.6, .1)
-put(snd("whoosh", 0, 1.0, .05, .3), 2.55, .26); put(snd("risershort", .4, .6, .05, .2), 2.65, .14)
+# hook: rocket roar at real speed, slow-mo roar pitched down, the MOTIVATION booster sputters out and drops, silence at the peak
+put(snd("rocket", .25, .5, .02, .2), .0, .28)
+put(snd("rocket", .75, 1.6, .05, .6, rate=.5), .35, .26)
+put(snd("sputter", 0, 1.2, .01, .4, rate=.7), .9, .22); put(snd("kick", 0, .4, .002, .2), 1.15, .14); POP(1.05, .14)
+put(snd("wind", 0, 1.4, .3, .5, rate=.6), 1.3, .12); put(snd("swipe", 0, .8, .005, .3, rate=.5), 1.2, .12)
+put(snd("whoosh", 0, 1.0, .05, .3), 2.55, .22)
 # plenty: gauge fills
 put(snd("risershort", 0, 1.4, .05, .3), n(2.8), .14); POP(n(3.1)); POP(n(5.3), .12)
 # lift-off, booster drops

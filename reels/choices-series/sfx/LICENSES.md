@@ -25,3 +25,17 @@
 - woodthud.mp3: "Wooden Thud (Mono)" by freesound_community
 - objfall.mp3: "Object Falling" by Universfield
 - bubble.mp3: "Bubble Pop 06" by Universfield
+- crowd.mp3: "Crowd Cheering in Stadium" by vishiv
+- bowrelease.mp3: "Bow Release (Bow and Arrow) 4" by freesound_community
+- arrowswish.mp3: "Arrow Swish_03" by DJARTMUSIC
+- gunshot.mp3: "Gunshot" by Universfield
+- whizz.mp3: "Whizzby" by freesound_community
+- rocket.mp3: "Rocket Launch" (Pixabay)
+- sputter.mp3: "car engine fail" by KoiRoylers
+- creak.mp3: "Wood Creaking" by DRAGON-STUDIO; creak2.mp3: "Floorboard Creak 03" by DRAGON-STUDIO
+- crumble.mp3: "Crumble #2" by freesound_community
+- whistle.mp3: "Referee whistle blow, gymnasium" by freesound_community
+- boxshake.mp3: "Shaking Box" by freesound_community; boxopen.mp3: "Cardboard Box Open" by OxidVideos
+- breathing.mp3: "breathing faster" by KoiRoylers
+- ballkick.mp3: "Soccer Ball Kick" by freesound_community
+- Character models: Grab3D (grab3d.com), CC0
