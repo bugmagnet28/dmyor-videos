@@ -1,0 +1,164 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
+@font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
+html,body{margin:0;background:#3A86FF;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
+<script src="timeline.js"></script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../choices-series/engine/gltfloader.js"></script><script src="../choices-series/engine/xbot.js"></script><script src="../choices-series/engine/michelle.js"></script>
+<script>
+// "The hack" (choices series #2). Hook: foot hovering over the same hole, three ghost falls below. Payoff: a plank, she walks across.
+window.NCHARS = 1;
+(function () {
+var HK = TL.hk; function n(x) { return x + HK; }
+// ---- hook time warp: real speed -> deep slow-mo -> snaps back at the step (HITT)
+var RAMP0 = .3, RAMP1 = .64, SLOW = .035, UP0 = 2.28, UP1 = 2.46, HITT = 2.55;
+function speed(t) { if (t < RAMP0) return 1; if (t < RAMP1) { var k = (t - RAMP0) / (RAMP1 - RAMP0); k = k * k * (3 - 2 * k); return 1 + (SLOW - 1) * k; } if (t < UP0) return SLOW; if (t < UP1) { var q = (t - UP0) / (UP1 - UP0); return SLOW + (1.3 - SLOW) * q * q; } return 1.3; }
+var TAUS = [], DT = 1 / 600; (function () { var tau = 0; for (var t = 0; t <= 3.2; t += DT) { TAUS.push(tau); tau += speed(t) * DT; } })();
+function tauAt(t) { return TAUS[Math.max(0, Math.min(TAUS.length - 1, Math.round(t / DT)))]; }
+var P0 = n(60.3);
+
+window.SCENES = function (L, chars, SC) {
+  var V = L.V, M = L.M, mesh = L.mesh, sm = L.sm, seg = L.seg, pop = L.pop, lerp = L.lerp, eout = L.eout, eio = L.eio, rad = L.rad, cl = L.cl, C = chars[0];
+  function put(S) { if (C.root.parent !== S) S.add(C.root); C.root.scale.setScalar(1); C.root.visible = true; }
+  function ghostTex() { var t = L.CT(512, 256), g = t.g; g.clearRect(0, 0, 512, 256); g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.arc(90, 128, 42, 0, 7); g.fill(); g.lineCap = "round"; g.strokeStyle = "rgba(255,255,255,.85)";
+    g.lineWidth = 46; g.beginPath(); g.moveTo(150, 128); g.lineTo(330, 128); g.stroke(); g.lineWidth = 26; g.beginPath(); g.moveTo(200, 120); g.lineTo(250, 40); g.moveTo(200, 136); g.lineTo(240, 220); g.moveTo(330, 120); g.lineTo(450, 60); g.moveTo(330, 136); g.lineTo(455, 200); g.stroke(); t.t.needsUpdate = true; return t.t; }
+  var GT = ghostTex();
+  // shared hole set (hook, payoff, scene "hole")
+  function holeSet(S) { var h = L.hole(.62); S.add(h); var gs = []; for (var i = 0; i < 3; i++) { var gm = new THREE.Mesh(new THREE.PlaneGeometry(.9, .45), new THREE.MeshBasicMaterial({ map: GT, transparent: true, opacity: 0, depthWrite: false })); gm.rotation.x = -Math.PI / 2; gm.rotation.z = [.3, -.9, 1.9][i]; gm.position.set([-.18, .16, 0][i] * .6, .012 + i * .002, [.12, -.1, .2][i] * .6); gm.scale.setScalar(.55); h.add(gm); gs.push(gm); } return { h: h, gs: gs }; }
+
+  // ===== hook
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.6 }), c = L.cam(34), hs = holeSet(S);
+    SC.hook = { S: S, c: c, u: function (t, A) { put(S); var tau = tauAt(t), x = -1.81 + 1.25 * Math.min(tau, tauAt(HITT));
+      C.root.position.set(x, 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: [1, tau * 1.05] });
+      
+      hs.gs.forEach(function (g, i) { g.material.opacity = .55 * sm(t, .9 + i * .35, 1.3 + i * .35); });
+      var z = eio(seg(t, RAMP0, RAMP1 + .06)), up = sm(t, .9, 2.3);
+      var p0 = V(.7, 1.6, 5.9), t0 = V(-1.05, .8, 0), p1 = V(.55, .75, 1.9), t1 = V(-.4, .3, 0), p2 = V(.45, 2.7, 1.9), t2 = V(-.15, -.05, 0);
+      var pp = p0.clone().lerp(p1, z).lerp(p2, up), tt = t0.clone().lerp(t1, z).lerp(t2, up); if (t > HITT) { pp = p0.clone().lerp(p1, 1).lerp(p2, 1); tt = t2; }
+      L.look(c, pp, tt, 34 - 2 * up); A.focal = L.proj(c, V(0, 0, 0)); A.g3 = L.proj(c, V(0, 0, .2)); } }; })();
+  // ===== payoff: a plank drops over the hole, she walks across
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.6 }), c = L.cam(34), hs = holeSet(S), pk = L.plank(); S.add(pk); hs.gs.forEach(function (g) { g.material.opacity = .55; });
+    SC.pay = { S: S, c: c, u: function (t, A) { put(S); var p = t - P0, dk = seg(p, .05, .45); pk.position.set(0, lerp(2.5, .04, eout(dk)) + (dk >= 1 ? .03 * Math.exp(-(p - .45) * 9) * Math.sin((p - .45) * 50) : 0), 0); pk.rotation.z = lerp(.6, 0, eout(dk));
+      var w = Math.max(0, p - .55), x = -.9 + 1.15 * w; C.root.position.set(x, Math.abs(x) < .75 ? .07 : 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: [w > 0 ? 1 : .3, (p + .5) * 1.05] });
+      L.look(c, V(.6, 1.6, 4.6), V(0, .55, 0), 34); A.plank = L.proj(c, V(0, .2, 0)); } }; })();
+
+  // ===== one: the hack (bulb lights above her head)
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.2 }), c = L.cam(34), b = L.bulb(); S.add(b); var hs = holeSet(S); hs.h.position.set(1.3, 0, -.6);
+    SC.one = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.1, 0, .2); C.root.rotation.y = .35; L.pose(C, { t: t, agree: t > n(.9) ? [sm(t, n(.9), n(1.2)) * .8, t - n(.9)] : null });
+      var k = pop(t, n(.3)); b.scale.setScalar(Math.max(.001, k)); b.position.set(-.1, 2.05 + .04 * Math.sin(t * 3), .2); b.rotation.z = .2 * Math.sin(t * 2); b.userData.on(sm(t, n(.6), n(.9)) * (.85 + .15 * Math.sin(t * 20)));
+      L.look(c, V(.4, 1.55, 4.6 - .3 * sm(t, HK, n(4))), V(0, 1.25, 0), 34); A.bulb = L.proj(c, V(-.1, 2.35, .2)); } }; })();
+
+  // ===== reasons you failed (laptop / clock / calendar orbit), the plan board collapses
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.2 }), c = L.cam(34), lap = L.laptop(), clk = new THREE.Group(), cal = new THREE.Group(), board = new THREE.Group(); S.add(lap, clk, cal, board);
+    var face = mesh(new THREE.CylinderGeometry(.24, .24, .06, 40), M(0xFFFFFF, .5)); face.rotation.x = Math.PI / 2; clk.add(face); var rim = mesh(new THREE.TorusGeometry(.24, .03, 10, 40), M(0xFB5607, .4)); clk.add(rim);
+    var hand1 = mesh(new THREE.BoxGeometry(.02, .16, .02), L.INK); hand1.geometry.translate(0, .08, 0); hand1.position.z = .04; clk.add(hand1); var hand2 = mesh(new THREE.BoxGeometry(.015, .2, .02), L.INK); hand2.geometry.translate(0, .1, 0); hand2.position.z = .045; clk.add(hand2);
+    var ct = L.CT(256, 256); ct.g.fillStyle = "#fff"; ct.g.fillRect(0, 0, 256, 256); ct.g.fillStyle = "#FF006E"; ct.g.fillRect(0, 0, 256, 64); ct.g.strokeStyle = "#14213D"; ct.g.lineWidth = 3;
+    for (var i = 0; i < 12; i++) { var x = 22 + (i % 4) * 56, y = 80 + Math.floor(i / 4) * 56; ct.g.strokeRect(x, y, 46, 46); if (i == 5 || i == 6) { ct.g.lineWidth = 8; ct.g.strokeStyle = "#FB5607"; ct.g.beginPath(); ct.g.moveTo(x + 8, y + 8); ct.g.lineTo(x + 38, y + 38); ct.g.moveTo(x + 38, y + 8); ct.g.lineTo(x + 8, y + 38); ct.g.stroke(); ct.g.lineWidth = 3; ct.g.strokeStyle = "#14213D"; } } ct.t.needsUpdate = true;
+    cal.add(mesh(new THREE.BoxGeometry(.5, .5, .04), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .8, 0, { map: ct.t }), M(0xffffff)]));
+    var pieces = []; for (var i = 0; i < 12; i++) { var pc = mesh(new THREE.BoxGeometry(.4, .3, .04), M(i % 3 ? 0xFFFFFF : 0x06D6A0, .6)); pc.position.set(-.6 + (i % 4) * .4, 2.5 - Math.floor(i / 4) * .3, -1.2); board.add(pc); pieces.push([pc, pc.position.clone()]); }
+    SC.reasons = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(0, 0, 0); C.root.rotation.y = 0; L.pose(C, { t: t, sad: .35 + .4 * sm(t, n(12.5), n(13.2)) });
+      var it = [[lap, n(8.7), -.72, 1.6], [clk, n(10.05), .72, 1.65], [cal, n(11.35), -.62, .6]]; it.forEach(function (o, i) { var k = pop(o[0] === lap ? t : t, o[1]); o[0].scale.setScalar(Math.max(.001, k * (o[0] === lap ? 1.4 : 1))); o[0].visible = k > 0; o[0].position.set(o[2] + .05 * Math.sin(t + i), o[3] + .06 * Math.sin(t * 1.3 + i), .5); o[0].rotation.y = .3 * Math.sin(t * .7 + i); });
+      hand1.rotation.z = -t * 6; hand2.rotation.z = -t * 1.2;
+      pieces.forEach(function (p, i) { var dt = Math.max(0, t - n(12.75) - (i % 5) * .04); p[0].position.set(p[1].x + (i % 2 ? .3 : -.3) * dt, p[1].y - 4.9 * dt * dt, p[1].z + dt * .4); p[0].rotation.set(dt * 3 * (i % 2 ? 1 : -1), dt * 2, dt * 4); p[0].visible = p[0].position.y > -2; });
+      L.look(c, V(.2, 1.6, 6.0), V(0, 1.45, 0), 34); A.lap = L.proj(c, V(-.72, 1.3, .5)); A.clk = L.proj(c, V(.72, 1.35, .5)); A.cal = L.proj(c, V(-.62, .27, .5)); A.head = L.proj(c, V(0, 2.0, 0)); } }; })();
+
+  // ===== the same hole three times; a subscription renews
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 2.6 }), c = L.cam(34), hs = holeSet(S); hs.gs.forEach(function (g) { g.material.opacity = .45; });
+    SC.hole = { S: S, c: c, u: function (t, A) { put(S); var t0 = n(15.0), per = .85, k = t - t0, i = Math.floor(Math.max(0, k) / per), ph = Math.max(0, k) - i * per;
+      if (k < 0 || i > 2) { C.root.position.set(-1.6, 0, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, sad: .2 }); if (i > 2) { C.root.position.set(-1.4, 0, .1); C.root.rotation.y = .4; L.pose(C, { t: t, shake: [sm(t, n(17.9), n(18.1)), t - n(17.9)] }); } }
+      else { var x = -1.6 + 2.4 * Math.min(ph, .55) / .55 * .62, fall = Math.max(0, ph - .5); C.root.position.set(x, -9 * fall * fall, 0); C.root.rotation.y = Math.PI / 2; L.pose(C, { t: t, walk: [1, ph * 2] }); C.root.visible = C.root.position.y > -1.8; }
+      L.look(c, V(.5, 2.6, 4.4), V(-.2, .2, 0), 34); A.cnt = Math.min(3, Math.max(0, Math.floor((k + .5) / per))); A.holeP = L.proj(c, V(0, .2, 0)); } }; })();
+
+  // ===== you know the reason; a place to see it coming (road, sign, hole ahead)
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: .01 }), c = L.cam(36), road = mesh(new THREE.BoxGeometry(1.4, .02, 14), M(0x2B3A55, .9)); road.position.set(0, .01, -5); S.add(road);
+    for (var i = 0; i < 12; i++) { var d = mesh(new THREE.BoxGeometry(.06, .025, .4), M(0xFFFFFF, .6), false); d.position.set(0, .02, 1 - i * 1); S.add(d); }
+    var hs = holeSet(S); hs.h.position.set(0, 0, -6); var sg = L.sign(); sg.position.set(.95, 0, -4.2); S.add(sg); var cl2 = L.cloud(.55); S.add(cl2);
+    SC.see = { S: S, c: c, u: function (t, A) { put(S); var w = Math.max(0, t - n(23.0)); C.root.position.set(0, 0, -.2 - .45 * w); C.root.rotation.y = Math.PI; L.pose(C, { t: t, walk: w > 0 ? [1, w * .9] : null });
+      var ck = pop(t, n(20.6), .5); cl2.scale.setScalar(Math.max(.001, ck * .55)); cl2.visible = ck > 0 && t < n(23.4); cl2.position.copy(C.root.position).add(V(.45, 2.3, 0));
+      var sk = pop(t, n(24.55)); sg.scale.setScalar(Math.max(.001, sk)); sg.visible = sk > 0; sg.rotation.y = -.4 + .05 * Math.sin(t * 3);
+      L.look(c, V(.8, 2.4, 3.2 - .6 * sm(t, n(23), n(26))), V(0, .6, -3.5), 36); A.cloud = L.proj(c, cl2.position); A.sign = L.proj(c, V(.95, 1.9, -4.2)); A.hole = L.proj(c, V(0, .1, -6)); } }; })();
+
+  // ===== get the plan out of your head; mood changes the head-plan, paper stays
+  (function () { var S = L.stage({ bg: 0x3683FA, disk: 2.0 }), c = L.cam(34), cl2 = L.cloud(.75); S.add(cl2); var pt = L.CT(600, 800), paper = mesh(new THREE.BoxGeometry(.75, 1.0, .02), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .85, 0, { map: pt.t }), M(0xffffff)]); S.add(paper);
+    var q = pt.g; q.fillStyle = "#fff"; q.fillRect(0, 0, 600, 800); q.fillStyle = "#14213D"; q.font = L.F(52); q.textAlign = "center"; q.fillText("MY PLAN", 300, 110); q.textAlign = "left"; q.font = L.F(38, 700); ["1. Walk 10 min", "2. Run 1 min x 5", "3. Run 2 min x 5", "4. Run 5K"].forEach(function (l, i) { q.fillText(l, 70, 230 + i * 120); }); pt.t.needsUpdate = true;
+    var sun = mesh(new THREE.SphereGeometry(.14, 24, 16), M(0xFFBE0B, .4, 0, { emissive: 0xFFBE0B, emissiveIntensity: .6 })), rain = L.cloud(.25); S.add(sun, rain); rain.children.forEach(function (m) { m.material = M(0x6b7a90, .8); });
+    SC.out = { S: S, c: c, u: function (t, A) { put(S); C.root.position.set(-.45, 0, 0); C.root.rotation.y = .4; L.pose(C, { t: t });
+      var cp = V(-.55, 2.5, .1); cl2.position.copy(cp); cl2.scale.setScalar(.75 * Math.max(.001, pop(t, n(25.9), .5)));
+      var fly = eio(seg(t, n(27.6), n(28.9))), ps = cp.clone().lerp(V(.42, 1.3, .35), fly); paper.position.copy(ps); paper.rotation.set(0, lerp(0, -.35, fly), lerp(.8, 0, fly) + (1 - fly) * t * 4); paper.scale.setScalar(lerp(.2, 1, fly)); paper.visible = t > n(27.55);
+      var mood = t > n(29.8) && t < n(32.2), mk = Math.floor((t - n(29.8)) * 2) % 2; sun.visible = mood && mk == 0; rain.visible = mood && mk == 1; sun.position.copy(cp).add(V(.45, .35, .2)); rain.position.copy(cp).add(V(.45, .35, .2)); cl2.rotation.z = mood ? .12 * Math.sin(t * 9) : 0;
+      if (t > n(32.2)) paper.rotation.y = -.35 + .02 * Math.sin(t);
+      L.look(c, V(.1, 1.75, 5.8), V(0, 1.6, 0), 34); A.cloud = L.proj(c, cp); A.paper = L.proj(c, V(.42, .65, .35)); } }; })();
+
+  // ===== write it down: goal, small steps, daily marks
+  (function () { var S = L.stage({ bg: 0x3A86FF, disk: .01, shadow: 2 }), c = L.cam(38), wt = L.CT(512, 512), q = wt.g; q.fillStyle = "#9C6B3C"; q.fillRect(0, 0, 512, 512); for (var i = 0; i < 6; i++) { q.fillStyle = i % 2 ? "#8F6234" : "#A57242"; q.fillRect(0, i * 85, 512, 83); } wt.t.needsUpdate = true;
+    var top = mesh(new THREE.BoxGeometry(3, .08, 2.2), M(0xffffff, .7, 0, { map: wt.t })); top.position.y = -.04; S.add(top); var pt = L.CT(800, 1060), paper = mesh(new THREE.PlaneGeometry(.8, 1.06), M(0xffffff, .9, 0, { map: pt.t }), false); paper.rotation.set(-Math.PI / 2, 0, .03); paper.position.y = .002; S.add(paper);
+    var mug = mesh(new THREE.CylinderGeometry(.11, .1, .22, 32), M(0xFF006E, .45)); mug.position.set(.62, .11, -.35); S.add(mug);
+    SC.write = { S: S, c: c, u: function (t, A) { var g = pt.g; g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, 800, 1060); g.textAlign = "left";
+      function typed(s, x, y, t0, sz, col) { var nc = Math.floor(s.length * seg(t, t0, t0 + s.length * .035)); g.fillStyle = col || "#14213D"; g.font = L.F(sz || 44); g.fillText(s.slice(0, nc), x, y); }
+      typed("GOAL: RUN 5K", 70, 140, n(34.5), 58); ["Walk 10 min", "Run 1 min x 5", "Run 2 min x 5"].forEach(function (s, i) { typed("• " + s, 90, 260 + i * 80, n(35.9) + i * .45, 40, "#3a4a66"); });
+      g.fillStyle = "#7D8DA0"; g.font = L.F(30); if (t > n(38.5)) g.fillText("EVERY DAY", 70, 560);
+      for (var i = 0; i < 7; i++) { var x = 70 + i * 96, y = 600, k = seg(t, n(39.3) + i * .18, n(39.42) + i * .18); g.strokeStyle = "#14213D"; g.lineWidth = 5; L.rrect(g, x, y, 80, 80, 14); if (t > n(38.6)) g.stroke();
+        if (k > 0) { if (i == 4) { g.fillStyle = "#C7CED8"; L.rrect(g, x, y, 80, 80, 14); g.fill(); g.fillStyle = "#14213D"; g.font = L.F(18); g.textAlign = "center"; g.fillText("WAIT", x + 40, y + 48); g.textAlign = "left"; }
+          else { g.strokeStyle = "#06B888"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(x + 18, y + 42); g.lineTo(x + 34, y + 58); g.lineTo(lerp(x + 34, x + 64, k), lerp(y + 58, y + 22, k)); g.stroke(); } } }
+      pt.t.needsUpdate = true; L.look(c, V(.06, 1.85, .95), V(0, 0, -.08), 38); A.paper = L.proj(c, V(0, 0, .6)); } }; })();
+
+  // ===== two weeks: the same days keep saying "later"
+  (function () { var S = L.stage({ bg: 0x3F8BFF, disk: 2.4 }), c = L.cam(36), tiles = [], days = "MTWTFSS";
+    for (var w = 0; w < 2; w++) for (var d = 0; d < 7; d++) { var later = d == 3 || d == 4, tx = L.CT(200, 200), q = tx.g; q.fillStyle = later ? "#C7CED8" : "#06D6A0"; q.fillRect(0, 0, 200, 200); q.fillStyle = later ? "#14213D" : "#FFFFFF"; q.textAlign = "center"; q.font = L.F(later ? 40 : 70); q.fillText(later ? "LATER" : days[d], 100, later ? 115 : 125); tx.t.needsUpdate = true;
+      var m = mesh(new THREE.BoxGeometry(.24, .24, .06), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .7, 0, { map: tx.t }), M(0xffffff)]); m.position.set(-.84 + d * .28, 2.05 - w * .36, 0); S.add(m); tiles.push({ m: m, later: later, i: w * 7 + d }); }
+    var ring = mesh(new THREE.TorusGeometry(.62, .03, 10, 64), M(0xFB5607, .4, 0, { emissive: 0xFB5607, emissiveIntensity: .5 })); ring.scale.set(.85, 1.15, 1); ring.position.set(-.84 + 3.5 * .28, 1.87, .08); ring.scale.set(.5, .75, 1); S.add(ring);
+    var fixT = L.CT(200, 200); fixT.g.fillStyle = "#06D6A0"; fixT.g.fillRect(0, 0, 200, 200); fixT.g.fillStyle = "#fff"; fixT.g.font = L.F(70); fixT.g.textAlign = "center"; fixT.g.fillText("T", 100, 125); fixT.t.needsUpdate = true;
+    SC.weeks = { S: S, c: c, u: function (t, A) { tiles.forEach(function (o) { var k = pop(t, n(43.6) + o.i * .06, .3); o.m.scale.setScalar(Math.max(.001, k)); o.m.visible = k > 0; o.m.rotation.y = 0; o.m.position.z = o.later ? .12 * sm(t, n(47.3), n(47.7)) : 0; });
+      var fk = sm(t, n(51.6), n(52.0)); var last = tiles[10]; if (fk > 0) { last.m.rotation.y = Math.PI * 2 * fk; if (fk > .5) last.m.material[4].map = fixT.t; }
+      var rk = sm(t, n(48.4), n(48.9)); ring.visible = rk > 0; ring.scale.set(.5 * rk + .001, .75 * rk + .001, 1); ring.rotation.z = t * .5;
+      L.look(c, V(.1, 1.9, 6.0), V(0, 1.85, 0), 36); A.w1 = L.proj(c, V(-.6, 2.32, 0)); A.w2 = L.proj(c, V(-.6, 1.48, 0)); A.ring = L.proj(c, V(-.93 + 3.5 * .31, 1.3, 0)); } }; })();
+
+  // ===== the app
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), P = L.phone(); S.add(P.g);
+    SC.app = { S: S, c: c, u: function (t, A) { L.appUI(P.st, function (g) {
+        var k1 = seg(t, n(54.4), n(54.8)), k2 = seg(t, n(55.3), n(55.7)), k3 = seg(t, n(56.6), n(57.0)); g.textAlign = "left";
+        if (k1 > 0) { g.globalAlpha = k1; g.fillStyle = "#fff"; g.strokeStyle = "#14213D"; g.lineWidth = 5; L.rrect(g, 40, 190, 490, 160, 26); g.fill(); g.stroke(); g.fillStyle = "#7D8DA0"; g.font = L.F(26); g.fillText("YOUR PLAN", 72, 240); g.fillStyle = "#14213D"; g.font = L.F(40); g.fillText("Run 5K by March", 72, 305); g.globalAlpha = 1; }
+        if (k2 > 0) ["Walk 10 min", "Run 1 min x 5"].forEach(function (r, i) { var y = 390 + i * 150; g.globalAlpha = k2; g.fillStyle = "#fff"; g.strokeStyle = "#14213D"; g.lineWidth = 4; L.rrect(g, 40, y, 490, 125, 24); g.fill(); g.stroke(); g.fillStyle = "#14213D"; g.font = L.F(32); g.fillText(r, 70, y + 50);
+          g.fillStyle = "#14213D"; L.rrect(g, 70, y + 70, 130, 40, 20); g.fill(); g.fillStyle = "#fff"; g.font = L.F(22); g.textAlign = "center"; g.fillText("TODAY", 135, y + 97); g.strokeStyle = "#14213D"; g.lineWidth = 3; L.rrect(g, 215, y + 70, 160, 40, 20); g.stroke(); g.fillStyle = "#14213D"; g.fillText("LET IT WAIT", 295, y + 97); g.textAlign = "left"; g.globalAlpha = 1; });
+        if (k3 > 0) { g.globalAlpha = k3; g.fillStyle = "#7D8DA0"; g.font = L.F(26); g.textAlign = "center"; g.fillText("YOUR PATTERN", 285, 760); for (var i = 0; i < 14; i++) { var x = 60 + (i % 7) * 66, y = 790 + Math.floor(i / 7) * 66, lat = i % 7 == 3 || i % 7 == 4; g.fillStyle = lat ? "#C7CED8" : "#06D6A0"; L.rrect(g, x, y, 56, 56, 12); g.fill(); } g.globalAlpha = 1; } });
+      var up = eout(seg(t, n(52.4), n(53.2))); P.g.position.set(0, lerp(-2.2, 1.8, up) + .03 * Math.sin(t * 1.4), 0); P.g.rotation.set(lerp(.6, -.05, up), lerp(-.9, -.14, up) + .05 * Math.sin(t * .6), 0);
+      L.look(c, V(.25, 1.95, 3.9 - .4 * sm(t, n(52.3), n(59))), V(0, 1.8, 0), 34); } }; })();
+  // ===== CTA backdrop
+  (function () { var S = L.stage({ bg: L.BLUE, disk: 1.6 }), c = L.cam(34), ring = mesh(new THREE.TorusGeometry(1.3, .045, 12, 128), M(0xFFBE0B, .35, 0, { emissive: 0xFFBE0B, emissiveIntensity: .5 })); ring.position.set(0, 2.0, -1); S.add(ring);
+    SC.cta = { S: S, c: c, u: function (t, A) { ring.rotation.set(.4 + .1 * Math.sin(t * .5), t * .3, 0); L.look(c, V(0, 1.9, 6), V(0, 1.9, 0), 34); } }; })();
+};
+
+window.REEL = {
+  hookLines: ["THIS HACK MAKES SURE", "YOU DON'T FAIL", "*THE SAME WAY TWICE.*"], hookSize: 72, HITT: HITT, P0: P0,
+  blur: function (t) { return (t < RAMP1 + .05 && t < HK) || (t > HITT - .2 && t < HITT + .1) ? 5 : 1; },
+  zoomBlur: function (t) { return Math.sin(Math.PI * Math.max(0, Math.min(1, (t - RAMP0) / (RAMP1 - RAMP0)))); },
+  hookOverlay: function (t, A, a) { var U = window.U; if (A.g3 && t > 1.6) U.popChip("FALL #3 HERE", A.g3, t, 1.7, 36, false, 0, -150); },
+  payOverlay: function (p, A) { },
+  capHide: [[n(40.7), n(42.9)]],
+  cta: { t0: n(59.26), t1: n(59.6), line1: "", line2: "" },
+  SC: [[HK, n(3.95), "one", 0], [n(3.6), n(14.6), "reasons", 1], [n(14.25), n(20.3), "hole", 1], [n(19.95), n(26.1), "see", 1], [n(25.75), n(34.2), "out", 1], [n(33.85), n(43.1), "write", 1],
+    [n(42.75), n(52.5), "weeks", 1], [n(52.15), n(59.3), "app", 1], [n(58.95), P0, "cta", 1]],
+  OV: {
+    one: function (t, A) { window.U.popChip("THE HACK", A.bulb, t, n(.7), 42, true, 0, -110); },
+    reasons: function (t, A) { var U = window.U; U.popChip("BE HONEST", [540, 380], t, n(1.25), 40, true); U.popChip("WORK GOT BUSY", A.lap, t, n(8.75), 34, false, 0, 120); U.popChip("IT GOT BORING", A.clk, t, n(10.1), 34, false, 0, 120); U.popChip("MISSED 2 DAYS", A.cal, t, n(11.4), 34, false, 0, 110);
+      U.popChip("“IT'S RUINED.”", A.head, t, n(12.9), 40, false, 0, -70); },
+    hole: function (t, A) { var U = window.U, X = U.X; if (A.cnt > 0) U.popChip("FALL #" + A.cnt, [540, 400], t, n(15.0) + (A.cnt - 1) * .85 + .45, 46, true);
+      var k = U.pop(t, n(18.25)); if (k > 0) { X.save(); U.scaleAt(540, 860, U.cl(k, 0, 1.1)); X.globalAlpha = U.cl(k, 0, 1); X.shadowColor = "rgba(0,0,0,.35)"; X.shadowBlur = 30; U.rr(170, 730, 740, 270, 36); X.fillStyle = "#fff"; X.fill(); X.shadowColor = "transparent";
+        U.text("SUBSCRIPTION RENEWED", 540, 800, 44, U.INK, 800); U.text("Same Hole · Monthly plan", 540, 868, 38, "#7D8DA0", 700); U.rr(380, 912, 320, 60, 30); X.fillStyle = "#FB5607"; X.fill(); U.text("AUTO-RENEW ON", 540, 943, 30, "#fff", 800); X.restore(); } },
+    see: function (t, A) { var U = window.U; if (t < n(23.4)) U.text("REASON", A.cloud[0], A.cloud[1], 40, U.INK, 800, "center", U.sm(t, n(21.5), n(21.8))); U.popChip("HOLE AHEAD", A.sign, t, n(24.6), 38, false, 0, -70); U.popChip("SEE IT COMING", [540, 420], t, n(24.9), 44, true); },
+    out: function (t, A) { var U = window.U; U.popChip("GET IT OUT OF YOUR HEAD", [540, 380], t, n(26.6), 40, true); U.popChip("CHANGES WITH MOOD", A.cloud, t, n(30.1), 32, false, n(32.0), -170); U.popChip("STAYS THE SAME", A.paper, t, n(32.6), 34, true, 0, 120); },
+    write: function (t, A) { window.U.band(t, n(40.7), [["DID I DO IT TODAY,", n(40.8)], ["OR LET IT WAIT?", n(41.8)]], [["TODAY", n(41.3)], ["LET IT WAIT", n(42.3), 44]]); },
+    weeks: function (t, A) { var U = window.U; U.popChip("WEEK 1", A.w1, t, n(43.8), 30, false, 0, -30); U.popChip("WEEK 2", A.w2, t, n(44.2), 30, false, 0, 30); U.popChip("WHERE YOU SAY LATER", A.ring, t, n(47.4), 38, false, 0, 40);
+      U.popChip("YOUR OLD FAILURE, EARLY", [540, 420], t, n(48.6), 38, true); U.popChip("FIXED", [540, 1260], t, n(51.9), 40, true); }
+  }
+};
+})();
+</script>
+<script src="../choices-series/engine/lib3d.js"></script>
+<script src="../choices-series/engine/film-base.js"></script>
+</body></html>

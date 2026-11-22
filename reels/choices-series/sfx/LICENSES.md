@@ -1,0 +1,27 @@
+- stonehit.mp3: "Tiny Hammer on Stone" by freesound_community (not used)
+- rockbreak.mp3: "Rock destroy" by freesound_community
+- rocksmall.mp3: "Small Rock Break" by LordSonny
+- heartbeat.mp3: "Thudding Heartbeat" by DRAGON-STUDIO
+- impact.mp3: "Cinematic Impact Boom 05" by Universfield
+- drone.mp3: "DEEP BASS RUMBLE DRONE" by MIGHTUSER
+- guitar.mp3: "Guitar in D" by freesound_community
+- guitarbad.mp3: "guitar pluck" by freesound_community
+- check.mp3: "pencil_check_mark_1" by freesound_community
+- slowwhoosh.mp3: "Whoosh Radio Slow Pass" by SoundReality
+- heavyswing.mp3: "Heavy greatsword slash in the air (2)" by Yodguard
+- boulder.mp3: "Boulder Impact" by DRAGON-STUDIO
+- rocksmash.mp3: "Rock Smash" by freesound_community
+- debris.mp3: "Cinematic Debris Impact Transition SFX" by Liecio
+- subdrop.mp3: "Deep Sub Drop" by DRAGON-STUDIO
+- subboom.mp3: "Deep Sub Boom" by ZenoWaves
+- kick.mp3: "Low Thumpy Kick Reverb Hit" by Black_Kumizhi
+- steps.mp3: "Footsteps on Wooden Floor" by freesound_community
+- popper.mp3: "Party popper - light pop" (Pixabay)
+- cardflip.mp3: "flipCard" by freesound_community
+- stamp.mp3: "traditional stamp" by freesound_community
+- slowclap.mp3: "Slow Clapping" by freesound_community
+- rip.mp3: "Paper Rip Fast" by TanwerAman
+- rustle.mp3: "heavy cloth rustle" by freesound_community
+- woodthud.mp3: "Wooden Thud (Mono)" by freesound_community
+- objfall.mp3: "Object Falling" by Universfield
+- bubble.mp3: "Bubble Pop 06" by Universfield
