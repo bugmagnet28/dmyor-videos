@@ -9,14 +9,13 @@ html,body{margin:0;background:#E8743B;overflow:hidden}canvas{display:block;width
 <canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
 <script>
 // Peter, episode 1 (draft). 100 million people laugh at Peter; the camera pulls out until they are dots.
-var TL = { hk: 0, total: 34.5 };
-var VO = [[0.6, 2.35, "This is Peter."], [2.7, 5.9, "Peter wants to grow. Stronger. Braver. Better."], [6.3, 9.6, "But the moment he started, people started laughing."],
-  [10.4, 13.2, "Now Peter is nervous. And scared."], [13.8, 17.2, "Because 100 million people are laughing at him."], [24.2, 26.55, "Every like stops one of them."], [27.4, 29.9, "Every comment stops five."], [30.6, 33.0, ""]];
-var LAUGH0 = 8.6, Z0 = 9.2, Z1 = 19.5, ZIN0 = 21.0, ZIN1 = 23.6, END0 = 30.4, HELP0 = 31.2;
-var AZD = .35, VIC1 = { hl: 24.6, go: 25.8 }, VIC5 = [0, 1, 2, 3, 4].map(function (j) { return { hl: 27.9 + j * .07, go: 29.0 + j * .13 }; });
-window.ANIMS = ["excited", "look_around", "sad_idle", "defeated"]; window.NCHARS = 1; window.CHARS = ["hoodie-teen"];
+var TL = { hk: 0, total: 69.0 };
+var LAUGH0 = 22.5, Z0 = 31.9, Z1 = 37.6, ZIN0 = 44.2, ZIN1 = 46.3, END0 = 61.15, HELP0 = 63.4, TOT = 69.0;
+var AZD = .35, VIC1 = { hl: 49.1, go: 51.5 }, VIC5 = [0, 1, 2, 3, 4].map(function (j) { return { hl: 53.5 + j * .07, go: 54.84 + j * .13 }; });
+window.ANIMS = ["wave", "shrug", "stretch", "look_around", "excited", "cheer", "victory", "sad_idle", "defeated", "point", "dismiss", "clap"]; window.NCHARS = 1; window.CHARS = ["hoodie-teen"];
 window.ANIMDIR = "../../reels/choices-series/anims/"; window.CHARDIR = "../../reels/choices-series/chars/";
 </script>
+<script src="captions.js"></script>
 <script src="../../node_modules/three/build/three.min.js"></script>
 <script src="../../reels/choices-series/engine/gltfloader.js"></script><script src="../../reels/choices-series/engine/xbot.js"></script><script src="../../reels/choices-series/engine/michelle.js"></script>
 <script>
@@ -71,7 +70,7 @@ window.SCENES = function (L, chars, SC) {
   var bodies = IM(bodyG, function (p) { return p.shirt; }), legs = IM(legG, function () { return 0x23283B; }), heads = IM(headG, function (p) { return p.skin; }), arms = IM(armG, function (p) { return p.skin; });
   var O = new THREE.Object3D(), Z = new THREE.Matrix4().makeScale(0, 0, 0);
   function crowd(t) { var vis = t > LAUGH0 - .1;
-    for (var i = 0; i < N; i++) { var p = P[i], app = (p.late ? 12.0 + p.d * .08 : LAUGH0 + Math.min(1.6, (p.d - 1.4) * .045)) + hash(i * .3) * .15, k = vis ? L.pop(t, app, .3) : 0;
+    for (var i = 0; i < N; i++) { var p = P[i], app = (p.late ? (Z0 + 1.2) + p.d * .08 : LAUGH0 + Math.min(1.6, (p.d - 1.4) * .045)) + hash(i * .3) * .15, k = vis ? L.pop(t, app, .3) : 0;
       if (k <= 0) { bodies.setMatrixAt(i, Z); legs.setMatrixAt(i, Z); heads.setMatrixAt(i, Z); arms.setMatrixAt(i, Z); continue; }
       if (p.vic) { var st = vstate(p.vic, t); if (st.gone >= 1) { bodies.setMatrixAt(i, Z); legs.setMatrixAt(i, Z); heads.setMatrixAt(i, Z); arms.setMatrixAt(i, Z); continue; }
         k *= (1 - L.eout(st.gone)) * (1 + .08 * st.hl * Math.sin(t * 18)); }
@@ -85,14 +84,22 @@ window.SCENES = function (L, chars, SC) {
 
   SC.main = { S: S, c: c, u: function (t, A) {
     // Peter: idle, excited (wants to grow), walks forward (he started), nervous look-around, then shrinks into himself
-    var wk = seg(t, 6.3, 8.4), walking = t > 6.3 && t < 8.6; C.root.position.set(0, 0, lerp(-.9, 0, wk)); C.root.rotation.y = 0; C.root.scale.set(.9, 1, .9);
-    L.pose(C, { t: t, walk: walking ? [1, (t - 6.3) * 1.05] : null, sad: t > 11 ? .5 : 0,
-      act: L.actAt(t, [["excited", 2.6, 6.3], ["look_around", 8.7, 11.4], ["sad_idle", 11.2, 15.5], ["defeated", 15.3, 30.8], ["look_around", 30.5, 35, .8]]) });
+    var WALK0 = 18.5, WALK1 = 20.3, wk = seg(t, WALK0, WALK1), walking = t > WALK0 && t < WALK1 + .1, q = L.eio(seg(t, ZIN0, ZIN1));
+    // cartoon squash and stretch: thin on "skinny", swells on "grow" with a wobble
+    var thin = Math.sin(Math.PI * seg(t, 4.0, 4.9)), gr = Math.sin(Math.PI * seg(t, 11.0, 11.9)), wob = t > 11.9 ? .05 * Math.sin((t - 11.9) * 28) * Math.exp(-(t - 11.9) * 5) : 0;
+    var sx = .9 * (1 - .4 * thin) * (1 + .14 * gr - wob), sy = (1 + .08 * thin) * (1 + .14 * gr + wob);
+    C.root.position.set(0, 0, lerp(-.9, 0, wk)); C.root.scale.set(sx, sy, sx);
+    L.pose(C, { t: t, walk: walking ? [1, (t - WALK0) * 1.05] : null, sad: t > 26.5 && t < 45.4 ? .5 : 0,
+      act: L.actAt(t, [["wave", 0, 1.5], ["shrug", 1.4, 3.8], ["stretch", 3.8, 5.7], ["look_around", 5.6, 8.3, .9], ["excited", 9.2, 11.7], ["cheer", 11.6, 13.7], ["victory", 13.6, 16.3],
+        ["look_around", 22.7, 26.6], ["sad_idle", 26.5, 29.8], ["defeated", 29.6, 45.6], ["excited", 45.4, 48.7], ["point", 48.6, 51.4], ["dismiss", 51.3, 53.3], ["clap", 54.7, 56.1],
+        ["victory", 55.9, 58.5], ["shrug", 58.4, 60.9], ["cheer", 61.0, 64.3], ["victory", 64.2, 70]]) });
     crowd(t);
-    // camera: close on Peter, then pull out exponentially until the crowd is dots
-    var k = sm(t, Z0, Z1), kk = k * k * (3 - 2 * k), dist = 4.2 * Math.pow(70, kk), el = L.rad(lerp(9, 52, Math.pow(k, .7))), az = L.rad(lerp(8, -20, k));
-    var tgt = V(0, lerp(1.05, 0, Math.min(1, k * 3)), lerp(t < 9 ? lerp(-.9, 0, wk) : 0, 0, k)); if (t < 9) tgt.z = C.root.position.z;
-    var q = L.eio(seg(t, ZIN0, ZIN1)); if (q > 0) { var dn = 8.6; dist = Math.exp(lerp(Math.log(dist), Math.log(dn), q)); el = L.rad(lerp(52, 44, q)); az = lerp(az, AZD + L.rad(8) * seg(t, ZIN1, 34.5), q); tgt = tgt.clone().lerp(V(-.2, .55, -1.25), q); }
+    // camera: gentle push on Peter, exponential pull-out over the crowd, dive back in, then closer for the ending
+    var k = sm(t, Z0, Z1), kk = k * k * (3 - 2 * k), dc = 4.2 - .7 * sm(t, 0, 16) + .7 * sm(t, 16, 21), dist = dc * Math.pow(70, kk), el = L.rad(lerp(9, 52, Math.pow(k, .7))), az = L.rad(lerp(8 + 5 * Math.sin(t * .22), -20, k));
+    var tgt = V(0, lerp(1.05, 0, Math.min(1, k * 3)), C.root.position.z * (1 - k));
+    if (q > 0) { dist = Math.exp(lerp(Math.log(dist), Math.log(6.4), q)); el = L.rad(lerp(52, 42, q)); az = lerp(az, AZD + L.rad(8) * seg(t, ZIN1, TOT), q); tgt = tgt.clone().lerp(V(-.15, .75, -.9), q); }
+    var fin = L.eio(seg(t, 57.4, 60.0)); if (fin > 0) { dist = lerp(dist, 5.0, fin); el = lerp(el, L.rad(30), fin); az = lerp(az, AZD + Math.PI + .1, fin); tgt = tgt.clone().lerp(V(0, 1.55, 0), fin); }
+    C.root.rotation.y = q * az;
     var pos = V(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist);
     c.near = Math.max(.05, dist * .02); c.far = dist * 60 + 200; c.updateProjectionMatrix(); L.look(c, pos, tgt, 34);
     S.fog.near = dist * 3; S.fog.far = dist * 11; farMat.opacity = sm(t, Z0 + .6, Z0 + 2.6); spot.material.opacity = .35 + .4 * k;
@@ -125,13 +132,14 @@ function bubble(x, y, s) { X.save(); X.translate(x, y); X.scale(s / 100, s / 100
   X.fillStyle = INK; [-18, 0, 18].forEach(function (d) { X.beginPath(); X.arc(d, -6, 5.5, 0, 7); X.fill(); }); X.restore(); }
 function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
 
-function counter(t) { var a = sm(t, LAUGH0, LAUGH0 + .3); if (a <= 0) return; var k = seg(t, LAUGH0 + .2, 16.6), v = k <= 0 ? 0 : Math.pow(10, 8 * Math.pow(k, .85)); if (k >= 1) { v = 1e8; if (t > VIC1.go + .2) v -= 1; VIC5.forEach(function (q) { if (t > q.go + .2) v -= 1; }); }
-  var y = 250, pk = pop(t, LAUGH0, .35), done = pop(t, 16.6, .4); X.save(); scaleAt(540, y, cl(pk, 0, 1.15) * (1 + .08 * (done > 0 && done < 1 ? Math.sin(done * Math.PI) : 0))); X.globalAlpha = a;
+function counter(t) { var a = sm(t, LAUGH0, LAUGH0 + .3); if (a <= 0) return; var v; if (t < Z0) v = 2400 * Math.pow(seg(t, LAUGH0 + .2, Z0), 1.4); else { var kc = seg(t, Z0, Z1 - .1); v = Math.pow(10, Math.log10(2400) + (8 - Math.log10(2400)) * Math.pow(kc, 1.6)); }
+  if (t >= Z1 - .1) { v = 1e8; if (t > VIC1.go + .2) v -= 1; VIC5.forEach(function (q) { if (t > q.go + .2) v -= 1; }); }
+  var y = 250, pk = pop(t, LAUGH0, .35), done = pop(t, Z1 - .1, .4); X.save(); scaleAt(540, y, cl(pk, 0, 1.15) * (1 + .08 * (done > 0 && done < 1 ? Math.sin(done * Math.PI) : 0))); X.globalAlpha = a;
   X.shadowColor = "rgba(0,0,0,.35)"; X.shadowBlur = 30; rr(70, y - 110, 940, 220, 44); X.fillStyle = "#FFFFFF"; X.fill(); X.shadowColor = "transparent"; X.lineWidth = 7; X.strokeStyle = INK; X.stroke(); X.restore();
   if (pk <= 0) return; X.save(); scaleAt(540, y, cl(pk, 0, 1.15)); laughFace(170, y - 18, 58, t); text(fmt(v), 590, y - 30, 104, INK, "center", a); text("PEOPLE LAUGHING AT PETER", 590, y + 62, 40, RED, "center", a); X.restore();
   [[VIC1.go + .2, "-1"], [VIC5[4].go + .2, "-5"]].forEach(function (d) { var f = seg(t, d[0], d[0] + 1.2); if (f <= 0 || f >= 1) return; text(d[1], 540, y + 190 - 60 * f, 96, RED, "center", 1 - f, true); }); }
 
-function pin(t, A) { var a = sm(t, 11.2, 12.2) * (1 - sm(t, ZIN0, ZIN0 + .5)); if (a <= 0 || !A.peter) return; var x = A.feet[0], y = Math.min(A.peter[1], A.feet[1] - 30), b = 8 * Math.sin(t * 5);
+function pin(t, A) { var a = sm(t, Z0 + 1.6, Z0 + 2.6) * (1 - sm(t, ZIN0, ZIN0 + .5)); if (a <= 0 || !A.peter) return; var x = A.feet[0], y = Math.min(A.peter[1], A.feet[1] - 30), b = 8 * Math.sin(t * 5);
   X.save(); X.globalAlpha = a; X.strokeStyle = YEL; X.lineWidth = 5; X.beginPath(); X.arc(A.feet[0], A.feet[1], 22 + 10 * Math.abs(Math.sin(t * 3)), 0, 7); X.stroke();
   X.translate(x, y - 40 + b); X.fillStyle = YEL; X.beginPath(); X.moveTo(-22, -46); X.lineTo(22, -46); X.lineTo(0, -10); X.closePath(); X.fill(); X.restore();
   X.save(); X.globalAlpha = a; X.font = font(48); var w = X.measureText("PETER").width + 56; rr(x - w / 2, y - 160 + b, w, 78, 39); X.fillStyle = YEL; X.fill(); X.lineWidth = 5; X.strokeStyle = INK; X.stroke(); X.restore(); text("PETER", x, y - 119 + b, 48, INK, "center", a); }
@@ -141,12 +149,12 @@ function vicIcons(t, A) { if (!A.v1) return; var e = [[VIC1, A.v1, 0]].concat(VI
     X.save(); X.globalAlpha = 1 - out; if (q[2] == 0) heart(p[0], y - 30, 170 * s); else bubble(p[0], y - 20, 120 * s); X.restore(); }); }
 function hookText(t) { var a = 1 - sm(t, LAUGH0 - .4, LAUGH0); if (a <= 0) return; tone("WHY ARE *100 MILLION*", 540, 210, 80, a); tone("PEOPLE LAUGHING", 540, 310, 80, a); tone("AT *PETER*?", 540, 410, 80, a); }
 
-function endCard(t) { var a = sm(t, END0, END0 + .5); if (a <= 0) return; X.save(); X.fillStyle = "rgba(20,25,50," + .35 * a + ")"; X.fillRect(0, 0, W, H); X.restore();
-  [[END0 + .2, 0], [END0 + .6, 1]].forEach(function (r, i) { var k = pop(t, r[0], .4); if (k <= 0) return; var y = 720 + i * 260; X.save(); scaleAt(540, y, cl(k, 0, 1.1)); X.globalAlpha = cl(k, 0, 1);
+function endCard(t) { var a = sm(t, END0, END0 + .5); if (a <= 0) return; X.save(); X.fillStyle = "rgba(20,25,50," + .12 * a + ")"; X.fillRect(0, 0, W, H); X.restore();
+  [[62.3, 0], [62.8, 1]].forEach(function (r, i) { var k = pop(t, r[0], .4); if (k <= 0) return; var y = 540 + i * 190; X.save(); scaleAt(540, y, .8 * cl(k, 0, 1.1)); X.globalAlpha = cl(k, 0, 1);
     rr(90, y - 105, 900, 210, 105); X.fillStyle = "#fff"; X.fill(); X.lineWidth = 7; X.strokeStyle = INK; X.stroke(); X.restore(); if (k < .2) return;
-    X.save(); scaleAt(540, y, cl(k, 0, 1.1)); if (i == 0) heart(205, y + 4, 150 * (1 + .08 * Math.sin(t * 7))); else bubble(205, y + 6, 135);
+    X.save(); scaleAt(540, y, .8 * cl(k, 0, 1.1)); if (i == 0) heart(205, y + 4, 150 * (1 + .08 * Math.sin(t * 7))); else bubble(205, y + 6, 135);
     text(i == 0 ? "1 LIKE" : "1 COMMENT", 320, y - 34, 70, INK, "left", 1); text(i == 0 ? "= 1 PERSON STOPS LAUGHING" : "= 5 PEOPLE STOP LAUGHING", 320, y + 42, 40, i == 0 ? RED : "#0A9B76", "left", 1); X.restore(); });
-  var h = pop(t, HELP0, .45); if (h > 0) { X.save(); scaleAt(540, 1300, cl(h, 0, 1.1)); tone("HELP *PETER*", 540, 1290, 120, cl(h, 0, 1)); tone("FOLLOW HIS DREAM", 540, 1420, 76, cl(h, 0, 1)); X.restore(); } }
+  var h = pop(t, HELP0, .45); if (h > 0) { X.save(); scaleAt(540, 1700, cl(h, 0, 1.1)); tone("HELP *PETER*", 540, 1670, 116, cl(h, 0, 1)); tone("FOLLOW HIS DREAM", 540, 1790, 72, cl(h, 0, 1)); X.restore(); } }
 
 function caption(t) { if (t > END0) return; for (var i = 0; i < VO.length; i++) { var s = VO[i]; if (!s[2] || t < s[0] || t > s[1] + .15) continue; var a = sm(t, s[0], s[0] + .12) * (1 - sm(t, s[1], s[1] + .15));
     X.font = font(48); var words = s[2].split(" "), lines = [""]; words.forEach(function (w) { var tl = lines[lines.length - 1]; if (X.measureText(tl + " " + w).width > 860 && tl) lines.push(w); else lines[lines.length - 1] = tl ? tl + " " + w : w; });
