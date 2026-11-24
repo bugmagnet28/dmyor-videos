@@ -9,9 +9,11 @@ ROOT = os.getcwd()
 EP = os.path.join(ROOT, "story-account/ep01")
 LIB = os.path.join(ROOT, "studio/sfx-library")
 SFX = os.path.join(ROOT, "reels/choices-series/sfx")
-TOT = 29.0
-LAUGH0, Z0, Z1, END0, HELP0 = 8.6, 9.2, 19.5, 19.2, 24.0
-VO = [(0.6, 1), (2.7, 2), (6.3, 3), (10.4, 4), (13.8, 5), (19.4, 6), (24.0, 7)]
+TOT = 34.5
+LAUGH0, Z0, Z1, ZIN0, ZIN1, END0, HELP0 = 8.6, 9.2, 19.5, 21.0, 23.6, 30.4, 31.2
+VIC1 = (24.6, 25.8)
+VIC5 = [(27.9 + j * .07, 29.0 + j * .13) for j in range(5)]
+VO = [(0.6, "1"), (2.7, "2"), (6.3, "3"), (10.4, "4"), (13.8, "5"), (24.2, "6a"), (27.4, "6b"), (30.6, "7")]
 
 
 def load(p):
@@ -65,6 +67,8 @@ while t < TOT:
     zoom = min(1, max(0, (t - Z0) / (Z1 - Z0)))
     dens = 3 + 30 * zoom
     g = 0.55 * (1 - .6 * zoom)
+    if t > ZIN0:
+        g = .5
     if t > END0:
         g *= .6
     k = random.choice(singles)
@@ -76,6 +80,55 @@ for k in crowds:
         zoom = min(1, max(0, (s - Z0) / (Z1 - Z0)))
         put(laugh, rate(L[k], random.uniform(.9, 1.05)), s, .25 + .5 * zoom, random.uniform(-.5, .5))
 
+# ---- synthesized bass design
+def tone(f0, f1, dur, harm=(1, .5, .25), drive=2.5):
+    n = int(dur * SR); tt = np.arange(n) / SR; f = f0 * (f1 / f0) ** (tt / dur); ph = 2 * np.pi * np.cumsum(f) / SR
+    x = sum(a * np.sin(ph * (i + 1)) for i, a in enumerate(harm)); x = np.tanh(drive * x) / np.tanh(drive)
+    return np.stack([x, x], 1).astype(np.float32)
+
+def env(n, a, d=None, curve=1.0):
+    e = np.ones(n); na = max(1, int(a * SR)); e[:na] = np.linspace(0, 1, na) ** curve
+    if d: nd = int(d * SR); e[-nd:] *= np.linspace(1, 0, nd) ** 2
+    return e[:, None]
+
+def lowpass(x, fc):
+    a = np.exp(-2 * np.pi * fc / SR); y = np.zeros_like(x); s = np.zeros(2)
+    for i in range(0, len(x), 64):  # block one-pole (fast enough for short sounds)
+        blk = x[i:i + 64]
+        for j in range(len(blk)):
+            s = a * s + (1 - a) * blk[j]; y[i + j] = s
+    return y
+
+def noise_whoosh(dur, rise=True):
+    n = int(dur * SR); w = np.random.RandomState(3).randn(n, 2).astype(np.float32)
+    # crude moving band: mix of lowpassed noise with cutoff sweeping via crossfade of two lowpasses
+    lo, hi = lowpass(w, 300), lowpass(w, 3000); k = np.linspace(0, 1, n)[:, None] if rise else np.linspace(1, 0, n)[:, None]
+    return (lo * (1 - k) + hi * k) * (k ** 1.5 if rise else (1 - k) ** .5 + .2)
+
+def boom(f0=55, f1=28, dur=2.2):
+    x = tone(f0, f1, dur, (1, .35), 3.0); n = len(x); e = np.exp(-np.arange(n) / SR * 2.2)[:, None]; e[:int(.006 * SR)] *= np.linspace(0, 1, int(.006 * SR))[:, None]
+    return x * e
+
+drone = tone(34, 62, Z1 - Z0, (1, .6, .3, .15), 3.2) * env(int((Z1 - Z0) * SR), (Z1 - Z0) * .9, .25, 2.0)
+put(fx, drone, Z0, 1.6)
+put(fx, noise_whoosh(Z1 - Z0 - .2) * 4.0, Z0 + .2, 1.0)
+put(fx, boom(70, 30, 2.6), Z0, 1.8)          # bass hit as the pull-out starts
+put(fx, boom(60, 26, 3.0), Z1 - .05, 2.2)    # landing at full zoom
+put(fx, noise_whoosh(ZIN1 - ZIN0, rise=False)[::-1].copy() * 4.0, ZIN0, .9)  # reverse whoosh into the zoom-in
+put(fx, tone(30, 70, ZIN1 - ZIN0, (1, .5), 2.5) * env(int((ZIN1 - ZIN0) * SR), ZIN1 - ZIN0 - .1, .1, 2.0), ZIN0, 1.2)
+put(fx, boom(80, 40, 1.2), ZIN1, 1.5)
+
+def dust(dur=1.1, seed=1):
+    r = np.random.RandomState(seed); n = int(dur * SR); x = r.randn(n, 2).astype(np.float32); x = x - lowpass(x, 1800)
+    grains = (r.rand(n) < .004).astype(np.float32); grains = np.convolve(grains, np.hanning(400), "same")[:, None]
+    return x * (grains * 3 + .15) * np.exp(-np.arange(n) / SR * 2.6)[:, None]
+
+for hl, go in [VIC1] + VIC5[:1]:
+    put(fx, tone(98, 98, .5, (1, .5), 1.5) * env(int(.5 * SR), .01, .4), hl, .5)   # low red "lock-on" tone
+for j, (hl, go) in enumerate([VIC1] + VIC5):
+    put(fx, dust(1.2, j + 1), go, .9 if j == 0 else .55)
+    put(fx, boom(110, 60, .5), go, .5 if j == 0 else .3)
+
 # sound effects
 def sfx(name, t, g, r=1.0):
     p = f"{SFX}/{name}.mp3"
@@ -86,10 +139,16 @@ sfx("steps", 6.3, .35)
 sfx("impact", LAUGH0, .5)
 sfx("pop", LAUGH0 + .05, .6)
 sfx("slowwhoosh", Z0, .45)
-sfx("riser", Z0 + 1.0, .25)
 sfx("subdrop", 16.6, .5)
-sfx("pop", END0 + .3, .6)
-sfx("pop", END0 + 2.3, .6)
+sfx("switch", VIC1[0], .5)
+for hl, go in VIC5:
+    sfx("switch", hl, .3)
+sfx("shimmer", VIC1[1], .45)
+sfx("shimmer", VIC5[0][1], .45)
+sfx("tap", VIC1[1] + .2, .5)
+sfx("tap", VIC5[-1][1] + .2, .5)
+sfx("pop", END0 + .2, .6)
+sfx("pop", END0 + .6, .6)
 sfx("impact", HELP0, .55)
 
 # duck the laughs under the voice
