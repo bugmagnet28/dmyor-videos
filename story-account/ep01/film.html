@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Tight";font-weight:700;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-700.woff2)}
+@font-face{font-family:"Tight";font-weight:800;src:url(../../.claude/skills/prompt-animation/assets/fonts/InterTight-normal-800.woff2)}
+html,body{margin:0;background:#E8743B;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#playBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:700 22px sans-serif;padding:14px 26px;border-radius:999px;border:0;background:#fff;color:#111;cursor:pointer}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><button id="playBtn">Play</button>
+<script>
+// Peter, episode 1 (draft). 100 million people laugh at Peter; the camera pulls out until they are dots.
+var TL = { hk: 0, total: 29.0 };
+var VO = [[0.6, 2.35, "This is Peter."], [2.7, 5.9, "Peter wants to grow. Stronger. Braver. Better."], [6.3, 9.6, "But the moment he started, people started laughing."],
+  [10.4, 13.2, "Now Peter is nervous. And scared."], [13.8, 17.2, "Because 100 million people are laughing at him."], [19.4, 23.4, ""], [24.0, 26.4, ""]];
+var LAUGH0 = 8.6, Z0 = 9.2, Z1 = 19.5, END0 = 19.2, HELP0 = 24.0;
+window.ANIMS = ["excited", "look_around", "sad_idle", "defeated"]; window.NCHARS = 1; window.CHARS = ["hoodie-teen"];
+window.ANIMDIR = "../../reels/choices-series/anims/"; window.CHARDIR = "../../reels/choices-series/chars/";
+</script>
+<script src="../../node_modules/three/build/three.min.js"></script>
+<script src="../../reels/choices-series/engine/gltfloader.js"></script><script src="../../reels/choices-series/engine/xbot.js"></script><script src="../../reels/choices-series/engine/michelle.js"></script>
+<script>
+var BG = 0xE8743B, GROUND = 0x5A2E1E;
+window.SCENES = function (L, chars, SC) {
+  var V = L.V, M = L.M, sm = L.sm, seg = L.seg, lerp = L.lerp, hash = L.hash, C = chars[0];
+  var S = L.stage({ bg: BG, floor: false, shadow: 4 }), c = new THREE.PerspectiveCamera(34, 1080 / 1920, .05, 200000);
+  S.add(C.root);
+  // ground near Peter (plain) + a warm spotlight disk
+  var g0 = new THREE.Mesh(new THREE.CircleGeometry(42, 96), M(GROUND, 1)); g0.rotation.x = -Math.PI / 2; g0.position.y = -.01; g0.receiveShadow = true; S.add(g0);
+  var spot = new THREE.Mesh(new THREE.CircleGeometry(1.0, 64), new THREE.MeshBasicMaterial({ color: 0xFFD27A, transparent: true, opacity: .35, depthWrite: false })); spot.rotation.x = -Math.PI / 2; spot.position.y = .005; S.add(spot);
+
+  // ---- far crowd: tiled top-down people texture on a huge ring (40 m .. 60 km)
+  var SHIRT = [0xE63946, 0x457B9D, 0x2A9D8F, 0xF4A261, 0x8338EC, 0x3A86FF, 0xFFBE0B, 0x06D6A0, 0xFB5607, 0xF1FAEE, 0x1D3557, 0xFF006E, 0x6A994E, 0xBC4749];
+  var SKIN = [0xF1C27D, 0xE0AC69, 0xC68642, 0x8D5524, 0xFFDBAC, 0x5C3A21];
+  var HAIR = ["#1b1210", "#3b2314", "#2a1a12", "#6b4423", "#121212", "#a0522d"];
+  function hx(n) { return "#" + new THREE.Color(n).getHexString(); }
+  var tc = document.createElement("canvas"); tc.width = tc.height = 1024; var tg = tc.getContext("2d"); tg.fillStyle = hx(GROUND); tg.fillRect(0, 0, 1024, 1024);
+  var PX = 64, sp = .56; for (var gy = 0; gy < 16 / sp; gy++) for (var gx = 0; gx < 16 / sp; gx++) { var s = gx * 97 + gy * 31.7, x = (gx + .5 + (hash(s) - .5) * .5) * sp * PX, y = (gy + .5 + (hash(s + 3) - .5) * .5) * sp * PX, a = hash(s + 9) * 6.28;
+    for (var ox = -1; ox <= 1; ox++) for (var oy = -1; oy <= 1; oy++) { var X = x + ox * 1024, Y = y + oy * 1024; if (X < -40 || X > 1064 || Y < -40 || Y > 1064) continue;
+      tg.save(); tg.translate(X, Y); tg.rotate(a); tg.fillStyle = hx(SHIRT[Math.floor(hash(s + 5) * SHIRT.length)]); tg.beginPath(); tg.ellipse(0, 0, 15, 9, 0, 0, 7); tg.fill();
+      tg.fillStyle = HAIR[Math.floor(hash(s + 7) * HAIR.length)]; tg.beginPath(); tg.arc(0, 0, 7.5, 0, 7); tg.fill(); tg.restore(); } }
+  var tex = new THREE.CanvasTexture(tc); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 16;
+  var ringG = new THREE.RingGeometry(40, 60000, 256, 1), pa = ringG.attributes.position, uv = ringG.attributes.uv; for (var i = 0; i < pa.count; i++) uv.setXY(i, pa.getX(i) / 16, pa.getY(i) / 16);
+  var farMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 1, transparent: true, opacity: 0 }), far = new THREE.Mesh(ringG, farMat); far.rotation.x = -Math.PI / 2; S.add(far);
+
+  // ---- near + mid crowd: instanced low-poly people (body, head, pointing arm), all facing Peter
+  var P = []; (function () { var r = 1.45, k = 0; while (r < 41) { var circ = 2 * Math.PI * r, n = Math.floor(circ / .62); for (var j = 0; j < n; j++) { var s = k * 1.7 + j * .37, th = (j + hash(s) * .6) / n * 6.283 + r * .9, rr = r + (hash(s + 1) - .5) * .25;
+      var ang = Math.atan2(Math.sin(th), Math.cos(th)), da = Math.abs(ang - .14); var late = rr < 8 && da < (rr < 4 ? .75 : .45); P.push({ late: late, x: Math.sin(th) * rr, z: Math.cos(th) * rr, d: rr, h: .88 + hash(s + 2) * .24, ph: hash(s + 3) * 6.28, sp: 7 + hash(s + 4) * 5, shirt: SHIRT[Math.floor(hash(s + 5) * SHIRT.length)], skin: SKIN[Math.floor(hash(s + 6) * SKIN.length)], arm: hash(s + 8) < .55 }); } r += .6; k++; } })();
+  var N = P.length;
+  var bodyG = new THREE.CylinderGeometry(.15, .19, .78, 10); bodyG.translate(0, .39 + .62, 0);
+  var legG = new THREE.CylinderGeometry(.14, .12, .64, 8); legG.translate(0, .32, 0);
+  var headG = new THREE.SphereGeometry(.13, 14, 10); headG.translate(0, 1.55, 0);
+  var armG = new THREE.CylinderGeometry(.045, .04, .5, 6); armG.rotateX(Math.PI / 2); armG.translate(.19, 1.3, .25);
+  function IM(geo, col) { var m = new THREE.InstancedMesh(geo, M(0xffffff, .7), N); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; for (var i = 0; i < N; i++) m.setColorAt(i, L.lin(col(P[i]))); S.add(m); return m; }
+  var bodies = IM(bodyG, function (p) { return p.shirt; }), legs = IM(legG, function () { return 0x23283B; }), heads = IM(headG, function (p) { return p.skin; }), arms = IM(armG, function (p) { return p.skin; });
+  var O = new THREE.Object3D(), Z = new THREE.Matrix4().makeScale(0, 0, 0);
+  function crowd(t) { var vis = t > LAUGH0 - .1;
+    for (var i = 0; i < N; i++) { var p = P[i], app = (p.late ? 12.0 + p.d * .08 : LAUGH0 + Math.min(1.6, (p.d - 1.4) * .045)) + hash(i * .3) * .15, k = vis ? L.pop(t, app, .3) : 0;
+      if (k <= 0) { bodies.setMatrixAt(i, Z); legs.setMatrixAt(i, Z); heads.setMatrixAt(i, Z); arms.setMatrixAt(i, Z); continue; }
+      var lw = Math.abs(Math.sin(t * p.sp * .5 + p.ph)), bob = .05 * lw, lean = -.22 * lw - .05;
+      O.position.set(p.x, bob, p.z); O.rotation.set(0, Math.atan2(-p.x, -p.z), 0); O.scale.set(k, k * p.h, k); O.updateMatrix(); legs.setMatrixAt(i, O.matrix);
+      O.rotation.set(lean, Math.atan2(-p.x, -p.z), 0, "YXZ"); O.updateMatrix(); bodies.setMatrixAt(i, O.matrix); heads.setMatrixAt(i, O.matrix);
+      if (p.arm) { O.rotation.set(lean - .25 + .12 * Math.sin(t * 9 + p.ph), Math.atan2(-p.x, -p.z), 0, "YXZ"); O.updateMatrix(); arms.setMatrixAt(i, O.matrix); } else arms.setMatrixAt(i, Z); }
+    [bodies, legs, heads, arms].forEach(function (m) { m.instanceMatrix.needsUpdate = true; }); }
+
+  SC.main = { S: S, c: c, u: function (t, A) {
+    // Peter: idle, excited (wants to grow), walks forward (he started), nervous look-around, then shrinks into himself
+    var wk = seg(t, 6.3, 8.4), walking = t > 6.3 && t < 8.6; C.root.position.set(0, 0, lerp(-.9, 0, wk)); C.root.rotation.y = 0; C.root.scale.set(.9, 1, .9);
+    L.pose(C, { t: t, walk: walking ? [1, (t - 6.3) * 1.05] : null, sad: t > 11 ? .5 : 0,
+      act: L.actAt(t, [["excited", 2.6, 6.3], ["look_around", 8.7, 11.4], ["sad_idle", 11.2, 15.5], ["defeated", 15.3, 29.5]]) });
+    crowd(t);
+    // camera: close on Peter, then pull out exponentially until the crowd is dots
+    var k = sm(t, Z0, Z1), kk = k * k * (3 - 2 * k), dist = 4.2 * Math.pow(70, kk), el = L.rad(lerp(9, 52, Math.pow(k, .7))), az = L.rad(lerp(8, -20, k));
+    var tgt = V(0, lerp(1.05, 0, Math.min(1, k * 3)), lerp(t < 9 ? lerp(-.9, 0, wk) : 0, 0, k)); if (t < 9) tgt.z = C.root.position.z;
+    var pos = V(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist);
+    c.near = Math.max(.05, dist * .02); c.far = dist * 60 + 200; c.updateProjectionMatrix(); L.look(c, pos, tgt, 34);
+    S.fog.near = dist * 3; S.fog.far = dist * 11; farMat.opacity = sm(t, Z0 + .6, Z0 + 2.6); spot.material.opacity = .35 + .4 * k;
+    S.userData.key.shadow.camera.updateProjectionMatrix();
+    S.updateMatrixWorld(); A.peter = L.proj(c, V(0, 1.75, 0)); A.feet = L.proj(c, V(0, 0, 0)); A.k = k; } };
+};
+</script>
+<script src="../../reels/choices-series/engine/lib3d.js"></script>
+<script>
+(function () {
+var W = 1080, H = 1920, cv = document.getElementById("c"), X = cv.getContext("2d"), DUR = TL.total, INK = "#14213D", YEL = "#FFBE0B", RED = "#FF3B5C";
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function seg(t, a, b) { return cl((t - a) / (b - a), 0, 1); }
+function sm(t, a, b) { var k = seg(t, a, b); return k * k * (3 - 2 * k); }
+function back(k) { var c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); }
+function pop(t, t0, d) { return t < t0 ? 0 : back(seg(t, t0, t0 + (d || .35))); }
+function hash(v) { var s = Math.sin(v * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); }
+function font(sz, wt) { return (wt || 800) + " " + sz + "px Tight"; }
+function rr(x, y, w, h, r) { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); }
+function text(s, x, y, sz, col, al, a, stroke) { if (a <= 0) return; X.save(); X.font = font(sz); X.textAlign = al || "center"; X.textBaseline = "middle"; X.globalAlpha = cl(a, 0, 1);
+  if (stroke) { X.lineJoin = "round"; X.lineWidth = sz * .2; X.strokeStyle = INK; X.strokeText(s, x, y); } X.fillStyle = col || "#fff"; X.fillText(s, x, y); X.restore(); }
+function tone(s, x, y, sz, a) { if (a <= 0) return; X.save(); X.font = font(sz); var parts = s.split("*"), w = X.measureText(parts.join("")).width, cx = x - w / 2; X.textAlign = "left"; X.textBaseline = "middle"; X.globalAlpha = a; X.lineJoin = "round"; X.lineWidth = sz * .2; X.strokeStyle = INK;
+  parts.forEach(function (p) { X.strokeText(p, cx, y); cx += X.measureText(p).width; }); cx = x - w / 2; parts.forEach(function (p, i) { X.fillStyle = i % 2 ? YEL : "#fff"; X.fillText(p, cx, y); cx += X.measureText(p).width; }); X.restore(); }
+function scaleAt(x, y, s) { X.translate(x, y); X.scale(s, s); X.translate(-x, -y); }
+function laughFace(x, y, r, t) { X.save(); X.translate(x, y); X.rotate(.12 * Math.sin(t * 14)); X.fillStyle = YEL; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill(); X.lineWidth = r * .09; X.strokeStyle = INK; X.stroke();
+  X.lineCap = "round"; X.beginPath(); X.moveTo(-r * .5, -r * .3); X.lineTo(-r * .22, -r * .18); X.lineTo(-r * .5, -r * .06); X.moveTo(r * .5, -r * .3); X.lineTo(r * .22, -r * .18); X.lineTo(r * .5, -r * .06); X.stroke();
+  X.beginPath(); X.moveTo(-r * .55, r * .08); X.quadraticCurveTo(0, r * .95, r * .55, r * .08); X.closePath(); X.fillStyle = INK; X.fill(); X.fillStyle = "#4FC3F7"; X.beginPath(); X.ellipse(-r * .75, r * .05, r * .13, r * .22, 0, 0, 7); X.ellipse(r * .75, r * .05, r * .13, r * .22, 0, 0, 7); X.fill(); X.restore(); }
+function heart(x, y, s, col) { X.save(); X.translate(x, y); X.scale(s / 100, s / 100); X.beginPath(); X.moveTo(0, 35); X.bezierCurveTo(-60, -5, -45, -60, 0, -28); X.bezierCurveTo(45, -60, 60, -5, 0, 35); X.fillStyle = col || RED; X.fill(); X.restore(); }
+function bubble(x, y, s) { X.save(); X.translate(x, y); X.scale(s / 100, s / 100); X.fillStyle = "#fff"; X.strokeStyle = INK; X.lineWidth = 9; X.beginPath(); X.ellipse(0, -6, 46, 36, 0, 0, 7); X.moveTo(-26, 22); X.lineTo(-38, 44); X.lineTo(-6, 28); X.fill(); X.stroke();
+  X.fillStyle = INK; [-18, 0, 18].forEach(function (d) { X.beginPath(); X.arc(d, -6, 5.5, 0, 7); X.fill(); }); X.restore(); }
+function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+function counter(t) { var a = sm(t, LAUGH0, LAUGH0 + .3); if (a <= 0) return; var k = seg(t, LAUGH0 + .2, 16.6), v = k <= 0 ? 0 : Math.pow(10, 8 * Math.pow(k, .85)); if (k >= 1) v = 1e8;
+  var y = 250, pk = pop(t, LAUGH0, .35), done = pop(t, 16.6, .4); X.save(); scaleAt(540, y, cl(pk, 0, 1.15) * (1 + .08 * (done > 0 && done < 1 ? Math.sin(done * Math.PI) : 0))); X.globalAlpha = a;
+  X.shadowColor = "rgba(0,0,0,.35)"; X.shadowBlur = 30; rr(70, y - 110, 940, 220, 44); X.fillStyle = "#FFFFFF"; X.fill(); X.shadowColor = "transparent"; X.lineWidth = 7; X.strokeStyle = INK; X.stroke(); X.restore();
+  if (pk <= 0) return; X.save(); scaleAt(540, y, cl(pk, 0, 1.15)); laughFace(170, y - 18, 58, t); text(fmt(v), 590, y - 30, 104, INK, "center", a); text("PEOPLE LAUGHING AT PETER", 590, y + 62, 40, RED, "center", a); X.restore(); }
+
+function pin(t, A) { var a = sm(t, 11.2, 12.2) * (1 - sm(t, END0 - .2, END0 + .2)); if (a <= 0 || !A.peter) return; var x = A.feet[0], y = Math.min(A.peter[1], A.feet[1] - 30), b = 8 * Math.sin(t * 5);
+  X.save(); X.globalAlpha = a; X.strokeStyle = YEL; X.lineWidth = 5; X.beginPath(); X.arc(A.feet[0], A.feet[1], 22 + 10 * Math.abs(Math.sin(t * 3)), 0, 7); X.stroke();
+  X.translate(x, y - 40 + b); X.fillStyle = YEL; X.beginPath(); X.moveTo(-22, -46); X.lineTo(22, -46); X.lineTo(0, -10); X.closePath(); X.fill(); X.restore();
+  X.save(); X.globalAlpha = a; X.font = font(48); var w = X.measureText("PETER").width + 56; rr(x - w / 2, y - 160 + b, w, 78, 39); X.fillStyle = YEL; X.fill(); X.lineWidth = 5; X.strokeStyle = INK; X.stroke(); X.restore(); text("PETER", x, y - 119 + b, 48, INK, "center", a); }
+
+function hookText(t) { var a = 1 - sm(t, LAUGH0 - .4, LAUGH0); if (a <= 0) return; tone("WHY ARE *100 MILLION*", 540, 210, 80, a); tone("PEOPLE LAUGHING", 540, 310, 80, a); tone("AT *PETER*?", 540, 410, 80, a); }
+
+function endCard(t) { var a = sm(t, END0, END0 + .5); if (a <= 0) return; X.save(); X.fillStyle = "rgba(20,25,50," + .3 * a + ")"; X.fillRect(0, 0, W, H); X.restore();
+  [[END0 + .3, 0], [END0 + 2.3, 1]].forEach(function (r, i) { var k = pop(t, r[0], .4); if (k <= 0) return; var y = 720 + i * 260; X.save(); scaleAt(540, y, cl(k, 0, 1.1)); X.globalAlpha = cl(k, 0, 1);
+    rr(90, y - 105, 900, 210, 105); X.fillStyle = "#fff"; X.fill(); X.lineWidth = 7; X.strokeStyle = INK; X.stroke(); X.restore(); if (k < .2) return;
+    X.save(); scaleAt(540, y, cl(k, 0, 1.1)); if (i == 0) heart(205, y + 4, 150 * (1 + .08 * Math.sin(t * 7))); else bubble(205, y + 6, 135);
+    text(i == 0 ? "1 LIKE" : "1 COMMENT", 320, y - 34, 70, INK, "left", 1); text(i == 0 ? "= 1 PERSON STOPS LAUGHING" : "= 5 PEOPLE STOP LAUGHING", 320, y + 42, 40, i == 0 ? RED : "#0A9B76", "left", 1); X.restore(); });
+  var h = pop(t, HELP0, .45); if (h > 0) { X.save(); scaleAt(540, 1300, cl(h, 0, 1.1)); tone("HELP *PETER*", 540, 1290, 120, cl(h, 0, 1)); tone("FOLLOW HIS DREAM", 540, 1420, 76, cl(h, 0, 1)); X.restore(); } }
+
+function caption(t) { if (t > END0) return; for (var i = 0; i < VO.length; i++) { var s = VO[i]; if (!s[2] || t < s[0] || t > s[1] + .15) continue; var a = sm(t, s[0], s[0] + .12) * (1 - sm(t, s[1], s[1] + .15));
+    X.font = font(48); var words = s[2].split(" "), lines = [""]; words.forEach(function (w) { var tl = lines[lines.length - 1]; if (X.measureText(tl + " " + w).width > 860 && tl) lines.push(w); else lines[lines.length - 1] = tl ? tl + " " + w : w; });
+    lines.forEach(function (l, j) { var w = X.measureText(l).width, y = 1520 + j * 74 - (lines.length - 1) * 37; X.save(); X.globalAlpha = a * .88; rr(540 - w / 2 - 26, y - 38, w + 52, 76, 18); X.fillStyle = INK; X.fill(); X.restore(); text(l, 540, y + 2, 48, "#fff", "center", a); }); } }
+
+var GR = (function () { var c = document.createElement("canvas"); c.width = c.height = 256; var g = c.getContext("2d"), d = g.createImageData(256, 256); for (var i = 0; i < d.data.length; i += 4) { var v = hash(i * .013) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 12; } g.putImageData(d, 0, 0); return c; })();
+function grade(t) { var g = X.createRadialGradient(W / 2, H * .5, H * .25, W / 2, H * .5, H * .78); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(40,15,5,.28)"); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.save(); var ox = Math.floor(hash(Math.floor(t * 30)) * 256), oy = Math.floor(hash(Math.floor(t * 30) + 3) * 256); X.fillStyle = X.createPattern(GR, "repeat"); X.translate(-ox, -oy); X.fillRect(ox, oy, W, H); X.restore(); }
+
+function frame(t) { X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; var A = WORLD.render("main", t);
+  var shake = t > LAUGH0 && t < LAUGH0 + .5 ? 10 * (1 - seg(t, LAUGH0, LAUGH0 + .5)) : 0; X.save(); X.filter = "saturate(1.1) contrast(1.05)"; X.drawImage(WORLD.canvas, shake * (hash(t * 99) - .5), shake * (hash(t * 77) - .5)); X.filter = "none"; X.restore();
+  grade(t); hookText(t); pin(t, A); counter(t); caption(t); endCard(t); }
+window.__duration = DUR;
+Promise.all([document.fonts.load("800 60px Tight"), document.fonts.load("700 60px Tight")]).then(function () { return WORLD.init(); }).then(function () {
+  window.__seek = function (t) { frame(t); return Promise.resolve(); }; frame(0);
+  var btn = document.getElementById("playBtn"); if (btn) btn.onclick = function () { btn.style.display = "none"; var a = new Audio("audio_mixed.mp3"); a.play(); var t0 = performance.now();
+    (function loop() { var t = (performance.now() - t0) / 1000; if (t > DUR) return; frame(t); requestAnimationFrame(loop); })(); }; });
+})();
+</script>
+</body></html>
