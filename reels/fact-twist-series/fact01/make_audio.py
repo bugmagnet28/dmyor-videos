@@ -75,12 +75,31 @@ rock[int(ROCK1 * SR) - 200:int(ROCK1 * SR)] *= np.linspace(1, 0, 200)
 rock /= np.sqrt(np.mean(rock[int(ROCK0 * SR):int(ROCK1 * SR)] ** 2)) + 1e-9
 MUS += rock * .17
 
-# ---------- twist + desk hits ----------
+# ---------- twist: he jumps up, the chair crashes; then everything gets thrown ----------
 add(FX, snd("subboom", 0, 1.6, .002, .8), TWIST, .5); add(FX, crash(), TWIST, .35); add(FX, snd("impact", 0, 1.0, .002, .4), TWIST, .4)
-for h, k in HITS:
-    add(FX, snd("woodthud", 0, .5, .002, .2), h, .5 * k); add(FX, snd("impact", 0, .6, .002, .3), h, .25 * k)
-    add(FX, snd("whoosh", 0, .35, .02, .1), h - .3, .07)
-    add(FX, snd("rocksmall", 0, .4, .003, .15), h + .02, .1 * k)  # cups and papers rattling
+add(FX, snd("woodthud", 0, .5, .002, .2), TWIST + .1, .45)                                   # palms on the desk as he jumps up
+add(FX, snd("creak", 0, .4, .01, .1), TWIST + .15, .12); add(FX, snd("objfall", 0, 1.0, .005, .4), TWIST + .62, .4)  # chair rolls back, tips over
+def shatter(dur=1.0, bright=1.0):
+    n = int(dur * SR); tt = np.arange(n) / SR; x = hpf(rng.normal(0, 1, n), 2500) * np.exp(-tt * 14) * 1.2
+    for k in range(26):  # tinkles
+        t0 = rng.uniform(0, .5); f = rng.uniform(2500, 7000) * bright; j = int(t0 * SR); m = n - j; e = np.exp(-np.arange(m) / SR * rng.uniform(25, 60))
+        x[j:] += np.sin(2 * np.pi * f * np.arange(m) / SR) * e * rng.uniform(.15, .4)
+    x[:int(.06 * SR)] += lpf(rng.normal(0, 1, int(.06 * SR)), 900) * 2.5; return x / (np.sqrt(np.mean(x ** 2)) + 1e-9)
+# throws: [release time, horizontal v, vertical v, kind]; release height about 1.6 m
+TH = [[7.56, 3.4, "paper"], [8.32, 2.6, "break"], [8.98, 2.2, "thud"], [11.80, 3.0, "break"], [12.44, 3.6, "crash"], [15.28, 4.6, "pens"], [17.64, 2.6, "break"], [18.30, 2.0, "thud"], [18.78, 3.0, "break"]]
+for T, vy, kind in TH:
+    add(FX, snd("rustle", 0, .3, .01, .1), T - .45, .12)                                    # grabs it
+    add(FX, snd("whoosh", 0, .45, .01, .15), T - .08, .28); add(FX, snd("swipe", 0, .3, .005, .1), T - .02, .14)
+    land = T + (vy + np.sqrt(vy * vy + 2 * 9.8 * 1.6)) / 9.8
+    if kind == "break": add(FX, shatter(1.1), land, .5); add(FX, snd("woodthud", 0, .3, .002, .1), land, .15)
+    elif kind == "crash": add(FX, snd("rocksmash", 0, .8, .002, .3), land, .35); add(FX, shatter(.8, .7), land, .3); add(FX, snd("debris", 0, .8, .01, .3), land + .05, .2)
+    elif kind == "paper": add(FX, snd("paperdrop", 0, 1.2, .01, .4), T + .1, .3); add(FX, snd("rustle", 0, 1.0, .05, .4), T + .2, .2)
+    elif kind == "pens": add(FX, snd("rocksmall", 0, .5, .003, .2), land, .3); add(FX, snd("rocksmall", 0, .4, .003, .2), land + .12, .2)
+    else: add(FX, snd("woodthud", 0, .5, .002, .2), land, .4); add(FX, snd("objfall", 0, .6, .005, .2), land, .2)
+# desk flip on FOREVER: grunt-lift creak, then the big crash
+FLIP = 20.10
+add(FX, snd("creak2", 0, .5, .02, .15), FLIP - .4, .18); add(FX, snd("heavyswing", 0, .5, .01, .15), FLIP - .1, .25)
+add(FX, snd("rocksmash", 0, 1.2, .002, .5), FLIP + .38, .55); add(FX, snd("woodthud", 0, .5, .002, .2), FLIP + .38, .6); add(FX, crash(), FLIP + .38, .3); add(FX, snd("subboom", 0, 1.0, .002, .5), FLIP + .38, .35)
 # sign lands
 add(FX, snd("whoosh", 0, .35, .01, .1), SIGN - .1, .14); add(FX, snd("stamp", 0, .6, .002, .3), SIGN + .22, .45); add(FX, snd("woodthud", 0, .5, .002, .2), SIGN + .22, .4)
 add(FX, snd("swipe", 0, .4, .005, .15), 16.7, .12)

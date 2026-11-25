@@ -14,7 +14,7 @@ var TWIST = 6.05, BYE = 21.0, TOT = TL.total;
 // fist hits on the desk: [time, side "R" | "L" | "B", strength]
 var HITS = [[6.14, "B", 1], [6.92, "R", .8], [7.56, "L", .8], [8.32, "R", .9], [8.98, "B", 1.2], [11.80, "R", .8], [12.44, "L", .9], [15.28, "B", 1.1], [17.64, "R", .7], [18.30, "L", .9], [18.78, "R", .8], [20.10, "B", 1.3]];
 var SIGN = 13.22, SIGNOFF = 16.7;
-window.ANIMS = ["angry", "wave"]; window.NCHARS = 1; window.CHARS = ["man"];
+window.ANIMS = ["angry", "sit_idle"]; window.NCHARS = 1; window.CHARS = ["man"];
 window.ANIMDIR = "../../choices-series/anims/"; window.CHARDIR = "../../choices-series/chars/";
 </script>
 <script src="../../../node_modules/three/build/three.min.js"></script>
@@ -75,62 +75,125 @@ window.SCENES = function (L, chars, SC) {
       if (t < 1.2) tg = st.p.clone(); var pos = V(tg.x + Math.sin(az) * Math.cos(el) * d, tg.y + Math.sin(el) * d, tg.z + Math.cos(az) * Math.cos(el) * d);
       L.look(c1, pos, tg, 30 - 4 * push); S1.updateMatrixWorld(); A.bump = L.proj(c1, BITE); A.mq = L.proj(c1, st.p); } };
 
-  // ================= scene 2: the desk smasher =================
-  var S2 = L.stage({ bg: 0x3A86FF, floor: true, shadow: 3, disk: 2.2 }), c2 = new THREE.PerspectiveCamera(34, 1080 / 1920, .05, 80); S2.add(C.root);
-  var DESKY = .96, WOOD = M(0x8A5A34, .6), desk = new THREE.Group(), top = mesh(new THREE.BoxGeometry(1.7, .07, .78), WOOD); desk.add(top);
-  [[-.78, -.33], [.78, -.33], [-.78, .33], [.78, .33]].forEach(function (p) { var lg = mesh(new THREE.BoxGeometry(.06, DESKY, .06), M(0x5e3b20, .6)); lg.position.set(p[0], -DESKY / 2, p[1]); desk.add(lg); });
-  var front = mesh(new THREE.BoxGeometry(1.64, .5, .03), M(0x7a4d2b, .65)); front.position.set(0, -.3, .37); desk.add(front);
-  desk.position.set(0, DESKY - .035, .48); S2.add(desk);
-  // props that jump on each hit
-  var PROPS = [];
-  function prop(o, x, z) { o.position.set(x, DESKY, .48 + z); S2.add(o); PROPS.push({ o: o, x: x, z: z, s: hash(x * 7 + z * 3) }); }
-  var mug = new THREE.Group(), mb = mesh(new THREE.CylinderGeometry(.055, .05, .12, 28), M(0xFFFFFF, .35)); mb.position.y = .06; mug.add(mb);
-  var hd = mesh(new THREE.TorusGeometry(.035, .01, 10, 24, Math.PI), M(0xFFFFFF, .35)); hd.position.set(.055, .065, 0); hd.rotation.z = -Math.PI / 2; mug.add(hd);
-  var cof = mesh(new THREE.CircleGeometry(.048, 24), M(0x3b2416, .3)); cof.rotation.x = -Math.PI / 2; cof.position.y = .105; mug.add(cof); prop(mug, .58, .12);
-  var papers = new THREE.Group(); for (var i = 0; i < 6; i++) { var pp = mesh(new THREE.BoxGeometry(.3, .006, .4), M(i % 2 ? 0xFFFFFF : 0xF4F1EA, .9)); pp.position.y = .004 + i * .007; pp.rotation.y = (hash(i) - .5) * .25; papers.add(pp); } prop(papers, -.5, .08);
-  var cup = new THREE.Group(), cb = mesh(new THREE.CylinderGeometry(.045, .04, .11, 20), M(0xFFBE0B, .5)); cb.position.y = .055; cup.add(cb);
-  [[0xE63946, .02], [0x14213D, -.015], [0x06D6A0, .0]].forEach(function (p, i) { var pen = mesh(new THREE.CylinderGeometry(.006, .006, .17, 8), M(p[0], .4)); pen.position.set(p[1], .12, (i - 1) * .015); pen.rotation.z = p[1] * 6; cup.add(pen); }); prop(cup, -.18, -.22);
-  var plant = new THREE.Group(), pot = mesh(new THREE.CylinderGeometry(.06, .045, .09, 20), M(0xD9663B, .7)); pot.position.y = .045; plant.add(pot);
-  for (var i = 0; i < 7; i++) { var lf = mesh(new THREE.SphereGeometry(.04, 12, 8), M(0x2A9D8F, .6)); lf.scale.set(.5, 1.3, .3); var a = i / 7 * 6.28; lf.position.set(Math.cos(a) * .03, .13 + hash(i) * .04, Math.sin(a) * .03); lf.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); plant.add(lf); } prop(plant, .3, -.25);
-  // dmyor.com sign that slams onto the desk
-  var st = L.CT(1024, 300), sg = st.g; sg.fillStyle = "#FFFFFF"; L.rrect(sg, 0, 0, 1024, 300, 60); sg.fill(); sg.fillStyle = "#14213D"; sg.font = "800 170px Tight"; sg.textAlign = "center"; sg.textBaseline = "middle"; sg.fillText("dmyor.com", 512, 160); st.t.needsUpdate = true;
-  var sign = mesh(new THREE.BoxGeometry(.92, .27, .05), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .5, 0, { map: st.t }), M(0xffffff)]); S2.add(sign);
-  // dust puffs at each hit
-  var PUFF = []; for (var i = 0; i < 2; i++) { var pf = new THREE.Mesh(new THREE.RingGeometry(.02, .05, 32), new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0, depthWrite: false })); pf.rotation.x = -Math.PI / 2; S2.add(pf); PUFF.push(pf); }
+  // ================= scene 2: he jumps up and throws everything off his desk =================
+  var S2 = L.stage({ bg: 0x3A86FF, floor: true, shadow: 4, disk: 2.6 }), c2 = new THREE.PerspectiveCamera(34, 1080 / 1920, .05, 80); S2.add(C.root);
+  // face textures: angry (painted) for the scream, the original for the shy bye
+  var FACE = { orig: null, angry: null, norm0: null, normA: null }, FMATS = [];
+  C.root.traverse(function (o) { if (o.isMesh && o.material && o.material.map) { FMATS.push(o.material); FACE.orig = o.material.map; FACE.norm0 = o.material.normalMap; } });
+  window.TEXP = new Promise(function (ok) { var tl = new THREE.TextureLoader(), n = 0; function done() { if (++n == 2) ok(); }
+    tl.load("../face/man_angry_base.jpg", function (tx) { tx.flipY = false; tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 8; FACE.angry = tx; done(); });
+    tl.load("../face/man_angry_normal.jpg", function (tx) { tx.flipY = false; FACE.normA = tx; done(); }); });
+  function setFace(angry) { var m = angry ? FACE.angry : FACE.orig, nm = angry ? FACE.normA : FACE.norm0; if (!m) return; FMATS.forEach(function (mt) { if (mt.map !== m) { mt.map = m; mt.normalMap = nm; mt.needsUpdate = true; } }); }
 
-  function hitK(t) { var k = 0; HITS.forEach(function (h) { var d = t - h[0]; if (d >= 0 && d < .6) k = Math.max(k, h[2] * Math.exp(-d * 9) * (1 + 0 * d)); }); return k; }
-  function armHit(t, side) { var best = null; HITS.forEach(function (h) { if (h[1] != side && h[1] != "B") return; var d = t - h[0]; if (d > -.34 && d < .4 && (!best || Math.abs(d) < Math.abs(best.d))) best = { d: d, h: h }; }); return best; }
+  var DESKY = .78, DZ = .5, WOOD = M(0x8A5A34, .6), desk = new THREE.Group(), top = mesh(new THREE.BoxGeometry(1.7, .06, .8), WOOD); top.position.y = DESKY - .03; desk.add(top);
+  [[-.78, -.34], [.78, -.34], [-.78, .34], [.78, .34]].forEach(function (p) { var lg = mesh(new THREE.BoxGeometry(.06, DESKY - .06, .06), M(0x5e3b20, .6)); lg.position.set(p[0], (DESKY - .06) / 2, p[1]); desk.add(lg); });
+  var front = mesh(new THREE.BoxGeometry(1.64, .42, .03), M(0x7a4d2b, .65)); front.position.set(0, DESKY - .27, .38); desk.add(front);
+  // desk pivots on its front-bottom edge for the flip
+  var deskPivot = new THREE.Group(); deskPivot.position.set(0, 0, DZ + .4); S2.add(deskPivot); desk.position.set(0, 0, -.4); deskPivot.add(desk);
+  // office chair
+  var chair = new THREE.Group(), CHM = M(0x23283B, .5), seat = mesh(new THREE.BoxGeometry(.5, .07, .48), CHM); seat.position.y = .47; chair.add(seat);
+  var back = mesh(new THREE.BoxGeometry(.48, .55, .06), CHM); back.position.set(0, .8, -.23); back.rotation.x = -.1; chair.add(back);
+  var pole = mesh(new THREE.CylinderGeometry(.025, .025, .4, 12), L.STEEL); pole.position.y = .25; chair.add(pole);
+  for (var i = 0; i < 5; i++) { var leg = mesh(new THREE.BoxGeometry(.04, .03, .32), L.STEEL), a5 = i / 5 * 6.283; leg.position.set(Math.sin(a5) * .15, .05, Math.cos(a5) * .15); leg.rotation.y = a5; chair.add(leg); }
+  S2.add(chair);
+
+  // throwables: [build, x, z, release time, throw direction, kind]
+  function grp() { return new THREE.Group(); }
+  function mugM() { var g = grp(), b = mesh(new THREE.CylinderGeometry(.055, .05, .12, 28), M(0xFFFFFF, .35)); b.position.y = .06; g.add(b); var h = mesh(new THREE.TorusGeometry(.035, .01, 10, 24, Math.PI), M(0xFFFFFF, .35)); h.position.set(.055, .065, 0); h.rotation.z = -Math.PI / 2; g.add(h); var c = mesh(new THREE.CircleGeometry(.048, 24), M(0x3b2416, .3)); c.rotation.x = -Math.PI / 2; c.position.y = .105; g.add(c); return g; }
+  function paperM() { var g = grp(); for (var i = 0; i < 6; i++) { var p = mesh(new THREE.BoxGeometry(.3, .006, .4), M(i % 2 ? 0xFFFFFF : 0xF4F1EA, .9)); p.position.y = .004 + i * .007; p.rotation.y = (hash(i) - .5) * .25; g.add(p); } return g; }
+  function bookM() { var g = grp(), b = mesh(new THREE.BoxGeometry(.17, .04, .23), M(0xE63946, .6)); b.position.y = .02; g.add(b); var pg = mesh(new THREE.BoxGeometry(.16, .032, .22), M(0xFFF8E7, .9)); pg.position.set(.006, .02, 0); g.add(pg); return g; }
+  function plantM() { var g = grp(), pot = mesh(new THREE.CylinderGeometry(.06, .045, .09, 20), M(0xD9663B, .7)); pot.position.y = .045; g.add(pot); for (var i = 0; i < 7; i++) { var lf = mesh(new THREE.SphereGeometry(.04, 12, 8), M(0x2A9D8F, .6)); lf.scale.set(.5, 1.3, .3); var a = i / 7 * 6.28; lf.position.set(Math.cos(a) * .03, .13 + hash(i) * .04, Math.sin(a) * .03); lf.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); g.add(lf); } return g; }
+  function laptopM() { var g = grp(), base = mesh(new THREE.BoxGeometry(.36, .018, .25), M(0xB8BEC6, .3, .6)); base.position.y = .009; g.add(base); var lid = mesh(new THREE.BoxGeometry(.36, .24, .012), M(0xB8BEC6, .3, .6)); lid.position.set(0, .13, -.125); lid.rotation.x = -.25; g.add(lid); var scr = mesh(new THREE.PlaneGeometry(.33, .21), M(0x14213D, .2, 0, { emissive: 0x3A86FF, emissiveIntensity: .3 })); scr.position.set(0, .13, -.117); scr.rotation.x = -.25; g.add(scr); return g; }
+  function cupM() { var g = grp(), c = mesh(new THREE.CylinderGeometry(.045, .04, .11, 20), M(0xFFBE0B, .5)); c.position.y = .055; g.add(c); [[0xE63946, .02], [0x14213D, -.015], [0x06D6A0, .0]].forEach(function (p, i) { var pen = mesh(new THREE.CylinderGeometry(.006, .006, .17, 8), M(p[0], .4)); pen.position.set(p[1], .12, (i - 1) * .015); pen.rotation.z = p[1] * 6; g.add(pen); }); return g; }
+  function lampM() { var g = grp(), b = mesh(new THREE.CylinderGeometry(.07, .08, .02, 24), M(0x14213D, .4)); b.position.y = .01; g.add(b); var arm = mesh(new THREE.CylinderGeometry(.012, .012, .3, 10), M(0x14213D, .4)); arm.position.set(0, .16, 0); arm.rotation.z = .2; g.add(arm); var sh = mesh(new THREE.ConeGeometry(.08, .1, 24, 1, true), M(0xFFBE0B, .5, 0, { side: THREE.DoubleSide })); sh.position.set(-.04, .32, 0); sh.rotation.z = -.9; g.add(sh); return g; }
+  function phoneM() { var g = grp(), b = mesh(new THREE.BoxGeometry(.08, .012, .16), M(0x26282b, .3, .5)); b.position.y = .006; g.add(b); var s = mesh(new THREE.PlaneGeometry(.07, .145), M(0x3A86FF, .2, 0, { emissive: 0x3A86FF, emissiveIntensity: .4 })); s.rotation.x = -Math.PI / 2; s.position.y = .013; g.add(s); return g; }
+  function globeM() { var g = grp(), st = mesh(new THREE.CylinderGeometry(.05, .06, .03, 20), M(0x8A5A34, .6)); st.position.y = .015; g.add(st); var gl = mesh(new THREE.SphereGeometry(.08, 24, 16), M(0x06D6A0, .5)); gl.position.y = .12; g.add(gl); var oc = mesh(new THREE.SphereGeometry(.081, 24, 16, 0, 3, 0, 2), M(0x3A86FF, .4)); oc.position.y = .12; g.add(oc); return g; }
+  // direction: x sideways (screen right = +x), y up, z toward camera
+  var THROWS = [
+    { f: paperM, x: -.5, z: .05, T: 7.56, v: [-2.2, 3.4, .4], kind: "paper" },
+    { f: mugM, x: .55, z: .1, T: 8.32, v: [3.4, 2.6, .6], kind: "break" },
+    { f: bookM, x: -.18, z: .14, T: 8.98, v: [.4, 2.2, 4.6], kind: "thud" },
+    { f: plantM, x: .3, z: -.2, T: 11.80, v: [-3.0, 3.0, .8], kind: "break" },
+    { f: laptopM, x: .02, z: .02, T: 12.44, v: [2.4, 3.6, -1.6], kind: "crash" },
+    { f: cupM, x: -.36, z: -.22, T: 15.28, v: [-.6, 4.6, .4], kind: "pens" },
+    { f: lampM, x: .62, z: -.24, T: 17.64, v: [-3.4, 2.6, .5], kind: "break" },
+    { f: phoneM, x: .14, z: .22, T: 18.30, v: [.6, 2.0, 4.8], kind: "thud" },
+    { f: globeM, x: -.62, z: -.2, T: 18.78, v: [3.6, 3.0, .3], kind: "break" } ];
+  THROWS.forEach(function (o, i) { o.o = o.f(); o.home = V(o.x, DESKY, DZ + o.z); o.o.position.copy(o.home); S2.add(o.o); o.side = o.x < 0 ? "Right" : "Left"; o.spin = [(hash(i * 3) - .5) * 14, (hash(i * 5) - .5) * 14, (hash(i * 7) - .5) * 14]; });
+  var FLIP = 20.10;
+  // shards for things that break on the floor
+  var SH_N = 40, shards = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(.025), M(0xFFFFFF, .4), SH_N * THROWS.length), SO = new THREE.Object3D(); shards.castShadow = true; S2.add(shards);
+  THROWS.forEach(function (o, i) { var col = o.kind == "break" ? (i == 1 ? 0xFFFFFF : i == 3 ? 0xD9663B : i == 6 ? 0xFFBE0B : 0x06D6A0) : 0xFFFFFF; for (var k = 0; k < SH_N; k++) shards.setColorAt(i * SH_N + k, L.lin(col)); });
+  // dmyor.com sign that slams onto the desk
+  var stx = L.CT(1024, 300), sg = stx.g; sg.fillStyle = "#FFFFFF"; L.rrect(sg, 0, 0, 1024, 300, 60); sg.fill(); sg.fillStyle = "#14213D"; sg.font = "800 170px Tight"; sg.textAlign = "center"; sg.textBaseline = "middle"; sg.fillText("dmyor.com", 512, 160); stx.t.needsUpdate = true;
+  var sign = mesh(new THREE.BoxGeometry(.92, .27, .05), [M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff), M(0xffffff, .5, 0, { map: stx.t }), M(0xffffff)]); S2.add(sign);
+
+  // where a thrown thing is at time t (after release): ballistic, lands on the floor
+  function fly(o, t, rel) { var d = t - o.T, v = o.v, p = V(rel.x + v[0] * d, rel.y + v[1] * d - 4.9 * d * d, rel.z + v[2] * d), landed = p.y < 0; return { p: p, d: d, landed: landed }; }
+  function landT(o, rel) { var a = -4.9, b = o.v[1], c = rel.y; return (-b - Math.sqrt(b * b - 4 * a * c)) / (2 * a); }
+  // hand path for a throw: reach the object, grab, wind up over the shoulder, release, follow through
+  function throwArm(t, o) { var T = o.T, R0 = T - .5, G = T - .3, Wd = T - .13, F = T + .22; if (t < R0 || t > F + .25) return null;
+    var sgn = o.side == "Right" ? -1 : 1, sh = L.wp(C.bones[o.side + "Arm"]), dir = V(o.v[0], 0, o.v[2]).normalize();
+    var reach = o.home.clone().add(V(0, .06, 0)), wind = V(sh.x + sgn * .1 - dir.x * .25, sh.y + .32, sh.z - .28 - dir.z * .15), rel = V(sh.x + dir.x * .45, sh.y + .22, sh.z + .25 + dir.z * .3), fol = V(sh.x + dir.x * .5, sh.y - .25, sh.z + .35 + dir.z * .2), p, w;
+    if (t < G) p = reach; else if (t < Wd) p = reach.clone().lerp(wind, eio(seg(t, G, Wd))); else if (t < T) p = wind.clone().lerp(rel, Math.pow(seg(t, Wd, T), 1.6)); else p = rel.clone().lerp(fol, eout(seg(t, T, F)));
+    w = t < G ? sm(t, R0, R0 + .14) : t < F ? 1 : 1 - sm(t, F, F + .25); return { p: p, w: w, pole: V(sh.x + sgn * .6, sh.y - .4, sh.z - .3), lean: t < G + .05 ? sm(t, R0, G) * (1 - sm(t, G, G + .15)) : 0, twist: t > Wd - .1 && t < F ? (t < T ? -sm(t, Wd - .1, T) : 1 - sm(t, T, F)) * -dir.x : 0 }; }
+  var RELPOS = THROWS.map(function () { return null; });
 
   SC.desk = { S: S2, c: c2, u: function (t, A) {
-      var bye = sm(t, BYE, BYE + .35), lt = t - TWIST;
-      C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); C.root.scale.setScalar(1);
-      var wav = t > BYE + .35 ? 1 : 0;
-      L.pose(C, { t: t, still: true, act: ["angry", .75 * (1 - bye), lt * 1.1] });
-      // shy: head tilts and drops a little, shoulders creep up
-      if (bye > 0) { var db = C.drv.bones; db.Neck.rotateZ(.32 * bye); db.Neck.rotateX(.18 * bye); db.Spine2.rotateX(.06 * bye); db.Spine.rotateZ(-.05 * bye); C.retarget(); C.root.updateMatrixWorld(true); }
-      // fists: wind up above the shoulder, slam down on the desk
-      if (t < BYE) ["Right", "Left"].forEach(function (side) { var b = armHit(t, side[0]); if (!b) return; var d = b.d, sgn = side == "Right" ? -1 : 1, sh = L.wp(C.bones[side + "Arm"]);
-        var up = V(sh.x + sgn * .12, sh.y + .55, .22), down = V(sh.x + sgn * .02, DESKY + .06, .4), p;
-        if (d < -.08) p = up.clone().lerp(up, 1); else if (d < 0) p = up.clone().lerp(down, Math.pow(seg(d, -.08, 0), 2)); else p = down.clone().add(V(0, .12 * sm(d, .14, .4), 0));
-        var w = d < -.08 ? sm(d, -.34, -.12) : (d < .14 ? 1 : 1 - sm(d, .14, .4)); L.ikArm(C, side, p, V(sh.x + sgn * .5, sh.y - .3, -.3), w); });
-      // bye: a small shy wave right beside his face
-      if (t > BYE + .3) { var hd0 = L.wp(C.bones.Head), wk = sm(t, BYE + .3, BYE + .7); L.ikArm(C, "Right", V(hd0.x - .21 + .04 * Math.sin((t - BYE) * 13), hd0.y - .06 + .015 * Math.sin((t - BYE) * 26), hd0.z + .13), V(hd0.x - .6, hd0.y - .6, hd0.z - .2), wk); }
-      // desk + props react
-      var hk = hitK(t); desk.position.y = DESKY - .035 - .018 * hk;
-      PROPS.forEach(function (pr) { var y = 0, rx = 0, rz = 0; HITS.forEach(function (h) { var d = t - h[0]; if (d > 0 && d < .5) { var v = 1.5 * h[2] * (.7 + .5 * pr.s), hy = v * d - 4.9 * d * d * 1.6; if (hy > y) { y = hy; rx = (pr.s - .5) * 1.2 * hy * 6; rz = (hash(pr.s * 9) - .5) * hy * 8; } } });
-        pr.o.position.set(pr.x, DESKY + Math.max(0, y), .48 + pr.z); pr.o.visible = bye < .5; pr.o.rotation.set(rx, pr.s * 3, rz); });
-      HITS.forEach(function (h, i) { var d = t - h[0]; if (d > 0 && d < .45) { var pf = PUFF[i % 2], k = d / .45; pf.position.set(h[1] == "L" ? .2 : h[1] == "R" ? -.2 : 0, DESKY + .005, .55); pf.scale.setScalar(1 + 6 * k); pf.material.opacity = .55 * (1 - k); } });
+      var bye = sm(t, BYE, BYE + .35), lt = t - TWIST, stand = sm(t, TWIST + .06, TWIST + .42), scream = t < BYE;
+      setFace(scream);
+      C.root.position.set(0, 0, lerp(-.12, 0, stand)); C.root.rotation.set(0, 0, 0); C.root.scale.setScalar(1);
+      var act = stand < .5 ? ["sit_idle", 1 - stand, 1.0] : ["angry", .7 * (1 - bye), lt * 1.15];
+      L.pose(C, { t: t, still: true, act: act });
+      // body: jump up, lean into each grab, twist into each throw, shake the head while screaming, bounce
+      var db = C.drv.bones, lean = 0, twist = 0, arms = [];
+      THROWS.forEach(function (o) { var ta = throwArm(t, o); if (ta) { arms.push([o, ta]); lean = Math.max(lean, ta.lean); twist += ta.twist; } });
+      var flip = seg(t, FLIP - .45, FLIP + .1), flipLift = sm(t, FLIP - .45, FLIP - .1);
+      if (scream && stand > .5) { db.Spine.rotateX(.42 * lean + .25 * flipLift); db.Spine1.rotateY(.45 * twist); db.Spine.rotateY(.2 * twist); db.Neck.rotateY(.13 * Math.sin(t * 15) * (1 - lean)); db.Neck.rotateX(-.08 - .06 * Math.sin(t * 7)); db.Spine2.rotateZ(.06 * Math.sin(t * 3.1)); C.retarget(); C.root.updateMatrixWorld(true); }
+      C.root.position.y += scream && stand > .5 ? .02 * Math.abs(Math.sin(t * 6.5)) : 0;
+      // shy bye: head tilted, shoulders up, sways side to side, one hand on his cheek, the other waves small
+      if (bye > 0) { db.Neck.rotateZ(.3 * bye * (1 + .15 * Math.sin((t - BYE) * 3))); db.Neck.rotateX(.2 * bye); db.Spine.rotateY(.18 * bye * Math.sin((t - BYE) * 4)); db.Spine2.rotateX(.07 * bye); db.LeftShoulder && db.LeftShoulder.rotateZ(-.15 * bye); db.RightShoulder && db.RightShoulder.rotateZ(.15 * bye); C.retarget(); C.root.updateMatrixWorld(true); }
+      arms.forEach(function (e) { L.ikArm(C, e[0].side, e[1].p, e[1].pole, e[1].w); });
+      // flip: both hands under the near edge, lift
+      if (t > FLIP - .5 && t < FLIP + .5) { var fw = sm(t, FLIP - .5, FLIP - .35) * (1 - sm(t, FLIP + .15, FLIP + .45)), ey = DESKY + .35 * flipLift + .5 * sm(t, FLIP - .1, FLIP + .1);
+        ["Right", "Left"].forEach(function (s) { var sx = s == "Right" ? -.32 : .32; L.ikArm(C, s, V(sx, ey - .02, DZ - .28 + .2 * sm(t, FLIP - .1, FLIP + .1)), V(sx * 2, .6, -.4), fw); }); }
+      if (bye > 0) { var hd0 = L.wp(C.bones.Head), wk = sm(t, BYE + .25, BYE + .6);
+        L.ikArm(C, "Left", hd0.clone().add(V(.08, -.12, .07)), hd0.clone().add(V(.5, -.6, -.2)), wk);
+        L.ikArm(C, "Right", V(hd0.x - .24 + .035 * Math.sin((t - BYE) * 12), hd0.y - .14 + .012 * Math.sin((t - BYE) * 24), hd0.z + .14), V(hd0.x - .6, hd0.y - .6, hd0.z - .2), wk); }
+      // chair shoots back and tips over when he jumps up
+      var ck = seg(t, TWIST + .12, TWIST + .7); chair.position.set(0, 0, -.32 - 1.1 * eout(ck)); chair.rotation.set(-1.45 * Math.pow(ck, 1.6), .5 * ck, 0); chair.visible = bye < .5;
+      // throwables
+      var shN = 0, sk = 0;
+      THROWS.forEach(function (o, i) { var ta = throwArm(t, o), held = t > o.T - .3 && t < o.T;
+        if (t <= o.T - .3) { o.o.position.copy(o.home); o.o.rotation.set(0, hash(i) * 2, 0); }
+        else if (held) { var hp = L.wp(C.bones[o.side + "Hand"]); o.o.position.copy(hp).add(V(0, -.06, 0)); o.o.rotation.set(.3 * seg(t, o.T - .3, o.T), hash(i) * 2, 0); RELPOS[i] = hp.clone().add(V(0, -.06, 0)); }
+        else { var rel = RELPOS[i] || o.home.clone().add(V(0, .5, 0)), f = fly(o, t, rel), lt2 = landT(o, rel); var d = Math.min(f.d, lt2);
+          o.o.position.set(rel.x + o.v[0] * d, Math.max(0, rel.y + o.v[1] * d - 4.9 * d * d), rel.z + o.v[2] * d); o.o.rotation.set(o.spin[0] * d, hash(i) * 2 + o.spin[1] * d, o.spin[2] * d);
+          // things that hit the floor shatter
+          if (f.d > lt2 && o.kind == "break") { o.o.visible = false; var dd = f.d - lt2, base = o.o.position;
+            for (var k = 0; k < SH_N; k++) { var ang = hash(i * 31 + k) * 6.283, sp = .6 + hash(k * 7 + i) * 1.6, vy = .8 + hash(k * 3 + i) * 2.2, tt = Math.min(dd, 1.2), y = Math.max(0, vy * tt - 4.9 * tt * tt);
+              SO.position.set(base.x + Math.cos(ang) * sp * tt, y, base.z + Math.sin(ang) * sp * tt); SO.rotation.set(k + tt * 9, k * 2 + tt * 7, 0); SO.scale.setScalar(.6 + hash(k) * 1.2); SO.updateMatrix(); shards.setMatrixAt(i * SH_N + k, SO.matrix); } }
+          else o.o.visible = true;
+          if (o.kind == "paper") o.o.children.forEach(function (pp, k) { pp.position.set((hash(k) - .5) * f.d * 1.4, .004 + k * .007 + (hash(k + 4) - .5) * f.d * .8, (hash(k + 9) - .5) * f.d * 1.2); pp.rotation.set(f.d * (2 + k), hash(k) + f.d * (1 + k * .5), f.d * 3); });
+          if (o.kind == "pens") o.o.children.forEach(function (pp, k) { if (k) pp.position.set((k - 2) * .1 * f.d * 4, .12 + .3 * f.d, (k - 2) * .05 * f.d); }); }
+        if (t > o.T && t < o.T + .4) sk = Math.max(sk, 1 - (t - o.T) / .4); });
+      for (var i = 0; i < THROWS.length; i++) if (!(t > THROWS[i].T && THROWS[i].kind == "break" && !THROWS[i].o.visible)) for (var k = 0; k < SH_N; k++) shards.setMatrixAt(i * SH_N + k, new THREE.Matrix4().makeScale(0, 0, 0));
+      shards.instanceMatrix.needsUpdate = true;
+      // desk flip on FOREVER: tips forward onto its top, toward the camera
+      var fa = flip * flip * (3 - 2 * flip); deskPivot.rotation.x = 1.75 * Math.pow(seg(t, FLIP - .15, FLIP + .35), 1.5); deskPivot.visible = bye < .5;
+      var fk = t > FLIP + .3 && t < FLIP + .9 ? 1 - (t - FLIP - .3) / .6 : 0; sk = Math.max(sk, fk * 1.4);
       // sign drop
       var sd = seg(t, SIGN, SIGN + .22), sy = t < SIGN ? 3 : lerp(2.2, DESKY + .135, sd * sd) + (t > SIGN + .22 ? .05 * Math.exp(-(t - SIGN - .22) * 9) * Math.abs(Math.sin((t - SIGN) * 30)) : 0);
-      sign.visible = t > SIGN && t < SIGNOFF + .4; sign.position.set(0, sy + (t > SIGNOFF ? 3 * Math.pow(seg(t, SIGNOFF, SIGNOFF + .4), 2) : 0), .62); sign.rotation.set(-.12, 0, (1 - sd) * .4);
-      // camera: handheld, dips on each hit, cranes up and down between lines, then pushes into a close-up for the bye
-      var sh2 = hk * .03, n1 = Math.sin(t * 2.3) * .5 + Math.sin(t * 3.7) * .3, n2 = Math.cos(t * 1.9) * .5 + Math.sin(t * 4.3) * .2;
-      var crane = .35 * Math.sin((t - TWIST) * 1.15), dist = 3.1 - .5 * Math.sin((t - TWIST) * .7) - .35 * sm(t, TWIST, TWIST + .4) * (1 - sm(t, TWIST + .4, TWIST + 1.2));
-      var tgt = V(0, 1.25 + .05 * crane, .1), pos = V(.35 * n1 + .5 * Math.sin((t - TWIST) * .55), 1.35 + crane - .2 * hk, dist + .3 * hk);
-      pos.x += (hash(t * 91) - .5) * sh2 * 4; pos.y += (hash(t * 77) - .5) * sh2 * 4;
-      var face = L.wp(C.bones.Head).add(V(0, .06, 0)), roll = .06 * n2 + .04 * hk * (hash(t * 33) - .5);
-      if (bye > 0) { var bk = eio(bye); tgt.lerp(face.clone().add(V(-.07, -.14, 0)), bk); pos.lerp(face.clone().add(V(-.02, -.05, 1.5)), bk); roll *= 1 - bk; }
-      L.look(c2, pos, tgt, 34 - 6 * bye, roll); S2.updateMatrixWorld(); A.face = L.proj(c2, face); A.hk = hk; A.mark = L.proj(c2, L.wp(C.bones.Head).add(V(-.13, .14, .05)));
+      sign.visible = t > SIGN && t < SIGNOFF + .4; sign.position.set(0, sy + (t > SIGNOFF ? 3 * Math.pow(seg(t, SIGNOFF, SIGNOFF + .4), 2) : 0), DZ + .14); sign.rotation.set(-.12, 0, (1 - sd) * .4);
+      // camera: low handheld, tilts up as he stands, jolts on every throw, pushes in for the bye
+      var n1 = Math.sin(t * 2.3) * .5 + Math.sin(t * 3.7) * .3, n2 = Math.cos(t * 1.9) * .5 + Math.sin(t * 4.3) * .2, crane = .28 * Math.sin((t - TWIST) * 1.15);
+      var dist = 3.0 - .4 * Math.sin((t - TWIST) * .7), tgt = V(0, lerp(.95, 1.2, stand) + .05 * crane, .1), pos = V(.35 * n1 + .45 * Math.sin((t - TWIST) * .55), lerp(1.05, 1.3, stand) + crane, dist + .25 * sk);
+      var fv = sm(t, FLIP - .7, FLIP - .2) * (1 - sm(t, BYE - .3, BYE)); tgt.y = lerp(tgt.y, .62, fv); pos.y = lerp(pos.y, 1.75, fv); pos.z += .9 * fv; pos.x = lerp(pos.x, .25, fv);
+      pos.x += (hash(t * 91) - .5) * sk * .12; pos.y += (hash(t * 77) - .5) * sk * .12;
+      var face = L.wp(C.bones.Head).add(V(0, .06, 0)), roll = .06 * n2 + .05 * sk * (hash(t * 33) - .5);
+      if (bye > 0) { var bk = eio(bye); tgt.lerp(face.clone().add(V(-.06, -.14, 0)), bk); pos.lerp(face.clone().add(V(-.02, -.05, 1.5)), bk); roll *= 1 - bk; }
+      L.look(c2, pos, tgt, 34 - 6 * bye, roll); S2.updateMatrixWorld(); A.face = L.proj(c2, face); A.hk = sk;
+      A.mark = L.proj(c2, L.wp(C.bones.Head).add(V(-.13, .14, .05)));
       A.cheeks = [-1, 1].map(function (s) { return L.proj(c2, L.wp(C.bones.Head).add(V(s * .055, .0, .085))); }); } };
 };
 </script>
@@ -178,7 +241,7 @@ function frame(t) { X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filte
     var bl = sm(t, BYE + .3, BYE + .7); if (bl > 0 && A.cheeks) A.cheeks.forEach(function (p) { var g = X.createRadialGradient(p[0], p[1], 0, p[0], p[1], 60); g.addColorStop(0, "rgba(255,110,130," + .45 * bl + ")"); g.addColorStop(1, "rgba(255,110,130,0)"); X.fillStyle = g; X.beginPath(); X.ellipse(p[0], p[1], 60, 40, 0, 0, 7); X.fill(); }); }
   grain(t); caption(t, A); }
 window.__duration = DUR;
-Promise.all([document.fonts.load("800 60px Tight"), document.fonts.load("700 60px Tight")]).then(function () { return WORLD.init(); }).then(function () {
+Promise.all([document.fonts.load("800 60px Tight"), document.fonts.load("700 60px Tight")]).then(function () { return WORLD.init(); }).then(function () { return window.TEXP; }).then(function () {
   window.__seek = function (t) { frame(t); return Promise.resolve(); }; frame(0);
   var btn = document.getElementById("playBtn"); if (btn) btn.onclick = function () { btn.style.display = "none"; var a = new Audio("audio_mixed.mp3"); a.play(); var t0 = performance.now();
     (function loop() { var t = (performance.now() - t0) / 1000; if (t > DUR) return; frame(t); requestAnimationFrame(loop); })(); }; });
