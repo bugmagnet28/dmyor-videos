@@ -1,0 +1,204 @@
+{
+ "n": 5,
+ "twist": 6.18,
+ "pivot": 5.2,
+ "bye": 20.8,
+ "sign": 12.52,
+ "signoff": 16.78,
+ "flip": 19.9,
+ "screams": [
+  [
+   9.68,
+   10.53
+  ],
+  [
+   15.78,
+   16.68
+  ]
+ ],
+ "throws": [
+  7.76,
+  8.6,
+  10.8,
+  11.48,
+  14.06,
+  14.74,
+  16.98,
+  17.7,
+  18.42
+ ],
+ "tot": 23.22,
+ "subs": [
+  [
+   0.0,
+   1.18,
+   "When your muscles hurt",
+   "calm"
+  ],
+  [
+   1.18,
+   2.18,
+   "after the gym,",
+   "calm"
+  ],
+  [
+   2.32,
+   3.52,
+   "it's not actually the",
+   "calm"
+  ],
+  [
+   3.52,
+   4.76,
+   "workout that hurts.",
+   "calm"
+  ],
+  [
+   5.2,
+   6.18,
+   "What hurts is...",
+   "calm"
+  ],
+  [
+   6.22,
+   7.42,
+   "REALIZING IT'S YOUR",
+   "s"
+  ],
+  [
+   7.42,
+   8.6,
+   "FIRST WORKOUT SINCE",
+   "s"
+  ],
+  [
+   8.6,
+   9.68,
+   "MARCH! WORKOUT NUMBER",
+   "s"
+  ],
+  [
+   9.68,
+   10.53,
+   "AAAAAAH!",
+   "s"
+  ],
+  [
+   11.48,
+   12.58,
+   "TWO CAN BE PLANNED AT",
+   "s"
+  ],
+  [
+   12.58,
+   13.899999999999999,
+   "DMYOR.COM.",
+   "s"
+  ],
+  [
+   14.06,
+   14.74,
+   "WE'LL REMIND YOU",
+   "s"
+  ],
+  [
+   14.74,
+   15.78,
+   "LOVINGLY. OH,",
+   "s"
+  ],
+  [
+   15.78,
+   16.68,
+   "AAAAAAH!",
+   "s"
+  ],
+  [
+   17.18,
+   18.12,
+   "AND YOU CAN POST YOUR",
+   "s"
+  ],
+  [
+   18.12,
+   19.18,
+   "DREAMS THERE TOO.",
+   "s"
+  ],
+  [
+   19.3,
+   19.9,
+   "THEY STAY THERE",
+   "s"
+  ],
+  [
+   19.9,
+   20.54,
+   "FOREVER.",
+   "s"
+  ],
+  [
+   20.8,
+   23.22,
+   "okay, bye-bye!",
+   "bye"
+  ]
+ ],
+ "vision": "Work out 4 days a week",
+ "today": "Today: workout #2",
+ "ms": [
+  [
+   "MILESTONE 1",
+   "Show up, not show off",
+   [
+    "20 min is enough",
+    "Lay out clothes tonight"
+   ]
+  ],
+  [
+   "MILESTONE 2",
+   "Build the habit",
+   [
+    "Same days each week",
+    "Log every session"
+   ]
+  ],
+  [
+   "MILESTONE 3",
+   "Level up",
+   [
+    "Add 1 new exercise",
+    "Test yourself in May"
+   ]
+  ]
+ ],
+ "phone": {
+  "in0": 6.88,
+  "type0": 7.13,
+  "type1": 8.43,
+  "btn": 8.58,
+  "tree0": 9.23,
+  "explore": 16.83,
+  "chip": 14.38,
+  "treeK": 1,
+  "glow": 19.2,
+  "out0": 20.55
+ },
+ "intro_sfx": [
+  [
+   0.5,
+   "objfall",
+   0.2
+  ],
+  [
+   0.55,
+   "woodthud",
+   0.18
+  ],
+  [
+   "pivot",
+   "heartbeat",
+   0.12
+  ]
+ ]
+}

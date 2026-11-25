@@ -1,0 +1,202 @@
+{
+ "n": 2,
+ "twist": 6.3,
+ "pivot": 4.46,
+ "bye": 19.5,
+ "sign": 13.54,
+ "signoff": 15.72,
+ "flip": 18.65,
+ "screams": [
+  [
+   9.9,
+   10.7
+  ],
+  [
+   15.05,
+   15.9
+  ]
+ ],
+ "throws": [
+  7.92,
+  8.86,
+  11.2,
+  11.92,
+  12.76,
+  14.55,
+  16.34,
+  16.86,
+  17.5
+ ],
+ "tot": 21.88,
+ "subs": [
+  [
+   0.0,
+   1.3599999999999999,
+   "When you cut an onion,",
+   "calm"
+  ],
+  [
+   1.52,
+   2.54,
+   "it's not actually the",
+   "calm"
+  ],
+  [
+   2.54,
+   4.08,
+   "onion that makes you cry.",
+   "calm"
+  ],
+  [
+   4.46,
+   6.3,
+   "What makes you cry is...",
+   "calm"
+  ],
+  [
+   6.34,
+   7.92,
+   "YOUR 2023 GOALS LIST",
+   "s"
+  ],
+  [
+   7.92,
+   8.86,
+   "STILL SITTING IN YOUR",
+   "s"
+  ],
+  [
+   8.86,
+   9.84,
+   "NOTES APP!",
+   "s"
+  ],
+  [
+   9.9,
+   10.7,
+   "AAAAAAH!",
+   "s"
+  ],
+  [
+   10.7,
+   11.92,
+   "TISSUES ARE IN AISLE",
+   "s"
+  ],
+  [
+   11.92,
+   13.6,
+   "FOUR! YOUR PLAN IS AT",
+   "s"
+  ],
+  [
+   13.6,
+   15.05,
+   "DMYOR.COM!",
+   "s"
+  ],
+  [
+   15.05,
+   15.9,
+   "AAAAAAH!",
+   "s"
+  ],
+  [
+   15.92,
+   17.08,
+   "OH, AND YOU CAN POST",
+   "s"
+  ],
+  [
+   17.08,
+   18.2,
+   "YOUR DREAMS THERE TOO.",
+   "s"
+  ],
+  [
+   18.28,
+   18.8,
+   "THEY STAY THERE",
+   "s"
+  ],
+  [
+   18.8,
+   19.279999999999998,
+   "FOREVER.",
+   "s"
+  ],
+  [
+   19.5,
+   21.88,
+   "okay, bye-bye!",
+   "bye"
+  ]
+ ],
+ "vision": "Hit every goal on my list",
+ "today": "Today: 1 goal, 1 step",
+ "ms": [
+  [
+   "MILESTONE 1",
+   "Pick the 3 that matter",
+   [
+    "Cross off the rest",
+    "Write why each matters"
+   ]
+  ],
+  [
+   "MILESTONE 2",
+   "Plan the first month",
+   [
+    "One step per week",
+    "Put it in the calendar"
+   ]
+  ],
+  [
+   "MILESTONE 3",
+   "Check in every Sunday",
+   [
+    "Mark done or waited",
+    "Adjust next week"
+   ]
+  ]
+ ],
+ "phone": {
+  "in0": 7.0,
+  "type0": 7.25,
+  "type1": 8.55,
+  "btn": 8.7,
+  "tree0": 9.35,
+  "explore": 15.77,
+  "chip": 14.5,
+  "treeK": 1,
+  "glow": 17.95,
+  "out0": 19.25
+ },
+ "intro_sfx": [
+  [
+   0.6,
+   "woodthud",
+   0.12
+  ],
+  [
+   1.2,
+   "woodthud",
+   0.12
+  ],
+  [
+   1.8,
+   "woodthud",
+   0.12
+  ],
+  [
+   2.4,
+   "woodthud",
+   0.12
+  ],
+  [
+   "pivot",
+   "bubble",
+   0.12
+  ]
+ ]
+}

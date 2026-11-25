@@ -1,0 +1,166 @@
+{
+ "n": 9,
+ "twist": 5.62,
+ "pivot": 4.6,
+ "bye": 19.04,
+ "sign": 13.34,
+ "signoff": 14.84,
+ "flip": 18.16,
+ "screams": [],
+ "throws": [
+  7.22,
+  8.12,
+  9.04,
+  9.94,
+  10.66,
+  12.44,
+  15.04,
+  15.82,
+  16.84
+ ],
+ "tot": 21.48,
+ "subs": [
+  [
+   0.0,
+   1.72,
+   "When you get goosebumps,",
+   "calm"
+  ],
+  [
+   1.74,
+   3.26,
+   "it's not actually the cold",
+   "calm"
+  ],
+  [
+   3.26,
+   4.6,
+   "that gives them to you,",
+   "calm"
+  ],
+  [
+   4.6,
+   5.62,
+   "it's...",
+   "calm"
+  ],
+  [
+   5.66,
+   6.38,
+   "REMEMBERING YOU SAID",
+   "s"
+  ],
+  [
+   6.38,
+   8.12,
+   "THIS YEAR IS MY YEAR,",
+   "s"
+  ],
+  [
+   8.12,
+   9.66,
+   "FOUR YEARS IN A ROW!",
+   "s"
+  ],
+  [
+   9.94,
+   10.66,
+   "FIFTH TIME'S THE",
+   "s"
+  ],
+  [
+   10.66,
+   12.3,
+   "CHARM, ESPECIALLY WITH",
+   "s"
+  ],
+  [
+   12.3,
+   14.879999999999999,
+   "A PLAN! DMYOR.COM!",
+   "s"
+  ],
+  [
+   15.04,
+   16.06,
+   "OH, AND YOU CAN POST",
+   "s"
+  ],
+  [
+   16.06,
+   17.3,
+   "YOUR DREAMS THERE TOO!",
+   "s"
+  ],
+  [
+   17.42,
+   18.16,
+   "THEY STAY THERE",
+   "s"
+  ],
+  [
+   18.16,
+   18.8,
+   "FOREVER!",
+   "s"
+  ],
+  [
+   19.04,
+   21.48,
+   "okay, bye-bye!",
+   "bye"
+  ]
+ ],
+ "vision": "Launch my own business",
+ "today": "Today: write the idea down",
+ "ms": [
+  [
+   "MILESTONE 1",
+   "Pick the idea",
+   [
+    "Who it's for",
+    "What problem it solves"
+   ]
+  ],
+  [
+   "MILESTONE 2",
+   "Test it small",
+   [
+    "Talk to 10 people",
+    "Sell one before building"
+   ]
+  ],
+  [
+   "MILESTONE 3",
+   "Launch",
+   [
+    "Set a date",
+    "Tell everyone"
+   ]
+  ]
+ ],
+ "phone": {
+  "in0": 6.32,
+  "type0": 6.57,
+  "type1": 7.87,
+  "btn": 8.02,
+  "tree0": 8.67,
+  "explore": 14.89,
+  "chip": 13.82,
+  "treeK": 1,
+  "glow": 17.46,
+  "out0": 18.79
+ },
+ "intro_sfx": [
+  [
+   0.3,
+   "wind",
+   0.08
+  ],
+  [
+   "pivot",
+   "shimmer",
+   0.1
+  ]
+ ]
+}

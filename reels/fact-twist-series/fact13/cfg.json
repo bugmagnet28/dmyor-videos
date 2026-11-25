@@ -1,0 +1,160 @@
+{
+ "n": 13,
+ "twist": 5.14,
+ "pivot": 4.36,
+ "bye": 18.62,
+ "sign": 11.66,
+ "signoff": 13.88,
+ "flip": 17.77,
+ "screams": [],
+ "throws": [
+  6.88,
+  7.68,
+  9.34,
+  10.74,
+  13.04,
+  14.08,
+  15.5,
+  16.12,
+  16.8
+ ],
+ "tot": 21.56,
+ "subs": [
+  [
+   0.0,
+   1.16,
+   "when you can't sleep at",
+   "calm"
+  ],
+  [
+   1.16,
+   2.8,
+   "night it's not actually",
+   "calm"
+  ],
+  [
+   2.8,
+   4.02,
+   "the coffee keeping you",
+   "calm"
+  ],
+  [
+   4.02,
+   5.14,
+   "awake it's...",
+   "calm"
+  ],
+  [
+   5.18,
+   6.3,
+   "THE LIFE YOU KNOW",
+   "s"
+  ],
+  [
+   6.3,
+   7.24,
+   "YOU'RE SUPPOSED TO BE",
+   "s"
+  ],
+  [
+   7.24,
+   9.88,
+   "LIVING START LIVING IT",
+   "s"
+  ],
+  [
+   9.88,
+   11.04,
+   "TOMORROW MORNING WITH",
+   "s"
+  ],
+  [
+   11.04,
+   13.04,
+   "A PLAN FROM DMYOR.COM",
+   "s"
+  ],
+  [
+   13.04,
+   15.86,
+   "SWEET DREAMS OH AND",
+   "s"
+  ],
+  [
+   15.86,
+   16.58,
+   "YOU CAN POST YOUR",
+   "s"
+  ],
+  [
+   16.58,
+   17.76,
+   "DREAMS THERE TOO THEY",
+   "s"
+  ],
+  [
+   17.76,
+   18.86,
+   "STAY THERE FOREVER",
+   "s"
+  ],
+  [
+   18.62,
+   21.56,
+   "okay, bye-bye!",
+   "bye"
+  ]
+ ],
+ "vision": "Go full-time on my startup",
+ "today": "Today: 1 hour before work",
+ "ms": [
+  [
+   "MILESTONE 1",
+   "Prove it works",
+   [
+    "Get 10 paying users",
+    "Track revenue weekly"
+   ]
+  ],
+  [
+   "MILESTONE 2",
+   "Build a runway",
+   [
+    "Save 6 months of costs",
+    "Cut what you don't need"
+   ]
+  ],
+  [
+   "MILESTONE 3",
+   "Make the jump",
+   [
+    "Pick a quit date",
+    "Tell your manager"
+   ]
+  ]
+ ],
+ "phone": {
+  "in0": 5.84,
+  "type0": 6.09,
+  "type1": 7.39,
+  "btn": 7.54,
+  "tree0": 8.19,
+  "explore": 13.93,
+  "chip": 13.23,
+  "treeK": 0.98,
+  "glow": 17.07,
+  "out0": 18.37
+ },
+ "intro_sfx": [
+  [
+   0.3,
+   "clock",
+   0.1
+  ],
+  [
+   "pivot",
+   "clock",
+   0.1
+  ]
+ ]
+}

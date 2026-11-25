@@ -1,0 +1,177 @@
+{
+ "n": 3,
+ "twist": 6.58,
+ "pivot": 5.3,
+ "bye": 17.88,
+ "sign": 12.44,
+ "signoff": 13.98,
+ "flip": 17.02,
+ "screams": [],
+ "throws": [
+  8.08,
+  9.1,
+  9.82,
+  10.5,
+  11.3,
+  12.74,
+  14.18,
+  14.96,
+  15.62
+ ],
+ "tot": 20.3,
+ "subs": [
+  [
+   0.0,
+   0.98,
+   "When you get a brain",
+   "calm"
+  ],
+  [
+   0.98,
+   2.72,
+   "freeze, it's not actually",
+   "calm"
+  ],
+  [
+   2.72,
+   4.08,
+   "the ice cream that freezes",
+   "calm"
+  ],
+  [
+   4.08,
+   4.9,
+   "your brain.",
+   "calm"
+  ],
+  [
+   5.3,
+   6.58,
+   "What freezes it is...",
+   "calm"
+  ],
+  [
+   6.62,
+   7.78,
+   "SOMEONE ASKING,",
+   "s"
+  ],
+  [
+   8.08,
+   8.94,
+   "SO WHAT'S YOUR FIVE",
+   "s"
+  ],
+  [
+   8.94,
+   9.639999999999999,
+   "-YEAR PLAN?",
+   "s"
+  ],
+  [
+   9.82,
+   10.5,
+   "TO HAVE AN ANSWER",
+   "s"
+  ],
+  [
+   10.5,
+   11.64,
+   "BEFORE THE NEXT FAMILY",
+   "s"
+  ],
+  [
+   11.64,
+   13.12,
+   "DINNER, VISIT DMYOR",
+   "s"
+  ],
+  [
+   13.12,
+   14.96,
+   ".COM. OH, AND YOU CAN",
+   "s"
+  ],
+  [
+   14.96,
+   15.86,
+   "POST YOUR DREAMS THERE",
+   "s"
+  ],
+  [
+   15.86,
+   17.02,
+   "TOO. THEY STAY THERE",
+   "s"
+  ],
+  [
+   17.02,
+   17.58,
+   "FOREVER.",
+   "s"
+  ],
+  [
+   17.88,
+   20.3,
+   "okay, bye-bye!",
+   "bye"
+  ]
+ ],
+ "vision": "Have a real five-year plan",
+ "today": "Today: write year 1",
+ "ms": [
+  [
+   "MILESTONE 1",
+   "Picture year five",
+   [
+    "Where you live",
+    "What you do daily"
+   ]
+  ],
+  [
+   "MILESTONE 2",
+   "Work back to year one",
+   [
+    "3 milestones",
+    "1 skill to learn"
+   ]
+  ],
+  [
+   "MILESTONE 3",
+   "This month",
+   [
+    "First small step",
+    "Tell one person"
+   ]
+  ]
+ ],
+ "phone": {
+  "in0": 7.28,
+  "type0": 7.53,
+  "type1": 8.83,
+  "btn": 8.98,
+  "tree0": 9.63,
+  "explore": 14.03,
+  "chip": 13.33,
+  "treeK": 0.72,
+  "glow": 16.32,
+  "out0": 17.63
+ },
+ "intro_sfx": [
+  [
+   0.3,
+   "pop",
+   0.08
+  ],
+  [
+   "pivot",
+   "shimmer",
+   0.14
+  ],
+  [
+   "pivot",
+   "wind",
+   0.08
+  ]
+ ]
+}
