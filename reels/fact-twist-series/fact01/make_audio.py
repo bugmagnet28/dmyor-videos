@@ -117,7 +117,8 @@ add(FX, snd("pop", 0, .4, .003, .1), 21.74, .10); add(FX, snd("shimmer", 0, 1.4,
 # once the calm music starts, every sound effect goes silent (only voice + calm music) until the bye
 mute = np.ones(N); i0, i1, i2 = int(CALM0 * SR), int((CALM0 + .3) * SR), int((BYE - .05) * SR)
 mute[i0:i1] = np.linspace(1, 0, i1 - i0); mute[i1:i2] = 0
-FX *= mute
+FX *= mute if os.environ.get("MUTE_FX") else 1
+MUS *= 0  # owner 2026-11-26: no music at all, sound effects only
 # ---------- mix ----------
 v, sr = sf.read(os.path.join(D, "audio.wav")); v = v[:N] if len(v) >= N else np.pad(v, (0, N - len(v)))
 vr = np.sqrt(np.mean(v[np.abs(v) > 1e-3] ** 2))
