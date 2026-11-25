@@ -16,11 +16,16 @@ var BG = 0xE8743B;
 window.SCENES = function (L, chars, SC) {
   var V = L.V, C = chars[0];
   var S = L.stage({ bg: BG, floor: false, shadow: 3 }), c = new THREE.PerspectiveCamera(26, 1080 / 1920, .05, 200);
-  S.add(C.root); S.fog.near = 50; S.fog.far = 200;
+  S.add(C.root); S.fog.near = 50;
+  // optional face texture swap (?tex=tex/rig_basecolor_sad.jpg)
+  window.TEXP = Q.get("tex") ? new Promise(function (ok) { new THREE.TextureLoader().load(Q.get("tex"), function (tx) { tx.flipY = false; tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 8;
+    C.root.traverse(function (o) { if (o.isMesh && o.material && o.material.map) { o.material.map = tx; o.material.needsUpdate = true; } });
+      if (!Q.get("ntex")) return ok(); new THREE.TextureLoader().load(Q.get("ntex"), function (nt) { nt.flipY = false;
+        C.root.traverse(function (o) { if (o.isMesh && o.material && o.material.normalMap) { o.material.normalMap = nt; o.material.needsUpdate = true; } }); ok(); }); }); }) : Promise.resolve(); S.fog.far = 200;
   var cp = (Q.get("cam") || "0.55,1.5,3.1").split(",").map(Number), tg = (Q.get("tgt") || "0,1.3,0").split(",").map(Number);
   SC.main = { S: S, c: c, u: function (t, A) {
     C.root.position.set(0, 0, 0); C.root.rotation.y = 0; C.root.scale.set(.9, 1, .9);
-    L.pose(C, { t: t, act: L.actAt(t, [[ACT, 0, 10]]) });
+    L.pose(C, { t: t, sad: Number(Q.get("sad") || 0), act: L.actAt(t, [[ACT, 0, 10]]) });
     L.look(c, V(cp[0], cp[1], cp[2]), V(tg[0], tg[1], tg[2]), 26); S.updateMatrixWorld(); } };
 };
 </script>
@@ -34,7 +39,7 @@ window.SCENES = function (L, chars, SC) {
     var g = X.createRadialGradient(W / 2, W * .46, 0, W / 2, W * .46, W * .62); g.addColorStop(0, "#FFC46B"); g.addColorStop(.45, "#F59A45"); g.addColorStop(1, "#D9612C"); X.fillStyle = g; X.fillRect(0, 0, W, W);
     // 3D render: take the centre square of the 1080x1920 frame
     WORLD.render("main", t); X.drawImage(WORLD.canvas, 0, (1920 - 1080) / 2, 1080, 1080, 0, 0, 1080, 1080); }
-  WORLD.init().then(function () { window.__seek = function (t) { frame(t); return Promise.resolve(); }; frame(0); });
+  WORLD.init().then(function () { return window.TEXP; }).then(function () { window.__seek = function (t) { frame(t); return Promise.resolve(); }; frame(0); });
 })();
 </script>
 </body></html>
