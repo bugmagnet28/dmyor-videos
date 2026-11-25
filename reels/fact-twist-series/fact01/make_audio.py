@@ -77,7 +77,8 @@ fade = np.clip(1 - (t_all - ROCK0) / 3.0, 0, 1); rock *= np.where(t_all < ROCK0,
 MUS += rock * .17
 # then an ironic calm piano under all the chaos, right to the end
 CALM0 = ROCK0 + 2.2
-piano = load(os.path.join(ROOT, "studio/music-library/tracks/resolve-01.mp3"), 0, TOT - CALM0 + .1); piano = piano / (np.sqrt(np.mean(piano ** 2)) + 1e-9)
+CALMTRACK = os.environ.get("CALM", os.path.join(ROOT, "studio/music-library/tracks/resolve-01.mp3"))
+piano = load(CALMTRACK, float(os.environ.get("CALM_SS", "0")), TOT - CALM0 + .1); piano = piano / (np.sqrt(np.mean(piano ** 2)) + 1e-9)
 piano *= env(len(piano), 1.6, 1.2); add(MUS, piano, CALM0, .2)
 
 # ---------- twist: he jumps up, the chair crashes; then everything gets thrown ----------
@@ -113,6 +114,10 @@ n = int(.35 * SR); tt = np.arange(n) / SR; stop = np.sin(2 * np.pi * np.cumsum(4
 add(FX, stop, BYE - .02, .25)
 add(FX, snd("pop", 0, .4, .003, .1), 21.74, .10); add(FX, snd("shimmer", 0, 1.4, .05, .6), 21.5, .07)
 
+# once the calm music starts, every sound effect goes silent (only voice + calm music) until the bye
+mute = np.ones(N); i0, i1, i2 = int(CALM0 * SR), int((CALM0 + .3) * SR), int((BYE - .05) * SR)
+mute[i0:i1] = np.linspace(1, 0, i1 - i0); mute[i1:i2] = 0
+FX *= mute
 # ---------- mix ----------
 v, sr = sf.read(os.path.join(D, "audio.wav")); v = v[:N] if len(v) >= N else np.pad(v, (0, N - len(v)))
 vr = np.sqrt(np.mean(v[np.abs(v) > 1e-3] ** 2))
@@ -122,5 +127,5 @@ MUS *= np.where(t_all < TWIST, 1, .7 + .3 * duck)
 out = v + (MUS + FX * .9) * vr * 2.2
 out /= max(1, np.abs(out).max() / .95)
 sf.write(os.path.join(D, "audio_mixed.wav"), out.astype(np.float32), SR)
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", os.path.join(D, "audio_mixed.wav"), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", "-b:a", "192k", os.path.join(D, "audio_mixed.mp3")], check=True)
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", os.path.join(D, "audio_mixed.wav"), "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", "-b:a", "192k", os.path.join(D, os.environ.get("OUT", "audio_mixed.mp3"))], check=True)
 print("mixed")

@@ -235,7 +235,7 @@ function wrap(s, x, y, w, sz, lh, col, wt, fam) { X.font = (wt || 700) + " " + s
 var VISION = "Run my first marathon", MS = [["MILESTONE 1", "Run 5K without stopping", ["Run 20 min, 3x a week", "Buy proper shoes"]], ["MILESTONE 2", "Build up to 21K", ["Long run every Sunday", "Sign up for a 10K"]], ["MILESTONE 3", "Marathon day", ["Taper week", "Race-day plan"]]];
 var FEED = [["5-year", "Active", "Open a bakery in my town", "Riya"], ["1-year", "Active", "Run my first marathon", "You"], ["3-year", "Standby", "Learn Japanese to N3", "Kenji"], ["5-year", "Reality", "Buy my parents a house", "Arjun"], ["1-year", "Active", "Publish my first novel", "Maya"], ["3-year", "Active", "Become a commercial pilot", "Sam"], ["2-year", "Standby", "Move to Canada for my masters", "Priya"], ["1-year", "Reality", "Lose 15 kg and keep it off", "Dev"]];
 function phone(t) { if (t < PH.in0 || t > PH.out0 + .4) return; var kin = back(seg(t, PH.in0, PH.in0 + .45)), kout = sm(t, PH.out0, PH.out0 + .35);
-  var x = PH.x - (1 - kin) * 520 - kout * 520, y = PH.y + 6 * Math.sin(t * 1.3), w = PH.w, h = PH.h; X.save(); X.translate(x + w / 2, y + h / 2); X.rotate(-.035 + .01 * Math.sin(t * .9)); X.translate(-w / 2, -h / 2);
+  var x = PH.x - (1 - kin) * 520 - kout * 520, y = PH.y + 6 * Math.sin(t * 1.3), w = PH.w, h = PH.h; X.save(); X.translate(x + w / 2, y + h / 2); X.translate(-w / 2, -h / 2);
   X.shadowColor = "rgba(0,10,40,.45)"; X.shadowBlur = 50; X.shadowOffsetY = 20; rr(0, 0, w, h, 56); X.fillStyle = "#1c1d22"; X.fill(); X.shadowColor = "transparent";
   rr(12, 12, w - 24, h - 24, 46); X.fillStyle = NAVY; X.fill(); X.save(); rr(12, 12, w - 24, h - 24, 46); X.clip();
   var g = X.createRadialGradient(w * .2, 140, 0, w * .2, 140, 380); g.addColorStop(0, "rgba(241,117,1,.13)"); g.addColorStop(1, "rgba(241,117,1,0)"); X.fillStyle = g; X.fillRect(0, 0, w, h);
@@ -253,15 +253,23 @@ function phone(t) { if (t < PH.in0 || t > PH.out0 + .4) return; var kin = back(s
       // generate button
       var bp = pop(t, 8.45), press = t > 8.8 && t < 9.0 ? .94 : 1; if (bp > 0) { X.save(); X.translate(w / 2, vy + 330); X.scale(bp * press, bp * press); rr(-150, -34, 300, 68, 34); X.fillStyle = ORANGE; X.fill(); tx("Build my plan  →", 0, 8, 22, "#fff", 800, "center"); X.restore();
         if (t > 8.7) { var tp = seg(t, 8.7, 9.05); X.beginPath(); X.arc(w / 2 + 40, vy + 340, 18 + 30 * tp, 0, 7); X.fillStyle = "rgba(255,255,255," + .5 * (1 - tp) + ")"; X.fill(); } } }
-    else { // plan tree grows
-      var vk = pop(t, 9.1), cx = w / 2; X.save(); X.globalAlpha *= cl(vk, 0, 1); rr(40, 170, w - 80, 86, 18); X.fillStyle = CARD; X.fill(); X.strokeStyle = "rgba(241,117,1,.5)"; X.lineWidth = 2; X.stroke(); tx("VISION", 62, 200, 13, MUTED, 700); tx(VISION, 62, 236, 25, "#fff", 500, "left", "Georgia"); X.restore();
-      MS.forEach(function (m, i) { var t0 = 9.5 + i * .55, k = seg(t, t0, t0 + .4), my = 310 + i * 160, mx = 64;
-        if (k > 0) { X.strokeStyle = ORANGE; X.lineWidth = 3; X.beginPath(); X.moveTo(cx * .35, 256); X.bezierCurveTo(cx * .35, 256 + (my - 256) * .5 * k, mx - 20, my + 30, mx - 20 + 0, lerp(256, my + 30, k)); X.stroke(); }
-        var mk = pop(t, t0 + .25); if (mk > 0) { X.save(); X.translate(mx, my); X.scale(cl(mk, 0, 1.1), cl(mk, 0, 1.1)); rr(0, 0, w - 2 * mx - 10, 62, 14); X.fillStyle = CARD; X.fill(); X.strokeStyle = LINE; X.stroke(); tx(m[0], 16, 22, 12, ORANGE, 800); tx(m[1], 16, 48, 19, "#fff", 700); X.restore(); }
-        m[2].forEach(function (st, j) { var sk = pop(t, t0 + 1.7 + j * .3 + i * .15); if (sk <= 0) return; var sy = my + 76 + j * 36, sx = mx + 34; X.save(); X.globalAlpha *= cl(sk, 0, 1); X.strokeStyle = "rgba(74,222,128,.5)"; X.lineWidth = 2; X.beginPath(); X.moveTo(mx + 14, my + 62); X.lineTo(mx + 14, sy - 6); X.lineTo(sx - 6, sy - 6); X.stroke();
-          X.beginPath(); X.arc(sx + 6, sy - 6, 6, 0, 7); X.fillStyle = GREENC; X.fill(); tx(st, sx + 20, sy, 16, "rgba(255,255,255,.85)", 600); X.restore(); }); });
+    else { // plan tree: vision card -> orange trunk -> milestone cards -> green elbows -> step pills
+      var vk = pop(t, 9.1), TX = 50, MX = 74, SX = 112, VY = 166, VH = 78, MH = 50, SH = 30, BLK = 132, M0 = VY + VH + 26;
+      X.save(); X.globalAlpha *= cl(vk, 0, 1); rr(30, VY, w - 60, VH, 18); X.fillStyle = CARD; X.fill(); X.strokeStyle = "rgba(241,117,1,.55)"; X.lineWidth = 2; X.stroke();
+      tx("VISION", 50, VY + 28, 12, ORANGE, 800); tx(VISION, 50, VY + 60, 24, "#fff", 500, "left", "Georgia"); X.restore();
+      // trunk grows down
+      var trunkEnd = M0 + 2 * BLK + MH / 2, tk = seg(t, 9.35, 10.9), ty = lerp(VY + VH, trunkEnd, eio(tk));
+      if (tk > 0) { X.strokeStyle = ORANGE; X.lineWidth = 3; X.lineCap = "round"; X.beginPath(); X.moveTo(TX, VY + VH); X.lineTo(TX, ty); X.stroke(); }
+      MS.forEach(function (m, i) { var my = M0 + i * BLK, reach = (my + MH / 2 - VY - VH) / (trunkEnd - VY - VH), t0 = 9.35 + reach * 1.55, mk = pop(t, t0);
+        if (t > t0 - .05) { var bk = seg(t, t0 - .05, t0 + .12); X.strokeStyle = ORANGE; X.lineWidth = 3; X.beginPath(); X.moveTo(TX, my + MH / 2 - 10); X.quadraticCurveTo(TX, my + MH / 2, TX + 10, my + MH / 2); X.lineTo(lerp(TX + 10, MX, bk), my + MH / 2); X.stroke(); }
+        if (mk > 0) { X.save(); X.translate(MX, my + MH / 2); X.scale(cl(mk, 0, 1.08), cl(mk, 0, 1.08)); X.translate(0, -MH / 2); rr(0, 0, w - MX - 34, MH, 12); X.fillStyle = CARD; X.fill(); X.strokeStyle = "rgba(241,117,1,.35)"; X.lineWidth = 1.5; X.stroke();
+          tx(m[0], 14, 19, 10, ORANGE, 800); tx(m[1], 14, 39, 17, "#fff", 700); X.restore(); }
+        m[2].forEach(function (st, j) { var s0 = t0 + .5 + j * .28, sk = pop(t, s0); if (sk <= 0) return; var sy = my + MH + 8 + j * (SH + 6), cy = sy + SH / 2, ex = seg(t, s0 - .1, s0 + .1);
+          X.strokeStyle = "rgba(74,222,128,.7)"; X.lineWidth = 2; X.beginPath(); X.moveTo(MX + 18, my + MH); X.lineTo(MX + 18, cy - 8); X.quadraticCurveTo(MX + 18, cy, MX + 26, cy); X.lineTo(lerp(MX + 26, SX, ex), cy); X.stroke();
+          X.save(); X.globalAlpha *= cl(sk, 0, 1); X.translate(SX + 8 * (1 - cl(sk, 0, 1)), sy); rr(0, 0, w - SX - 34, SH, 15); X.fillStyle = "rgba(74,222,128,.09)"; X.fill(); X.strokeStyle = "rgba(74,222,128,.35)"; X.lineWidth = 1.5; X.stroke();
+          X.beginPath(); X.arc(16, SH / 2, 5, 0, 7); X.fillStyle = GREENC; X.fill(); tx(st, 30, SH / 2 + 5, 14, "rgba(255,255,255,.9)", 600); X.restore(); }); });
       // "today" chip once the tree is built
-      var tk = pop(t, 14.2); if (tk > 0) { X.save(); X.translate(w / 2, h - 90); X.scale(cl(tk, 0, 1.1), cl(tk, 0, 1.1)); rr(-170, -32, 340, 64, 32); X.fillStyle = GREENC; X.fill(); tx("Today: run 20 min", 0, 8, 20, NAVY, 800, "center"); X.restore(); } }
+      var tdk = pop(t, 14.2); if (tdk > 0) { X.save(); X.translate(w / 2, h - 66); X.scale(cl(tdk, 0, 1.08), cl(tdk, 0, 1.08)); rr(-160, -26, 320, 52, 26); X.fillStyle = GREENC; X.fill(); tx("Today: run 20 min", 0, 7, 18, NAVY, 800, "center"); X.restore(); } }
     X.restore(); }
   if (explore) { X.save(); X.globalAlpha = ex; var oy = (1 - ex) * 40;
     tx("Explore", 34, 150 + oy, 40, "#fff", 800); tx("Visions people are working to make real", 34, 182 + oy, 15, MUTED, 600);
@@ -277,6 +285,7 @@ function phone(t) { if (t < PH.in0 || t > PH.out0 + .4) return; var kin = back(s
   X.restore(); X.restore(); }
 function pop(t, t0, d) { return t < t0 ? 0 : back(seg(t, t0, t0 + (d || .35))); }
 function lerp(a, b, k) { return a + (b - a) * k; }
+function eio(k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
 function frame(t) { X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = "none"; var A;
   if (t < TWIST) { A = WORLD.render("mq", t); X.filter = "saturate(1.05) contrast(1.04)"; X.drawImage(WORLD.canvas, 0, 0); X.filter = "none";
     // soft documentary vignette
