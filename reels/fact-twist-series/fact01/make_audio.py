@@ -73,7 +73,12 @@ while tb < ROCK1:
 rock[int(ROCK1 * SR):] = 0
 rock[int(ROCK1 * SR) - 200:int(ROCK1 * SR)] *= np.linspace(1, 0, 200)
 rock /= np.sqrt(np.mean(rock[int(ROCK0 * SR):int(ROCK1 * SR)] ** 2)) + 1e-9
+fade = np.clip(1 - (t_all - ROCK0) / 3.0, 0, 1); rock *= np.where(t_all < ROCK0, 1, fade ** 1.5)   # rock dies out over the first 3 s
 MUS += rock * .17
+# then an ironic calm piano under all the chaos, right to the end
+CALM0 = ROCK0 + 2.2
+piano = load(os.path.join(ROOT, "studio/music-library/tracks/resolve-01.mp3"), 0, TOT - CALM0 + .1); piano = piano / (np.sqrt(np.mean(piano ** 2)) + 1e-9)
+piano *= env(len(piano), 1.6, 1.2); add(MUS, piano, CALM0, .2)
 
 # ---------- twist: he jumps up, the chair crashes; then everything gets thrown ----------
 add(FX, snd("subboom", 0, 1.6, .002, .8), TWIST, .5); add(FX, crash(), TWIST, .35); add(FX, snd("impact", 0, 1.0, .002, .4), TWIST, .4)

@@ -184,10 +184,11 @@ window.SCENES = function (L, chars, SC) {
       var fk = t > FLIP + .3 && t < FLIP + .9 ? 1 - (t - FLIP - .3) / .6 : 0; sk = Math.max(sk, fk * 1.4);
       // sign drop
       var sd = seg(t, SIGN, SIGN + .22), sy = t < SIGN ? 3 : lerp(2.2, DESKY + .135, sd * sd) + (t > SIGN + .22 ? .05 * Math.exp(-(t - SIGN - .22) * 9) * Math.abs(Math.sin((t - SIGN) * 30)) : 0);
-      sign.visible = t > SIGN && t < SIGNOFF + .4; sign.position.set(0, sy + (t > SIGNOFF ? 3 * Math.pow(seg(t, SIGNOFF, SIGNOFF + .4), 2) : 0), DZ + .14); sign.rotation.set(-.12, 0, (1 - sd) * .4);
+      sign.visible = t > SIGN && t < SIGNOFF + .4; sign.position.set(-.2, sy + (t > SIGNOFF ? 3 * Math.pow(seg(t, SIGNOFF, SIGNOFF + .4), 2) : 0), DZ + .14); sign.rotation.set(-.12, 0, (1 - sd) * .4);
       // camera: low handheld, tilts up as he stands, jolts on every throw, pushes in for the bye
       var n1 = Math.sin(t * 2.3) * .5 + Math.sin(t * 3.7) * .3, n2 = Math.cos(t * 1.9) * .5 + Math.sin(t * 4.3) * .2, crane = .28 * Math.sin((t - TWIST) * 1.15);
       var dist = 3.0 - .4 * Math.sin((t - TWIST) * .7), tgt = V(0, lerp(.95, 1.2, stand) + .05 * crane, .1), pos = V(.35 * n1 + .45 * Math.sin((t - TWIST) * .55), lerp(1.05, 1.3, stand) + crane, dist + .25 * sk);
+      var pv = sm(t, 6.6, 7.1) * (1 - sm(t, 20.7, 21.0)); tgt.x -= .2 * pv; pos.x -= .2 * pv;
       var fv = sm(t, FLIP - .7, FLIP - .2) * (1 - sm(t, BYE - .3, BYE)); tgt.y = lerp(tgt.y, .62, fv); pos.y = lerp(pos.y, 1.75, fv); pos.z += .9 * fv; pos.x = lerp(pos.x, .25, fv);
       pos.x += (hash(t * 91) - .5) * sk * .12; pos.y += (hash(t * 77) - .5) * sk * .12;
       var face = L.wp(C.bones.Head).add(V(0, .06, 0)), roll = .06 * n2 + .05 * sk * (hash(t * 33) - .5);
@@ -225,6 +226,57 @@ function caption(t, A) { var s = null; SUBS.forEach(function (x) { if (t >= x[0]
   X.restore(); }
 var GR = (function () { var c = document.createElement("canvas"); c.width = c.height = 256; var g = c.getContext("2d"), d = g.createImageData(256, 256); for (var i = 0; i < d.data.length; i += 4) { var v = hash(i * .013) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 10; } g.putImageData(d, 0, 0); return c; })();
 function grain(t) { X.save(); var ox = Math.floor(hash(Math.floor(t * 30)) * 256), oy = Math.floor(hash(Math.floor(t * 30) + 3) * 256); X.fillStyle = X.createPattern(GR, "repeat"); X.translate(-ox, -oy); X.fillRect(ox, oy, W, H); X.restore(); }
+// ---------- Dmyor phone (top-left): vision typed -> plan tree grows -> Explore feed of everyone's visions ----------
+var PH = { x: 34, y: 120, w: 410, h: 820, in0: 6.75, out0: 20.75 };
+var NAVY = "#111128", CARD = "#1b1b33", LINE = "rgba(255,255,255,.10)", ORANGE = "#f17501", GREENC = "#4ade80", MUTED = "rgba(255,255,255,.55)";
+function rr(x, y, w, h, r) { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); }
+function tx(s, x, y, sz, col, wt, al, fam) { X.font = (wt || 700) + " " + sz + "px " + (fam || "Tight"); X.fillStyle = col; X.textAlign = al || "left"; X.textBaseline = "alphabetic"; X.fillText(s, x, y); }
+function wrap(s, x, y, w, sz, lh, col, wt, fam) { X.font = (wt || 700) + " " + sz + "px " + (fam || "Tight"); var words = s.split(" "), line = "", n = 0; words.forEach(function (wd) { var tr = line ? line + " " + wd : wd; if (X.measureText(tr).width > w && line) { tx(line, x, y + n * lh, sz, col, wt, "left", fam); n++; line = wd; } else line = tr; }); if (line) tx(line, x, y + n * lh, sz, col, wt, "left", fam); return n + 1; }
+var VISION = "Run my first marathon", MS = [["MILESTONE 1", "Run 5K without stopping", ["Run 20 min, 3x a week", "Buy proper shoes"]], ["MILESTONE 2", "Build up to 21K", ["Long run every Sunday", "Sign up for a 10K"]], ["MILESTONE 3", "Marathon day", ["Taper week", "Race-day plan"]]];
+var FEED = [["5-year", "Active", "Open a bakery in my town", "Riya"], ["1-year", "Active", "Run my first marathon", "You"], ["3-year", "Standby", "Learn Japanese to N3", "Kenji"], ["5-year", "Reality", "Buy my parents a house", "Arjun"], ["1-year", "Active", "Publish my first novel", "Maya"], ["3-year", "Active", "Become a commercial pilot", "Sam"], ["2-year", "Standby", "Move to Canada for my masters", "Priya"], ["1-year", "Reality", "Lose 15 kg and keep it off", "Dev"]];
+function phone(t) { if (t < PH.in0 || t > PH.out0 + .4) return; var kin = back(seg(t, PH.in0, PH.in0 + .45)), kout = sm(t, PH.out0, PH.out0 + .35);
+  var x = PH.x - (1 - kin) * 520 - kout * 520, y = PH.y + 6 * Math.sin(t * 1.3), w = PH.w, h = PH.h; X.save(); X.translate(x + w / 2, y + h / 2); X.rotate(-.035 + .01 * Math.sin(t * .9)); X.translate(-w / 2, -h / 2);
+  X.shadowColor = "rgba(0,10,40,.45)"; X.shadowBlur = 50; X.shadowOffsetY = 20; rr(0, 0, w, h, 56); X.fillStyle = "#1c1d22"; X.fill(); X.shadowColor = "transparent";
+  rr(12, 12, w - 24, h - 24, 46); X.fillStyle = NAVY; X.fill(); X.save(); rr(12, 12, w - 24, h - 24, 46); X.clip();
+  var g = X.createRadialGradient(w * .2, 140, 0, w * .2, 140, 380); g.addColorStop(0, "rgba(241,117,1,.13)"); g.addColorStop(1, "rgba(241,117,1,0)"); X.fillStyle = g; X.fillRect(0, 0, w, h);
+  rr(w / 2 - 55, 24, 110, 28, 14); X.fillStyle = "#000"; X.fill();  // dynamic island
+  tx("dmyor", 34, 92, 30, "#fff", 800);
+  var explore = t > 16.75, ex = sm(t, 16.75, 17.1);
+  if (!explore || ex < 1) { X.save(); X.globalAlpha = 1 - ex;
+    // step tabs
+    ["1 Vision", "2 Plan"].forEach(function (s, i) { var on = i == 0 ? t < 9.1 : t >= 9.1, px = 34 + i * 116; rr(px, 112, 104, 34, 17); X.fillStyle = on ? ORANGE : "rgba(255,255,255,.06)"; X.fill(); tx(s, px + 52, 135, 16, on ? "#fff" : MUTED, 700, "center"); });
+    if (t < 9.1) { // vision card with typing
+      var vy = 180; rr(30, vy, w - 60, 250, 22); X.fillStyle = CARD; X.fill(); X.strokeStyle = LINE; X.lineWidth = 2; X.stroke();
+      tx("YOUR VISION", 54, vy + 44, 15, MUTED, 700); var n = Math.floor(VISION.length * seg(t, 7.0, 8.3)), s = VISION.slice(0, n);
+      var lines = wrap(s, 54, vy + 100, w - 110, 38, 46, "#fff", 500, "Georgia"); if (Math.floor(t * 3) % 2 == 0 || n < VISION.length) { X.font = "500 38px Georgia"; var last = s.split(" ").slice(-2).join(" "); }
+      X.fillStyle = ORANGE; var cw = X.measureText(s.length > 13 ? s.slice(s.lastIndexOf(" ", 14) + 1) : s).width; if (Math.floor(t * 3) % 2 == 0 || n < VISION.length) X.fillRect(54 + Math.min(cw, w - 120) + 3, vy + 100 + (lines - 1) * 46 - 32, 3, 40);
+      // generate button
+      var bp = pop(t, 8.45), press = t > 8.8 && t < 9.0 ? .94 : 1; if (bp > 0) { X.save(); X.translate(w / 2, vy + 330); X.scale(bp * press, bp * press); rr(-150, -34, 300, 68, 34); X.fillStyle = ORANGE; X.fill(); tx("Build my plan  →", 0, 8, 22, "#fff", 800, "center"); X.restore();
+        if (t > 8.7) { var tp = seg(t, 8.7, 9.05); X.beginPath(); X.arc(w / 2 + 40, vy + 340, 18 + 30 * tp, 0, 7); X.fillStyle = "rgba(255,255,255," + .5 * (1 - tp) + ")"; X.fill(); } } }
+    else { // plan tree grows
+      var vk = pop(t, 9.1), cx = w / 2; X.save(); X.globalAlpha *= cl(vk, 0, 1); rr(40, 170, w - 80, 86, 18); X.fillStyle = CARD; X.fill(); X.strokeStyle = "rgba(241,117,1,.5)"; X.lineWidth = 2; X.stroke(); tx("VISION", 62, 200, 13, MUTED, 700); tx(VISION, 62, 236, 25, "#fff", 500, "left", "Georgia"); X.restore();
+      MS.forEach(function (m, i) { var t0 = 9.5 + i * .55, k = seg(t, t0, t0 + .4), my = 310 + i * 160, mx = 64;
+        if (k > 0) { X.strokeStyle = ORANGE; X.lineWidth = 3; X.beginPath(); X.moveTo(cx * .35, 256); X.bezierCurveTo(cx * .35, 256 + (my - 256) * .5 * k, mx - 20, my + 30, mx - 20 + 0, lerp(256, my + 30, k)); X.stroke(); }
+        var mk = pop(t, t0 + .25); if (mk > 0) { X.save(); X.translate(mx, my); X.scale(cl(mk, 0, 1.1), cl(mk, 0, 1.1)); rr(0, 0, w - 2 * mx - 10, 62, 14); X.fillStyle = CARD; X.fill(); X.strokeStyle = LINE; X.stroke(); tx(m[0], 16, 22, 12, ORANGE, 800); tx(m[1], 16, 48, 19, "#fff", 700); X.restore(); }
+        m[2].forEach(function (st, j) { var sk = pop(t, t0 + 1.7 + j * .3 + i * .15); if (sk <= 0) return; var sy = my + 76 + j * 36, sx = mx + 34; X.save(); X.globalAlpha *= cl(sk, 0, 1); X.strokeStyle = "rgba(74,222,128,.5)"; X.lineWidth = 2; X.beginPath(); X.moveTo(mx + 14, my + 62); X.lineTo(mx + 14, sy - 6); X.lineTo(sx - 6, sy - 6); X.stroke();
+          X.beginPath(); X.arc(sx + 6, sy - 6, 6, 0, 7); X.fillStyle = GREENC; X.fill(); tx(st, sx + 20, sy, 16, "rgba(255,255,255,.85)", 600); X.restore(); }); });
+      // "today" chip once the tree is built
+      var tk = pop(t, 14.2); if (tk > 0) { X.save(); X.translate(w / 2, h - 90); X.scale(cl(tk, 0, 1.1), cl(tk, 0, 1.1)); rr(-170, -32, 340, 64, 32); X.fillStyle = GREENC; X.fill(); tx("Today: run 20 min", 0, 8, 20, NAVY, 800, "center"); X.restore(); } }
+    X.restore(); }
+  if (explore) { X.save(); X.globalAlpha = ex; var oy = (1 - ex) * 40;
+    tx("Explore", 34, 150 + oy, 40, "#fff", 800); tx("Visions people are working to make real", 34, 182 + oy, 15, MUTED, 600);
+    rr(30, 202 + oy, w - 60, 46, 23); X.fillStyle = "rgba(255,255,255,.06)"; X.fill(); tx("Search visions…", 62, 232 + oy, 16, "rgba(255,255,255,.35)", 600);
+    X.save(); X.beginPath(); X.rect(12, 262, w - 24, h - 274); X.clip(); var scroll = 130 * Math.max(0, t - 17.4);
+    FEED.forEach(function (c, i) { var cy = 272 + i * 140 - scroll + oy; if (cy < 150 || cy > h) return; var mine = c[3] == "You", gl = mine ? sm(t, 19.3, 19.7) : 0;
+      rr(30, cy, w - 60, 124, 18); X.fillStyle = CARD; X.fill(); X.strokeStyle = gl > 0 ? "rgba(241,117,1," + (.3 + .7 * gl) + ")" : LINE; X.lineWidth = gl > 0 ? 3 : 2; X.stroke();
+      rr(48, cy + 16, 70, 26, 13); X.fillStyle = "rgba(241,117,1,.14)"; X.fill(); tx(c[0], 83, cy + 34, 13, ORANGE, 800, "center");
+      var sc = c[1] == "Active" ? ORANGE : c[1] == "Reality" ? "#10b981" : "#3b82f6"; rr(126, cy + 16, 78, 26, 13); X.fillStyle = sc + "22"; X.fill(); tx(c[1], 165, cy + 34, 13, sc, 800, "center");
+      tx(c[2], 48, cy + 76, 20, "#fff", 700); X.beginPath(); X.arc(60, cy + 102, 11, 0, 7); X.fillStyle = mine ? ORANGE : "#3b3b5c"; X.fill(); tx(c[3][0], 60, cy + 107, 13, "#fff", 800, "center"); tx(c[3], 80, cy + 107, 14, MUTED, 700);
+      if (gl > 0) { tx("∞  saved forever", w - 50, cy + 107, 14, ORANGE, 800, "right"); } });
+    X.restore(); X.restore(); }
+  X.restore(); X.restore(); }
+function pop(t, t0, d) { return t < t0 ? 0 : back(seg(t, t0, t0 + (d || .35))); }
+function lerp(a, b, k) { return a + (b - a) * k; }
 function frame(t) { X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filter = "none"; var A;
   if (t < TWIST) { A = WORLD.render("mq", t); X.filter = "saturate(1.05) contrast(1.04)"; X.drawImage(WORLD.canvas, 0, 0); X.filter = "none";
     // soft documentary vignette
@@ -239,7 +291,7 @@ function frame(t) { X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; X.filte
       [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) { X.beginPath(); var ax = d[0] * 22, ay = d[1] * 22; X.moveTo(ax + d[1] * 18, ay - d[0] * 18); X.quadraticCurveTo(ax * .35, ay * .35, ax - d[1] * 18, ay + d[0] * 18); X.stroke(); }); X.restore(); }
     // shy blush on the bye
     var bl = sm(t, BYE + .3, BYE + .7); if (bl > 0 && A.cheeks) A.cheeks.forEach(function (p) { var g = X.createRadialGradient(p[0], p[1], 0, p[0], p[1], 60); g.addColorStop(0, "rgba(255,110,130," + .45 * bl + ")"); g.addColorStop(1, "rgba(255,110,130,0)"); X.fillStyle = g; X.beginPath(); X.ellipse(p[0], p[1], 60, 40, 0, 0, 7); X.fill(); }); }
-  grain(t); caption(t, A); }
+  grain(t); phone(t); caption(t, A); }
 window.__duration = DUR;
 Promise.all([document.fonts.load("800 60px Tight"), document.fonts.load("700 60px Tight")]).then(function () { return WORLD.init(); }).then(function () { return window.TEXP; }).then(function () {
   window.__seek = function (t) { frame(t); return Promise.resolve(); }; frame(0);
