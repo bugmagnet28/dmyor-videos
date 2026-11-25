@@ -14,6 +14,8 @@ var TWIST = 6.05, BYE = 21.0, TOT = TL.total;
 // fist hits on the desk: [time, side "R" | "L" | "B", strength]
 var HITS = [[6.14, "B", 1], [6.92, "R", .8], [7.56, "L", .8], [8.32, "R", .9], [8.98, "B", 1.2], [11.80, "R", .8], [12.44, "L", .9], [15.28, "B", 1.1], [17.64, "R", .7], [18.30, "L", .9], [18.78, "R", .8], [20.10, "B", 1.3]];
 var SIGN = 13.22, SIGNOFF = 16.7;
+// untranscribed screams in the take (after the exclamation lines): mouth opens wide, camera dives into it
+var SCREAMS = [[9.4, 10.65], [15.55, 16.65]];
 window.ANIMS = ["angry", "sit_idle"]; window.NCHARS = 1; window.CHARS = ["man"];
 window.ANIMDIR = "../../choices-series/anims/"; window.CHARDIR = "../../choices-series/chars/";
 </script>
@@ -139,6 +141,23 @@ window.SCENES = function (L, chars, SC) {
     w = t < G ? sm(t, R0, R0 + .14) : t < F ? 1 : 1 - sm(t, F, F + .25); return { p: p, w: w, pole: V(sh.x + sgn * .6, sh.y - .4, sh.z - .3), lean: t < G + .05 ? sm(t, R0, G) * (1 - sm(t, G, G + .15)) : 0, twist: t > Wd - .1 && t < F ? (t < T ? -sm(t, Wd - .1, T) : 1 - sm(t, T, F)) * -dir.x : 0 }; }
   var RELPOS = THROWS.map(function () { return null; });
 
+
+  // ---- 3D screaming mouth (the models have no jaw): cavity, lips, teeth and tongue, glued to the head bone
+  var MOUTH_OFF = V(0, -.026, .104), mouthG = new THREE.Group(); mouthG.scale.setScalar(.78); S2.add(mouthG);
+  var cav = mesh(new THREE.SphereGeometry(.03, 32, 20), M(0x2a0609, .9), false); cav.scale.set(1.3, 1.6, .42); mouthG.add(cav);
+  var lipsM = mesh(new THREE.TorusGeometry(.031, .0065, 12, 40), M(0xa8584f, .6), false); lipsM.scale.set(1.3, 1.6, 1); lipsM.position.z = .004; mouthG.add(lipsM);
+  var tongue = mesh(new THREE.SphereGeometry(.022, 24, 16), M(0xd9536a, .45), false); tongue.scale.set(1.15, .45, .8); mouthG.add(tongue);
+  var teethT = mesh(new THREE.SphereGeometry(.026, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0xF4F1EA, .3), false); teethT.scale.set(1.3, .32, .32); teethT.rotation.x = Math.PI; mouthG.add(teethT);
+  var teethB = mesh(new THREE.SphereGeometry(.022, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0xF4F1EA, .3), false); teethB.scale.set(1.3, .3, .32); mouthG.add(teethB);
+  var uvula = mesh(new THREE.SphereGeometry(.004, 12, 8), M(0xc24458, .5), false); uvula.scale.set(1, 1.8, 1); mouthG.add(uvula);
+  L.pose(C, { t: 0, still: true }); C.root.updateMatrixWorld(true); var HQ0 = C.bones.Head.getWorldQuaternion(new THREE.Quaternion()), HQ0i = HQ0.clone().invert(), MLOC = MOUTH_OFF.clone().applyQuaternion(HQ0i);
+  function screamK(t) { var k = 0; SCREAMS.forEach(function (s) { k = Math.max(k, sm(t, s[0], s[0] + .18) * (1 - sm(t, s[1] - .22, s[1]))); }); return k; }
+  function placeMouth(t) { var k = screamK(t), hq = C.bones.Head.getWorldQuaternion(new THREE.Quaternion()), hp = L.wp(C.bones.Head);
+    mouthG.visible = k > .02; if (!mouthG.visible) return null; var open = k * (1 + .12 * Math.sin(t * 38));
+    mouthG.position.copy(hp).add(MLOC.clone().applyQuaternion(hq)); mouthG.quaternion.copy(hq.clone().multiply(HQ0i));
+    cav.scale.set(1.3, 1.6 * open + .05, .42); lipsM.scale.set(1.3, 1.6 * open + .08, 1); tongue.position.set(0, -.03 * open, .003); tongue.rotation.z = .15 * Math.sin(t * 25);
+    teethT.position.set(0, .047 * open, .006); teethB.position.set(0, -.048 * open, .006); teethB.visible = open > .4; uvula.position.set(0, .02 * open, -.004);
+    return mouthG.position.clone(); }
   SC.desk = { S: S2, c: c2, u: function (t, A) {
       var bye = sm(t, BYE, BYE + .35), lt = t - TWIST, stand = sm(t, TWIST + .06, TWIST + .42), scream = t < BYE;
       setFace(scream);
@@ -193,7 +212,9 @@ window.SCENES = function (L, chars, SC) {
       pos.x += (hash(t * 91) - .5) * sk * .12; pos.y += (hash(t * 77) - .5) * sk * .12;
       var face = L.wp(C.bones.Head).add(V(0, .06, 0)), roll = .06 * n2 + .05 * sk * (hash(t * 33) - .5);
       if (bye > 0) { var bk = eio(bye); tgt.lerp(face.clone().add(V(-.06, -.14, 0)), bk); pos.lerp(face.clone().add(V(-.02, -.05, 1.5)), bk); roll *= 1 - bk; }
-      L.look(c2, pos, tgt, 34 - 6 * bye, roll); S2.updateMatrixWorld(); A.face = L.proj(c2, face); A.hk = sk;
+      var mp = placeMouth(t), sk2 = screamK(t), fovS = 0; if (mp && sk2 > 0) { var dk = eio(sk2), hqq = C.bones.Head.getWorldQuaternion(new THREE.Quaternion()).multiply(HQ0i), fwd = V(0, 0, 1).applyQuaternion(hqq);
+        tgt.lerp(mp, dk); pos.lerp(mp.clone().addScaledVector(fwd, .32).add(V((hash(t * 61) - .5) * .02, (hash(t * 47) - .5) * .02 + .01, 0)), dk); roll = lerp(roll, .05 * Math.sin(t * 30), dk); fovS = 6 * dk; }
+      L.look(c2, pos, tgt, 34 - 6 * bye + fovS, roll); S2.updateMatrixWorld(); A.face = L.proj(c2, face); A.hk = Math.max(sk, .6 * screamK(t)); A.scream = screamK(t);
       A.mark = L.proj(c2, L.wp(C.bones.Head).add(V(-.13, .14, .05)));
       A.cheeks = [-1, 1].map(function (s) { return L.proj(c2, L.wp(C.bones.Head).add(V(s * .055, .0, .085))); }); } };
 };
@@ -210,8 +231,8 @@ function back(k) { var c = 1.7; k = cl(k, 0, 1); return 1 + (c + 1) * Math.pow(k
 var Wd = TL.words;
 // captions: [t0, t1, text, mode]
 var SUBS = [[0, 1.12, "When a mosquito bites you,", "calm"], [1.12, 3.0, "it's not actually the bite", "calm"], [3.0, 4.2, "that itches.", "calm"], [4.44, 6.05, "What itches is...", "calm"],
-  [6.12, 7.2, "YOU NOT DOING WHAT NEEDS", "s"], [7.2, 8.3, "TO BE DONE TO MAKE YOUR", "s"], [8.3, 9.7, "DREAMS A REALITY!", "s"],
-  [10.66, 12.1, "IF YOU'D LIKE TO SCRATCH", "s"], [12.1, 13.0, "THAT ITCH,", "s"], [13.0, 14.6, "THERE'S DMYOR.COM.", "s"], [14.7, 15.9, "IT DOESN'T BITE!", "s"],
+  [6.12, 7.2, "YOU NOT DOING WHAT NEEDS", "s"], [7.2, 8.3, "TO BE DONE TO MAKE YOUR", "s"], [8.3, 9.4, "DREAMS A REALITY!", "s"], [9.4, 10.65, "AAAAAAH!", "s"],
+  [10.66, 12.1, "IF YOU'D LIKE TO SCRATCH", "s"], [12.1, 13.0, "THAT ITCH,", "s"], [13.0, 14.6, "THERE'S DMYOR.COM.", "s"], [14.7, 15.55, "IT DOESN'T BITE!", "s"], [15.55, 16.65, "AAAAAAH!", "s"],
   [16.85, 18.08, "OH, AND YOU CAN POST", "s"], [18.08, 19.25, "YOUR DREAMS THERE TOO.", "s"], [19.35, 20.8, "THEY STAY THERE FOREVER.", "s"], [21.0, 22.6, "okay, bye-bye!", "bye"]];
 function curWord(t, txt) { var best = -1; Wd.forEach(function (w, i) { if (t >= w[1] - .02) best = i; }); return best >= 0 ? Wd[best] : null; }
 function caption(t, A) { var s = null; SUBS.forEach(function (x) { if (t >= x[0] && t < x[1]) s = x; }); if (!s) return; var k = seg(t, s[0], s[0] + .12);
@@ -234,7 +255,7 @@ function tx(s, x, y, sz, col, wt, al, fam) { X.font = (wt || 700) + " " + sz + "
 function wrap(s, x, y, w, sz, lh, col, wt, fam) { X.font = (wt || 700) + " " + sz + "px " + (fam || "Tight"); var words = s.split(" "), line = "", n = 0; words.forEach(function (wd) { var tr = line ? line + " " + wd : wd; if (X.measureText(tr).width > w && line) { tx(line, x, y + n * lh, sz, col, wt, "left", fam); n++; line = wd; } else line = tr; }); if (line) tx(line, x, y + n * lh, sz, col, wt, "left", fam); return n + 1; }
 var VISION = "Run my first marathon", MS = [["MILESTONE 1", "Run 5K without stopping", ["Run 20 min, 3x a week", "Buy proper shoes"]], ["MILESTONE 2", "Build up to 21K", ["Long run every Sunday", "Sign up for a 10K"]], ["MILESTONE 3", "Marathon day", ["Taper week", "Race-day plan"]]];
 var FEED = [["5-year", "Active", "Open a bakery in my town", "Riya"], ["1-year", "Active", "Run my first marathon", "You"], ["3-year", "Standby", "Learn Japanese to N3", "Kenji"], ["5-year", "Reality", "Buy my parents a house", "Arjun"], ["1-year", "Active", "Publish my first novel", "Maya"], ["3-year", "Active", "Become a commercial pilot", "Sam"], ["2-year", "Standby", "Move to Canada for my masters", "Priya"], ["1-year", "Reality", "Lose 15 kg and keep it off", "Dev"]];
-function phone(t) { if (t < PH.in0 || t > PH.out0 + .4) return; var kin = back(seg(t, PH.in0, PH.in0 + .45)), kout = sm(t, PH.out0, PH.out0 + .35);
+function phone(t) { if (t < PH.in0 || t > PH.out0 + .4) return; var scK = 0; SCREAMS.forEach(function (q) { scK = Math.max(scK, sm(t, q[0], q[0] + .12) * (1 - sm(t, q[1] - .3, q[1] - .1))); }); if (scK > .98) return; X.save(); X.globalAlpha = 1 - scK; var kin = back(seg(t, PH.in0, PH.in0 + .45)), kout = sm(t, PH.out0, PH.out0 + .35);
   var x = PH.x - (1 - kin) * 520 - kout * 520, y = PH.y + 6 * Math.sin(t * 1.3), w = PH.w, h = PH.h; X.save(); X.translate(x + w / 2, y + h / 2); X.translate(-w / 2, -h / 2);
   X.shadowColor = "rgba(0,10,40,.45)"; X.shadowBlur = 50; X.shadowOffsetY = 20; rr(0, 0, w, h, 56); X.fillStyle = "#1c1d22"; X.fill(); X.shadowColor = "transparent";
   rr(12, 12, w - 24, h - 24, 46); X.fillStyle = NAVY; X.fill(); X.save(); rr(12, 12, w - 24, h - 24, 46); X.clip();
@@ -282,7 +303,7 @@ function phone(t) { if (t < PH.in0 || t > PH.out0 + .4) return; var kin = back(s
       tx(c[2], 48, cy + 76, 20, "#fff", 700); X.beginPath(); X.arc(60, cy + 102, 11, 0, 7); X.fillStyle = mine ? ORANGE : "#3b3b5c"; X.fill(); tx(c[3][0], 60, cy + 107, 13, "#fff", 800, "center"); tx(c[3], 80, cy + 107, 14, MUTED, 700);
       if (gl > 0) { tx("∞  saved forever", w - 50, cy + 107, 14, ORANGE, 800, "right"); } });
     X.restore(); X.restore(); }
-  X.restore(); X.restore(); }
+  X.restore(); X.restore(); X.restore(); }
 function pop(t, t0, d) { return t < t0 ? 0 : back(seg(t, t0, t0 + (d || .35))); }
 function lerp(a, b, k) { return a + (b - a) * k; }
 function eio(k) { return k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; }
