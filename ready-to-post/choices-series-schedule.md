@@ -1,6 +1,6 @@
 # Choices series: schedule + captions
 
-10 reels, one per day at **6:30pm IST** (8:00am US East). Never two on the same day.
+10 reels, one per day at **10:00pm IST** (11:30am US East; moved from 6:30pm by owner 2026-11-26). Never two on the same day.
 Each caption opens with the main search phrase (Instagram reads the first line most). Keywords are written into normal sentences, then 4 hashtags as category tags.
 Add Instagram music in the app before scheduling.
 
@@ -9,13 +9,13 @@ Add Instagram music in the app before scheduling.
 | 1 | Mon 24 Nov, 6:30pm | One thing | `one-thing/video.mp4` | ONE |
 | 2 | Tue 25 Nov, 6:30pm | Today vs Later | `today-later/video.mp4` | TODAY |
 | 3 | Wed 26 Nov, 6:30pm | The hack | `the-hack/video.mp4` | (link in bio) |
-| 4 | Thu 27 Nov, 6:30pm | Your step is too big | `step/video.mp4` | STEP |
-| 5 | Fri 28 Nov, 6:30pm | You know the answer | `you-know/video.mp4` | AGAIN |
-| 6 | Sat 29 Nov, 6:30pm | Two people | `two-people/video.mp4` | (link in bio) |
-| 7 | Sun 30 Nov, 6:30pm | Motivation | `motivation/video.mp4` | PROOF |
-| 8 | Mon 1 Dec, 6:30pm | Three things | `three-things/video.mp4` | THREE |
-| 9 | Tue 2 Dec, 6:30pm | Won't lose | `wont-lose/video.mp4` | PATTERN |
-| 10 | Wed 3 Dec, 6:30pm | The replay | `replay/video.mp4` | REPLAY |
+| 4 | Thu 27 Nov, 10:00pm | Your step is too big | `step/video.mp4` | STEP |
+| 5 | Fri 28 Nov, 10:00pm | You know the answer | `you-know/video.mp4` | AGAIN |
+| 6 | Sat 29 Nov, 10:00pm | Two people | `two-people/video.mp4` | (link in bio) |
+| 7 | Sun 30 Nov, 10:00pm | Motivation | `motivation/video.mp4` | PROOF |
+| 8 | Mon 1 Dec, 10:00pm | Three things | `three-things/video.mp4` | THREE |
+| 9 | Tue 2 Dec, 10:00pm | Won't lose | `wont-lose/video.mp4` | PATTERN |
+| 10 | Wed 3 Dec, 10:00pm | The replay | `replay/video.mp4` | REPLAY |
 
 Videos are in `/Users/sanyampathak/Documents/dmyor-videos/ready-to-post/`.
 
