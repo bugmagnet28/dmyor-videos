@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:IS;src:url(fonts/InstrumentSerif-normal-400.woff2)}
+@font-face{font-family:IS;src:url(fonts/InstrumentSerif-italic-400.woff2);font-style:italic}
+@font-face{font-family:CV;src:url(fonts/Caveat-normal-700.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1000px;height:1500px;overflow:hidden}
+body{font-family:IT;--o:#f17501;--g:#22a85a}
+.light{--bg:#FBF6EE;--ink:#111128;--sub:#5b5b72;--card:#111128;--cardink:#fff;--line:#e7dccb;--soft:#F3EADC}
+.dark{--bg:#111128;--ink:#fff;--sub:#a9a9c4;--card:#1d1d3d;--cardink:#fff;--line:#2c2c55;--soft:#1a1a36}
+#p{width:1000px;height:1500px;background:var(--bg);color:var(--ink);padding:84px 80px 0;position:relative;display:flex;flex-direction:column}
+.k{font:700 24px IT;letter-spacing:.16em;text-transform:uppercase;color:var(--o)}
+h1{font:400 96px/1.0 IS;margin:22px 0 0;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--o)}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 0 30px}
+.note{font:700 44px/1.1 CV;color:var(--o);margin-top:8px}
+.foot{height:120px;margin:0 -80px;padding:0 80px;border-top:2px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.logo{font:800 40px IT;letter-spacing:-.02em}.logo b{color:var(--o)}
+.cta{font:600 24px IT;color:var(--sub);text-align:right;line-height:1.3}.cta strong{color:var(--ink)}
+/* tree */
+.vis{background:var(--card);color:var(--cardink);border:3px solid var(--o);border-radius:24px;padding:24px 30px}
+.lab{font:800 17px IT;letter-spacing:.14em;text-transform:uppercase;color:var(--o)}
+.vis .t{font:400 44px/1.1 IS;margin-top:6px}
+.ms{margin-left:44px;border-left:4px solid var(--o);padding:18px 0 0 0}
+.m{position:relative;margin:0 0 16px 36px;background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:16px 24px;display:flex;gap:18px;align-items:baseline}
+.m:before{content:"";position:absolute;left:-40px;top:50%;width:36px;border-top:4px solid var(--o)}
+.m .w{font:800 20px IT;color:var(--o);min-width:110px;text-transform:uppercase;letter-spacing:.06em}
+.m .x{font:600 30px/1.2 IT}
+.td{margin:6px 0 0 80px;background:var(--g);color:#fff;border-radius:18px;padding:20px 26px;font:700 30px/1.2 IT;display:flex;gap:14px;align-items:center}
+.td:before{content:"";width:22px;height:22px;border-radius:50%;background:#fff;flex:none}
+/* math */
+.row{display:flex;align-items:center;gap:30px;padding:22px 0;border-bottom:2px dashed var(--line)}
+.row:last-of-type{border-bottom:none}
+.n{font:400 120px/1 IS;min-width:330px;text-align:right}
+.row:last-of-type .n{color:var(--o)}
+.u{font:600 34px/1.2 IT;color:var(--sub)}
+.arrow{font:700 30px IT;color:var(--o);margin:-6px 0 -6px 270px}
+.end{margin-top:26px;background:var(--g);color:#fff;border-radius:20px;padding:24px 30px;font:700 34px/1.2 IT;text-align:center}
+/* list */
+.li{display:flex;gap:26px;padding:20px 0;border-bottom:2px solid var(--line);align-items:flex-start}
+.li:last-of-type{border-bottom:none}
+.num{font:400 64px/1 IS;color:var(--o);min-width:54px}
+.lt{font:700 36px/1.2 IT}.ls{font:500 28px/1.3 IT;color:var(--sub);margin-top:6px}
+.compact .li{padding:14px 0}.compact .num{font-size:52px}.compact .lt{font-size:32px;font-weight:600}
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.col{border-radius:24px;padding:28px}
+.col h3{font:800 22px IT;letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px}
+.c1{background:var(--soft);border:2px solid var(--line)}.c1 h3{color:var(--sub)}
+.c2{background:var(--card);border:3px solid var(--g)}.c2 h3{color:var(--g)}
+.ci{font:600 30px/1.25 IT;padding:18px 0;border-bottom:2px dashed var(--line);min-height:130px;display:flex;align-items:center}
+.ci:last-child{border-bottom:none}.c1 .ci{color:var(--sub);font-style:italic}
+.c2 .ci{color:#fff}
+/* levels */
+.lv{display:flex;align-items:stretch;gap:0;margin-bottom:16px}
+.lvh{background:var(--card);color:#fff;border-radius:20px 0 0 20px;padding:20px 24px;display:flex;flex-direction:column;justify-content:center}
+.lvh .a{font:400 46px/1 IS}.lvh .b{font:600 20px IT;color:#b9b9d6;margin-top:6px}
+.lve{flex:1;background:var(--soft);border:2px solid var(--line);border-left:none;border-radius:0 20px 20px 0;padding:20px 26px;font:600 30px/1.25 IT;display:flex;align-items:center}
+.lv:last-of-type .lvh{background:var(--g)}.lv:last-of-type .lvh .b{color:#e6fff0}
+</style></head><body><div id="p"></div>
+<script src="pins.js"></script>
+<script>
+const n = +(new URLSearchParams(location.search).get("n") || 1), P = PINS[n - 1], el = document.getElementById("p");
+document.body.className = P.theme;
+let b = "";
+if (P.type == "tree") {
+  b = `<div class="vis"><div class="lab">Vision</div><div class="t">${P.vision}</div></div><div class="ms">` +
+    P.ms.map(m => `<div class="m"><span class="w">${m[0]}</span><span class="x">${m[1]}</span></div>`).join("") + `</div><div class="td">${P.today}</div>`;
+} else if (P.type == "math") {
+  b = P.chain.map((c, i) => (i ? `<div class="arrow">÷</div>` : "") + `<div class="row"><div class="n">${c[0]}</div><div class="u">${c[1]}</div></div>`).join("").replace(/<div class="arrow">÷<\/div>/g, "") + `<div class="end">${P.end}</div>`;
+} else if (P.type == "list") {
+  b = `<div class="${P.items.length > 5 ? "compact" : ""}">` + P.items.map((it, i) => `<div class="li"><div class="num">${i + 1}</div><div><div class="lt">${it[0]}</div>${it[1] ? `<div class="ls">${it[1]}</div>` : ""}</div></div>`).join("") + `</div>`;
+} else if (P.type == "compare") {
+  b = `<div class="cmp"><div class="col c1"><h3>Vision board</h3>${P.left.map(x => `<div class="ci">${x}</div>`).join("")}</div><div class="col c2"><h3>Action plan</h3>${P.right.map(x => `<div class="ci">${x}</div>`).join("")}</div></div>`;
+} else if (P.type == "levels") {
+  b = P.levels.map(l => `<div class="lv"><div class="lvh" style="width:290px"><div class="a">${l[0]}</div><div class="b">${l[1]}</div></div><div class="lve">${l[2]}</div></div>`).join("");
+}
+el.innerHTML = `<div class="k">${P.kicker}</div><h1>${P.title}</h1><div class="body">${b}<div class="note" style="margin-top:26px">${P.note}</div></div>
+<div class="foot"><div class="logo">dmyor<b>.</b></div><div class="cta">Break your 2027 goal into daily steps<br><strong>Free at dmyor.com</strong></div></div>`;
+document.fonts.ready.then(() => { document.body.dataset.ready = 1; });
+</script></body></html>
