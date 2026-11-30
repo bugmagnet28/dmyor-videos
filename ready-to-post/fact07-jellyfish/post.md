@@ -1,6 +1,6 @@
 # fact07-jellyfish
 
-**Post:** 2026-11-30 13:00 IST, Instagram only (owner 2026-11-26).
+**Post:** 2026-12-01 18:30 IST, Instagram only (owner 2026-11-26).
 **Upload file:** `video.mp4` (original HD, owner 2026-11-26: never compress).
 
 ## Caption

@@ -1,6 +1,6 @@
 # fact12-stubbed-toe
 
-**Post:** 2026-12-02 18:30 IST, Instagram only (owner 2026-11-26).
+**Post:** 2026-12-04 13:00 IST, Instagram only (owner 2026-11-26).
 **Upload file:** `video.mp4` (original HD, owner 2026-11-26: never compress).
 
 ## Caption

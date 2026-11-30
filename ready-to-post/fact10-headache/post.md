@@ -1,6 +1,6 @@
 # fact10-headache
 
-**Post:** 2026-12-01 18:30 IST, Instagram only (owner 2026-11-26).
+**Post:** 2026-12-03 13:00 IST, Instagram only (owner 2026-11-26).
 **Upload file:** `video.mp4` (original HD, owner 2026-11-26: never compress).
 
 ## Caption

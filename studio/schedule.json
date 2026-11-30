@@ -459,57 +459,72 @@
    ]
   },
   {
-   "when_ist": "2026-11-29 18:30",
+   "when_ist": "2026-12-01 13:00",
    "folder": "ready-to-post/fact06-sunburn",
-   "video": "ready-to-post/fact06-sunburn/video.mp4",
+   "video": "ready-to-post/fact06-sunburn/upload.mp4",
    "size_mb": 13.1,
    "ig_caption": "Why sunburn really hurts ☀️\n\nIt's not the sun. It's watching someone your age live the life you planned.\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nSend this to someone who needs the push 👇\n\n#sunburn #funfacts #relatable #comparison #goals #lifeplanning #funny #motivation",
-   "ig": "todo",
+   "ig": "scheduled",
    "x": "skip (owner: Instagram only)",
-   "yt": "skip (owner: Instagram only)"
-  },
-  {
-   "when_ist": "2026-11-30 13:00",
-   "folder": "ready-to-post/fact07-jellyfish",
-   "video": "ready-to-post/fact07-jellyfish/video.mp4",
-   "size_mb": 12.3,
-   "ig_caption": "Why jellyfish stings hurt so much 🪼\n\nIt's not the tentacles. It's your school friend buying a house while you're still \"figuring things out.\"\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nStill figuring it out? Same 👇\n\n#jellyfish #funfacts #relatable #adulting #goals #lifeplanning #funny #motivation",
-   "ig": "todo",
-   "x": "skip (owner: Instagram only)",
-   "yt": "skip (owner: Instagram only)"
-  },
-  {
-   "when_ist": "2026-11-30 18:30",
-   "folder": "ready-to-post/fact08-knuckles",
-   "video": "ready-to-post/fact08-knuckles/video.mp4",
-   "size_mb": 12.4,
-   "ig_caption": "What really cracks when you crack your knuckles 👊\n\nIt's not your bones. It's your confidence every time you open your bank app.\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nTag the friend who opens it with one eye closed 👇\n\n#knuckles #funfacts #relatable #money #financialgoals #savings #funny #motivation",
-   "ig": "todo",
-   "x": "skip (owner: Instagram only)",
-   "yt": "skip (owner: Instagram only)"
-  },
-  {
-   "when_ist": "2026-12-01 13:00",
-   "folder": "ready-to-post/fact09-goosebumps",
-   "video": "ready-to-post/fact09-goosebumps/video.mp4",
-   "size_mb": 12.9,
-   "ig_caption": "Why you get goosebumps 🥶\n\nIt's not the cold. It's remembering you said \"this year is my year\" four years in a row.\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nIs this your year? Prove it 👇\n\n#goosebumps #funfacts #relatable #thisismyyear #goals #newyearsresolution #funny #motivation",
-   "ig": "todo",
-   "x": "skip (owner: Instagram only)",
-   "yt": "skip (owner: Instagram only)"
+   "yt": "skip (owner: Instagram only)",
+   "log": [
+    "2026-11-30 22:48 IG scheduled for 2026-12-01 13:00 IST (HQ 2-pass encode, ~9.6 MB)"
+   ]
   },
   {
    "when_ist": "2026-12-01 18:30",
-   "folder": "ready-to-post/fact10-headache",
-   "video": "ready-to-post/fact10-headache/video.mp4",
-   "size_mb": 12.1,
-   "ig_caption": "What's really pounding when you get a headache 🤕\n\nIt's not stress. It's the voice in your head that knows exactly what you should be doing right now.\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nWhat should you be doing right now? 👇\n\n#headache #funfacts #relatable #procrastination #productivity #goals #funny #motivation",
-   "ig": "todo",
+   "folder": "ready-to-post/fact07-jellyfish",
+   "video": "ready-to-post/fact07-jellyfish/upload.mp4",
+   "size_mb": 12.3,
+   "ig_caption": "Why jellyfish stings hurt so much 🪼\n\nIt's not the tentacles. It's your school friend buying a house while you're still \"figuring things out.\"\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nStill figuring it out? Same 👇\n\n#jellyfish #funfacts #relatable #adulting #goals #lifeplanning #funny #motivation",
+   "ig": "scheduled",
    "x": "skip (owner: Instagram only)",
-   "yt": "skip (owner: Instagram only)"
+   "yt": "skip (owner: Instagram only)",
+   "log": [
+    "2026-11-30 22:50 IG scheduled for 2026-12-01 18:30 IST (HQ 2-pass encode, ~9.6 MB)"
+   ]
   },
   {
    "when_ist": "2026-12-02 13:00",
+   "folder": "ready-to-post/fact08-knuckles",
+   "video": "ready-to-post/fact08-knuckles/upload.mp4",
+   "size_mb": 12.4,
+   "ig_caption": "What really cracks when you crack your knuckles 👊\n\nIt's not your bones. It's your confidence every time you open your bank app.\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nTag the friend who opens it with one eye closed 👇\n\n#knuckles #funfacts #relatable #money #financialgoals #savings #funny #motivation",
+   "ig": "scheduled",
+   "x": "skip (owner: Instagram only)",
+   "yt": "skip (owner: Instagram only)",
+   "log": [
+    "2026-11-30 22:51 IG scheduled for 2026-12-02 13:00 IST (HQ 2-pass encode, ~9.6 MB)"
+   ]
+  },
+  {
+   "when_ist": "2026-12-02 18:30",
+   "folder": "ready-to-post/fact09-goosebumps",
+   "video": "ready-to-post/fact09-goosebumps/upload.mp4",
+   "size_mb": 12.9,
+   "ig_caption": "Why you get goosebumps 🥶\n\nIt's not the cold. It's remembering you said \"this year is my year\" four years in a row.\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nIs this your year? Prove it 👇\n\n#goosebumps #funfacts #relatable #thisismyyear #goals #newyearsresolution #funny #motivation",
+   "ig": "scheduled",
+   "x": "skip (owner: Instagram only)",
+   "yt": "skip (owner: Instagram only)",
+   "log": [
+    "2026-11-30 22:52 IG scheduled for 2026-12-02 18:30 IST (HQ 2-pass encode, ~9.6 MB)"
+   ]
+  },
+  {
+   "when_ist": "2026-12-03 13:00",
+   "folder": "ready-to-post/fact10-headache",
+   "video": "ready-to-post/fact10-headache/upload.mp4",
+   "size_mb": 12.1,
+   "ig_caption": "What's really pounding when you get a headache 🤕\n\nIt's not stress. It's the voice in your head that knows exactly what you should be doing right now.\n\nWrite the dream down, break it into steps you can do today, and post it on Explore where it stays forever. Free at dmyor.com, link in bio.\n\nWhat should you be doing right now? 👇\n\n#headache #funfacts #relatable #procrastination #productivity #goals #funny #motivation",
+   "ig": "scheduled",
+   "x": "skip (owner: Instagram only)",
+   "yt": "skip (owner: Instagram only)",
+   "log": [
+    "2026-11-30 22:54 IG scheduled for 2026-12-03 13:00 IST (HQ 2-pass encode, ~9.6 MB)"
+   ]
+  },
+  {
+   "when_ist": "2026-12-03 18:30",
    "folder": "ready-to-post/fact11-stomach-growl",
    "video": "ready-to-post/fact11-stomach-growl/video.mp4",
    "size_mb": 12.2,
@@ -519,7 +534,7 @@
    "yt": "skip (owner: Instagram only)"
   },
   {
-   "when_ist": "2026-12-02 18:30",
+   "when_ist": "2026-12-04 13:00",
    "folder": "ready-to-post/fact12-stubbed-toe",
    "video": "ready-to-post/fact12-stubbed-toe/video.mp4",
    "size_mb": 13.4,
@@ -529,7 +544,7 @@
    "yt": "skip (owner: Instagram only)"
   },
   {
-   "when_ist": "2026-12-03 13:00",
+   "when_ist": "2026-12-04 18:30",
    "folder": "ready-to-post/fact13-cant-sleep",
    "video": "ready-to-post/fact13-cant-sleep/video.mp4",
    "size_mb": 12.1,
@@ -539,7 +554,7 @@
    "yt": "skip (owner: Instagram only)"
   },
   {
-   "when_ist": "2026-12-03 18:30",
+   "when_ist": "2026-12-05 13:00",
    "folder": "ready-to-post/fact14-yawning",
    "video": "ready-to-post/fact14-yawning/video.mp4",
    "size_mb": 13.4,
