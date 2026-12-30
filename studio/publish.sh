@@ -7,6 +7,7 @@ STUDIO="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(dirname "$STUDIO")"
 STAMP="$(date +%Y-%m-%d_%H%M)"; LOG="$STUDIO/runs/logs/publish-$STAMP.log"; LOCK="$STUDIO/state/publish.lock"
 notify() { python3 "$STUDIO/tools/notify.py" "$1" - <<<"$2" >/dev/null 2>&1 || true; }
 cd "$ROOT"
+python3 "$STUDIO/tools/watchdog.py" >>"$STUDIO/runs/logs/watchdog.log" 2>&1 || true
 if [[ -f "$STUDIO/PAUSE" || -f "$STUDIO/PAUSE_PUBLISH" ]]; then echo "$STAMP paused" >> "$STUDIO/runs/logs/paused.txt"; exit 0; fi
 if [[ -f "$LOCK" ]] && kill -0 "$(cat "$LOCK")" 2>/dev/null; then echo "already running"; exit 0; fi
 echo $$ > "$LOCK"; trap 'rm -f "$LOCK"' EXIT
