@@ -1,0 +1,198 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#121417}
+svg{display:block}
+.lab{font:700 26px IT;letter-spacing:.2em;fill:#f17501}
+.cap{font:600 52px IT;fill:#111128;text-anchor:middle}
+.h1{font:800 76px IT;fill:#111128;text-anchor:middle;letter-spacing:-.02em}
+.h2{font:700 46px IT;fill:#111128;text-anchor:middle}
+.sub{font:600 34px IT;fill:#5b5b72;text-anchor:middle}
+.hand{font:700 60px CV;fill:#f17501;text-anchor:middle}
+.chip{font:700 34px IT;fill:#fff;text-anchor:middle}
+.bp{font:600 26px IT;fill:#8ECAE6;letter-spacing:.1em}
+.bpv{font:800 64px IT;fill:#fff}
+.num{font:500 230px IT;text-anchor:middle;dominant-baseline:central;fill:#F2F2F0}
+.omsg{font:500 40px IT;text-anchor:middle;fill:#9a9ca3}
+.ologo{font:800 32px IT;text-anchor:middle;fill:#5d6068}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+  <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1080" height="1920" fill="#FBF6EE"/>
+<g id="lesson">
+  <text class="lab" x="90" y="190">LESSON 01  /  START</text>
+  <g id="stage"></g>
+  <g id="caps"></g>
+</g>
+<g id="opener">
+  <rect width="1080" height="1920" fill="#121417"/>
+  <g id="ticks"></g><g id="onums"></g>
+  <text class="omsg" x="540" y="1300">These 3 seconds clear your mind</text>
+  <text class="omsg" x="540" y="1356">of everything you just scrolled.</text>
+  <text class="ologo" x="540" y="1780">dmyor<tspan fill="#f17501">.</tspan></text>
+</g>
+</svg>
+<script src="../../brand-style/common.js"></script>
+<script src="timing.js"></script>
+<script>
+// Sample reel: opener (ticking loader) + Lesson 01 "The fresh start effect", timed to narration (timing.js).
+const OFF = 3.4;                                   // narration starts here
+const LN = TIMING.lines.map(l => ({ ...l, s: l.start + OFF, e: l.end + OFF }));
+const INK = "#111128", SUB = "#5b5b72", OR = "#f17501", GR = "#22a85a", CREAM = "#FBF6EE";
+const stage = document.getElementById("stage"), caps = document.getElementById("caps");
+const SFX = [];                                    // [time, name, gain]
+const sfx = (t, n, g = 1) => SFX.push([+t.toFixed(3), n, g]);
+const ups = [];                                    // per-frame updaters
+
+// ---------- opener: 60 ticks, number in the middle ----------
+const CX = 540, CY = 840, polar = (a, r) => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+const tg = document.getElementById("ticks");
+const ticks = [...Array(60)].map((_, i) => { const a = i / 60 * 2 * Math.PI, long = i % 5 === 0; const [x1, y1] = polar(a, long ? 268 : 278), [x2, y2] = polar(a, 306);
+  return el("line", { x1, y1, x2, y2, stroke: "#2a2d33", "stroke-width": long ? 7 : 5, "stroke-linecap": "round" }, tg); });
+const onums = [3, 2, 1].map(n => { const e = el("text", { x: CX, y: CY + 6, class: "num" }, document.getElementById("onums")); e.textContent = n; return e; });
+[0, 1, 2].forEach(i => sfx(i, "tick", 1)); sfx(3.0, "tone", .7);
+ups.push(t => {
+  const n = Math.min(60, Math.floor(t * 20) + 1);
+  ticks.forEach((e, i) => e.setAttribute("stroke", i < n - 1 ? "#F2F2F0" : i === n - 1 ? OR : "#2a2d33"));
+  onums.forEach((e, i) => e.setAttribute("opacity", (i === 0 ? 1 : R(t, i - .1, i + .04)) * (i === 2 ? 1 : 1 - R(t, i + .88, i + 1))));
+  const o = document.getElementById("opener"); const f = R(t, 3.0, 3.5); o.setAttribute("opacity", 1 - f); o.style.display = f >= 1 ? "none" : "";
+});
+
+// ---------- helpers ----------
+const scene = (a, b) => { const g = el("g", { opacity: 0 }, stage); ups.push(t => { const k = Math.min(R(t, a - .25, a + .25), 1 - R(t, b - .3, b)); g.setAttribute("opacity", E(C(k)));
+  g.setAttribute("transform", `translate(0,${(1 - E(R(t, a - .25, a + .3))) * 30})`); g.style.display = k <= 0 ? "none" : ""; }); return g; };
+const T = (g, cls, x, y, s, extra = {}) => { const e = el("text", Object.assign({ class: cls, x, y }, extra), g); e.innerHTML = s; if (extra["text-anchor"]) e.style.textAnchor = extra["text-anchor"]; return e; };
+const appear = (e, t0, d = .4, rise = 18) => { e.setAttribute("opacity", 0); ups.push(t => { const k = EO(R(t, t0, t0 + d)); e.setAttribute("opacity", k);
+  const tr = e.dataset.base || ""; e.setAttribute("transform", `${tr} translate(0,${(1 - k) * rise})`); }); };
+const draw = (e, t0, t1) => { const f = drawable(e); ups.push(t => f(E(R(t, t0, t1)))); };
+const at = (i, frac = 0) => LN[i].s + (LN[i].e - LN[i].s) * frac;
+const sceneEnd = i => (i + 1 < LN.length ? LN[i + 1].s : LN[i].e + 1.2);
+
+// ---------- captions: word by word, max 3 lines ----------
+function wrap(s, n = 24) { const w = s.split(" "), L = [[]]; let c = 0; for (const x of w) { if (c + x.length > n && L[L.length - 1].length) { L.push([]); c = 0; } L[L.length - 1].push(x); c += x.length + 1; } return L; }
+LN.forEach((l, i) => {
+  const g = el("g", {}, caps), lines = wrap(l.caption), words = []; const y0 = 1430 - (lines.length - 1) * 33;
+  lines.forEach((ws, j) => { const t = el("text", { class: "cap", x: 540, y: y0 + j * 66 }, g); ws.forEach(w => { const sp = el("tspan", {}, t); sp.textContent = w + " "; words.push(sp); }); });
+  const end = i + 1 < LN.length ? LN[i + 1].s - .05 : 999;
+  ups.push(t => { const vis = t >= l.s - .05 && t < end; g.style.display = vis ? "" : "none"; if (!vis) return;
+    words.forEach((sp, k) => sp.setAttribute("opacity", t >= l.s + (l.e - l.s) * .92 * k / words.length ? 1 : .18)); });
+});
+
+// ---------- 0-1 hook: a calendar page drawn by the orange line ----------
+{ const g = scene(LN[0].s, sceneEnd(1));
+  const page = el("path", { d: "M 330 520 H 750 V 1080 H 330 Z", fill: "none", stroke: OR, "stroke-width": 9, "stroke-linejoin": "round" }, g); draw(page, at(0, 0), at(0, .6));
+  const band = el("path", { d: "M 330 650 H 750", fill: "none", stroke: OR, "stroke-width": 9 }, g); draw(band, at(0, .5), at(0, .75));
+  [420, 660].forEach(x => { const r = el("path", { d: `M ${x} 545 v -60`, stroke: INK, "stroke-width": 12, "stroke-linecap": "round" }, g); draw(r, at(0, .55), at(0, .7)); });
+  const jan = T(g, "h2", 540, 610, "JAN", { fill: OR }); appear(jan, at(0, .7));
+  const one = T(g, "h1", 540, 930, "1", { style: "font-size:300px" }); appear(one, at(0, .8), .5);
+  const q = T(g, "hand", 540, 1200, "why is it easier?"); appear(q, at(1, .1)); sfx(at(0, 0), "draw", .5); sfx(at(0, .8), "pop", .5); }
+
+// ---------- 2 mirror: today you -> tomorrow's new you ----------
+{ const g = scene(LN[2].s, sceneEnd(2));
+  const a = T(g, "h2", 290, 820, "you, today", { fill: SUB }); appear(a, at(2, .05));
+  const arr = el("path", { d: "M 430 800 C 500 740 580 740 650 800", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(arr, at(2, .35), at(2, .6));
+  const head = el("path", { d: "M 625 772 L 652 802 L 615 812", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); draw(head, at(2, .58), at(2, .66));
+  const b = T(g, "h2", 800, 820, "the new you"); appear(b, at(2, .6));
+  const u = el("path", { d: "M 680 850 H 920", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(u, at(2, .75), at(2, .9)); sfx(at(2, .6), "swipe", .4); }
+
+// ---------- 3-4 idea: the fresh start effect, a line between old you and new you ----------
+{ const g = scene(LN[3].s, sceneEnd(4));
+  const k = T(g, "sub", 540, 470, "PSYCHOLOGISTS CALL IT", { style: "letter-spacing:.16em;font-size:28px" }); appear(k, at(3, 0));
+  const h = T(g, "h1", 540, 570, "The fresh start effect"); appear(h, at(3, .45), .5);
+  const ul = el("path", { d: "M 200 605 H 880", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(ul, at(3, .7), at(3, .95)); sfx(at(3, .45), "pop", .5);
+  const line = el("path", { d: "M 540 700 V 1240", stroke: OR, "stroke-width": 10, "stroke-linecap": "round" }, g); draw(line, at(4, .55), at(4, .75)); sfx(at(4, .55), "draw", .5);
+  const o = T(g, "h2", 300, 1000, "old you", { fill: SUB, opacity: .6 }); appear(o, at(4, .7));
+  const n = T(g, "h2", 780, 1000, "new you"); appear(n, at(4, .82));
+  [["new year", .05, 250], ["new month", .18, 540], ["a Monday", .32, 830]].forEach(([s, f, x]) => {
+    const c = el("g", {}, g); el("rect", { x: x - 125, y: 690, width: 250, height: 66, rx: 33, fill: INK }, c); T(c, "chip", x, 735, s); appear(c, at(4, f), .35, 12); sfx(at(4, f), "tap", .45);
+    ups.push(t => c.style.display = t > at(4, .5) ? "none" : ""); }); }
+
+// ---------- 5-6 proof: blueprint chart of searches for "diet" ----------
+{ const g = scene(LN[5].s, sceneEnd(6));
+  el("rect", { x: 80, y: 330, width: 920, height: 900, rx: 28, fill: "#0B2545" }, g); el("rect", { x: 80, y: 330, width: 920, height: 900, rx: 28, fill: "url(#g1)" }, g);
+  T(g, "bp", 130, 400, "GOOGLE SEARCHES FOR “DIET”");
+  T(g, "bp", 130, 1185, "SOURCE: DAI, MILKMAN &amp; RIIS, WHARTON, 2014", { style: "font-size:20px;opacity:.75" });
+  el("path", { d: "M 130 1050 H 950", stroke: "#fff", "stroke-opacity": .35, "stroke-width": 2 }, g);
+  // baseline with weekly bumps and a big new-year spike
+  let d = "M 130 1000"; for (let w = 0; w < 7; w++) { const x = 160 + w * 110; d += ` L ${x} 1000 L ${x + 12} 960 L ${x + 30} 1000`; } d += " L 950 1000";
+  const pre = el("path", { d: "M 130 1000 H 380", fill: "none", stroke: "#fff", "stroke-width": 5, "stroke-linejoin": "round" }, g);
+  const spike = el("path", { d: "M 380 1000 L 410 1000 L 430 560 L 455 1000 L 470 1000", fill: "none", stroke: OR, "stroke-width": 7, "stroke-linejoin": "round", "stroke-linecap": "round" }, g);
+  draw(pre, at(5, .2), at(5, .45)); draw(spike, at(5, .5), at(5, .75)); sfx(at(5, .55), "riser", .5);
+  const v = T(g, "bpv", 470, 600, "+82%"); appear(v, at(5, .75)); const vl = T(g, "bp", 475, 645, "ON JANUARY 1"); appear(vl, at(5, .8));
+  let wd = "M 470 1000"; for (let w = 0; w < 4; w++) { const x = 520 + w * 105; wd += ` L ${x} 1000 L ${x + 14} 950 L ${x + 32} 1000`; } wd += " L 950 1000";
+  const weeks = el("path", { d: wd, fill: "none", stroke: "#8ECAE6", "stroke-width": 5, "stroke-linejoin": "round" }, g); draw(weeks, at(6, 0), at(6, .8));
+  const wv = T(g, "bpv", 600, 880, "+14%", { style: "font-size:50px" }); appear(wv, at(6, .5)); const wl = T(g, "bp", 605, 920, "EVERY MONDAY"); appear(wl, at(6, .55)); sfx(at(6, .5), "pop", .45); }
+
+// ---------- 7 turn: the line fades by February ----------
+{ const g = scene(LN[7].s, sceneEnd(7));
+  const months = ["JAN", "FEB", "MAR"]; months.forEach((m, i) => T(g, "sub", 270 + i * 270, 1180, m));
+  const line = el("path", { d: "M 270 650 V 1120", stroke: OR, "stroke-width": 10, "stroke-linecap": "round" }, g);
+  const fade = el("path", { d: "M 270 1000 C 380 1000 450 1090 560 1110 C 680 1130 760 1120 810 1120", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-dasharray": "4 18" }, g);
+  draw(fade, at(7, .3), at(7, .7)); ups.push(t => line.setAttribute("opacity", 1 - .85 * E(R(t, at(7, .3), at(7, .75)))));
+  const a = T(g, "h1", 540, 520, "The line fades."); appear(a, at(7, .25)); const b = T(g, "hand", 720, 880, "most resolutions: gone"); appear(b, at(7, .7)); sfx(at(7, .3), "whoosh", .35); }
+
+// ---------- 8-10 tool: one first step + time + place, then your next fresh starts ----------
+{ const g = scene(LN[8].s, sceneEnd(8));
+  const w = T(g, "h2", 540, 450, "a wish", { fill: SUB }); appear(w, at(8, 0));
+  const x = el("path", { d: "M 440 438 H 640", stroke: OR, "stroke-width": 7 }, g); draw(x, at(8, .25), at(8, .35));
+  [["1 first step", .45, 0], ["a time", .65, 1], ["a place", .82, 2]].forEach(([s, f, i]) => {
+    // staircase blocks dropping in, bottom step first
+    const bx = 170 + i * 250, h = 130 + i * 110, by = 1150 - h, c = el("g", {}, g);
+    el("rect", { x: bx, y: by, width: 240, height: h, rx: 6, fill: i === 0 ? GR : INK }, c); el("rect", { x: bx, y: by, width: 240, height: 22, rx: 6, fill: OR }, c);
+    T(c, "chip", bx + 120, by + 80, s, { style: "font-size:32px" });
+    ups.push(t => { const k = EO(R(t, at(8, f), at(8, f) + .45)); c.setAttribute("transform", `translate(0,${-(1 - k) * 700})`); c.setAttribute("opacity", C(k * 4)); });
+    sfx(at(8, f) + .4, "stamp", .55); }); }
+{ const g = scene(LN[9].s, sceneEnd(10));
+  T(g, "h2", 540, 430, "Your next fresh starts");
+  const DAYS = ["M", "T", "W", "T", "F", "S", "S"]; DAYS.forEach((d, i) => T(g, "sub", 230 + i * 104, 540, d, { style: "font-size:28px" }));
+  // Jan 2027 starts on a Friday; 9 weeks shown
+  const cells = []; for (let k = 0; k < 63; k++) { const date = new Date(2027, 0, k - 3), wk = Math.floor(k / 7), dw = k % 7, xx = 230 + dw * 104, yy = 610 + wk * 74;
+    const first = date.getDate() === 1, mon = dw === 0; const c = el("circle", { cx: xx, cy: yy, r: first ? 22 : mon ? 18 : 7, fill: first ? OR : mon ? INK : "#d9cfc0", opacity: 0 }, g); cells.push([c, k, first, mon]); }
+  cells.forEach(([c, k, first, mon]) => { const t0 = at(9, .3) + (mon || first ? k * .012 : 0); ups.push(t => c.setAttribute("opacity", E(R(t, t0, t0 + .3)))); });
+  sfx(at(9, .45), "tap", .4); sfx(at(9, .75), "tap", .4);
+  // slip on a Monday (week 3), restart next Monday
+  const miss = el("path", { d: "M 214 832 l 32 32 M 246 832 l -32 32", stroke: "#c0392b", "stroke-width": 7, "stroke-linecap": "round" }, g); draw(miss, at(10, .1), at(10, .3));
+  const jump = el("path", { d: "M 250 840 C 330 860 300 905 230 918", fill: "none", stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, g); draw(jump, at(10, .5), at(10, .75));
+  const rs = T(g, "hand", 540, 1290, "slip? restart next Monday"); appear(rs, at(10, .7)); sfx(at(10, .1), "toggle", .5); sfx(at(10, .7), "pop", .5); }
+
+// ---------- 11-12 example: read more ----------
+{ const g = scene(LN[11].s, sceneEnd(12));
+  const goal = T(g, "h1", 540, 470, "Goal: read more"); appear(goal, at(11, 0));
+  const bad = T(g, "h2", 540, 620, "“read 24 books”", { fill: SUB }); appear(bad, at(12, 0));
+  const st = el("path", { d: "M 350 606 H 730", stroke: "#c0392b", "stroke-width": 7, "stroke-linecap": "round" }, g); draw(st, at(12, .12), at(12, .22)); sfx(at(12, .12), "swipe", .4);
+  const card = el("g", {}, g); el("rect", { x: 110, y: 720, width: 860, height: 420, rx: 28, fill: "#fff", stroke: "#e7dccb", "stroke-width": 3 }, card);
+  T(card, "sub", 170, 800, "INSTEAD", { "text-anchor": "start", fill: OR, style: "letter-spacing:.16em;font-size:26px;font-weight:700" });
+  const parts = [["On ", 0], ["Jan 1", 1], [", at ", 0], ["9 pm", 1], [",", 0]], parts2 = [["I'll read ", 0], ["10 pages", 1], [" ", 0], ["in bed", 1], [".", 0]];
+  [[parts, 900], [parts2, 1000]].forEach(([ps, y]) => { const t = el("text", { x: 170, y, style: "font:700 56px IT", fill: INK }, card);
+    ps.forEach(([s, hl]) => { const sp = el("tspan", { fill: hl ? OR : INK }, t); sp.textContent = s; }); });
+  appear(card, at(12, .3), .5); sfx(at(12, .3), "typing", .35); }
+
+// ---------- 13-14 today: write one sentence ----------
+{ const g = scene(LN[13].s, sceneEnd(14));
+  T(g, "h1", 540, 470, "Today, one sentence");
+  const pad = el("g", {}, g); el("rect", { x: 120, y: 580, width: 840, height: 560, rx: 18, fill: "#fff", stroke: "#e7dccb", "stroke-width": 3 }, pad);
+  for (let r = 0; r < 5; r++) el("path", { d: `M 160 ${690 + r * 95} H 920`, stroke: "#dfe7f3", "stroke-width": 3 }, pad);
+  el("path", { d: "M 230 600 V 1120", stroke: "#f2b8b8", "stroke-width": 3 }, pad); appear(pad, at(13, .1));
+  const w1 = T(g, "hand", 270, 675, "On ______, at ______,", { "text-anchor": "start", fill: INK, style: "font-size:70px" }); appear(w1, at(14, .05));
+  const w2 = T(g, "hand", 270, 770, "I will __________,", { "text-anchor": "start", fill: INK, style: "font-size:70px" }); appear(w2, at(14, .35));
+  const w3 = T(g, "hand", 270, 865, "for 10 minutes.", { "text-anchor": "start", style: "font-size:70px" }); appear(w3, at(14, .7)); sfx(at(14, .05), "typing", .3); }
+
+// ---------- 15-16 bridge: Dmyor holds the plan, comment START ----------
+{ const g = scene(LN[15].s, 999);
+  const logo = T(g, "h1", 540, 640, 'dmyor<tspan fill="#f17501">.</tspan>', { style: "font-size:150px" }); appear(logo, at(15, 0), .5);
+  [["write the dream", .25], ["break it into steps", .45], ["keep the plan alive", .7]].forEach(([s, f], i) => {
+    const r = el("g", {}, g); el("circle", { cx: 300, cy: 790 + i * 80, r: 14, fill: GR }, r); T(r, "h2", 340, 806 + i * 80, s, { "text-anchor": "start", style: "font-size:42px" }); appear(r, at(15, f)); sfx(at(15, f), "tap", .4); });
+  const pill = el("g", {}, g); el("rect", { x: 190, y: 1080, width: 700, height: 120, rx: 60, fill: OR }, pill); T(pill, "chip", 540, 1158, 'Type “START” below', { style: "font-size:52px;font-weight:800" });
+  appear(pill, at(16, .1), .45); sfx(at(16, .1), "chime", .55);
+  const u = el("path", { d: "M 300 690 C 420 720 660 720 780 690", fill: "none", stroke: OR, "stroke-width": 9, "stroke-linecap": "round" }, g); draw(u, at(15, .05), at(15, .3)); }
+
+window.DUR = LN[LN.length - 1].e + 1.6; window.SFX = SFX;
+window.seek = t => ups.forEach(f => f(t));
+seek(0); ready();
+</script></body></html>
