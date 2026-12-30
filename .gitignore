@@ -56,3 +56,7 @@ tts3/.venv/
 tts3/out/
 tts3/blind/*.mp3
 tts3/blind/.key.json
+tts3/male/*.mp3
+tts3/voices/
+tts3/male-blind/*.mp3
+tts3/male-blind/.key.json
