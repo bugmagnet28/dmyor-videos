@@ -52,3 +52,7 @@ reels/choices-series/chars/*.glb
 reels/choices-series/engine/Xbot.glb
 reels/choices-series/anims/fbx/
 brand-style/out/*.mp4
+tts3/.venv/
+tts3/out/
+tts3/blind/*.mp3
+tts3/blind/.key.json
