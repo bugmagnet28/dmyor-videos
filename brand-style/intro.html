@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:IS;src:url(../pinterest/2027-goals/fonts/InstrumentSerif-normal-400.woff2)}
+@font-face{font-family:IS;src:url(../pinterest/2027-goals/fonts/InstrumentSerif-italic-400.woff2);font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+svg{display:block}
+.num{font:400 300px IS;text-anchor:middle;dominant-baseline:central}
+.msg{font:500 46px IT;text-anchor:middle}
+.next{font:600 26px IT;letter-spacing:.2em;text-anchor:middle}
+.nt{font:400 58px IS;text-anchor:middle}
+.logo{font:800 34px IT;text-anchor:middle;letter-spacing:-.02em}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script src="common.js"></script>
+<script>
+// 3-second "clear your mind" opener. ?v=breath|night|horizon|ripple
+const V = new URLSearchParams(location.search).get("v") || "breath";
+const T = {
+  breath:  { bg: "#FBF6EE", ink: "#111128", sub: "#5b5b72", acc: "#f17501" },
+  night:   { bg: "#111128", ink: "#ffffff", sub: "#a9a9c4", acc: "#9CC5A1" },
+  horizon: { bg: "#F7E8DA", ink: "#2a2140", sub: "#7a6676", acc: "#f17501" },
+  ripple:  { bg: "#E8EEF0", ink: "#1d2b36", sub: "#5f707c", acc: "#4f7a8c" },
+}[V];
+const s = document.getElementById("s"); s.style.background = T.bg;
+const CX = 540, CY = 820;
+const bgG = el("g", {}, s), fx = el("g", {}, s);
+let upd = () => {};
+
+if (V === "breath") {
+  // one orange line draws a circle that breathes in and closes as the count reaches 1
+  const c = el("circle", { cx: CX, cy: CY, r: 250, fill: "none", stroke: T.acc, "stroke-width": 8, "stroke-linecap": "round", transform: `rotate(-90 ${CX} ${CY})` }, fx);
+  const L = 2 * Math.PI * 250; c.style.strokeDasharray = `${L} ${L}`;
+  upd = t => { const p = E(R(t, 0, 2.9)); c.style.strokeDashoffset = L * (1 - p); const b = 1 + .05 * Math.sin(t / 3 * Math.PI * 2 - Math.PI / 2);
+    c.setAttribute("r", 250 * b); };
+} else if (V === "night") {
+  // slow drifting dots, a thin ring that empties like a timer
+  const dots = []; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) dots.push([rnd() * 1080, rnd() * 1920, .8 + rnd() * 2.4, rnd()]);
+  const dg = dots.map(d => el("circle", { cx: d[0], cy: d[1], r: d[2], fill: "#fff", opacity: .15 + d[3] * .35 }, bgG));
+  el("circle", { cx: CX, cy: CY, r: 260, fill: "none", stroke: "#fff", "stroke-opacity": .12, "stroke-width": 4 }, fx);
+  const ring = el("circle", { cx: CX, cy: CY, r: 260, fill: "none", stroke: T.acc, "stroke-width": 6, "stroke-linecap": "round", transform: `rotate(-90 ${CX} ${CY})` }, fx);
+  const L = 2 * Math.PI * 260; ring.style.strokeDasharray = `${L} ${L}`;
+  upd = t => { ring.style.strokeDashoffset = L * R(t, 0, 3); dg.forEach((e, i) => e.setAttribute("cy", dots[i][1] - t * (6 + dots[i][3] * 14))); };
+} else if (V === "horizon") {
+  // a calm sunrise: soft gradient, the sun rises over a still horizon line
+  const defs = el("defs", {}, s);
+  const g = el("linearGradient", { id: "sky", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el("stop", { offset: 0, "stop-color": "#FBF1E6" }, g); el("stop", { offset: .62, "stop-color": "#F6D9C0" }, g); el("stop", { offset: 1, "stop-color": "#EFC6A6" }, g);
+  el("rect", { width: 1080, height: 1920, fill: "url(#sky)" }, bgG);
+  const clip = el("clipPath", { id: "above" }, defs); el("rect", { width: 1080, height: 1060 }, clip);
+  const sun = el("circle", { cx: CX, cy: 1180, r: 190, fill: "#f6a04d", opacity: .9, "clip-path": "url(#above)" }, bgG);
+  el("line", { x1: 120, x2: 960, y1: 1060, y2: 1060, stroke: T.ink, "stroke-opacity": .5, "stroke-width": 3 }, bgG);
+  upd = t => sun.setAttribute("cy", 1180 - 170 * E(R(t, 0, 3)));
+} else {
+  // ripples spreading on still water
+  const rings = [0, 1, 2, 3].map(() => el("circle", { cx: CX, cy: CY, fill: "none", stroke: T.acc, "stroke-width": 3 }, fx));
+  upd = t => rings.forEach((e, i) => { const k = ((t + i * .75) % 3) / 3; e.setAttribute("r", 200 + k * 150); e.setAttribute("opacity", Math.sin(k * Math.PI) * .7); });
+}
+
+// countdown number (sits on the horizon in that variant)
+const numY = V === "horizon" ? 760 : CY;
+const nums = [3, 2, 1].map(n => { const e = el("text", { x: CX, y: numY, class: "num", fill: T.ink }, s); e.textContent = n; return e; });
+const msgY = V === "horizon" ? 1230 : 1200;
+const m1 = el("text", { x: CX, y: msgY, class: "msg", fill: T.ink }, s); m1.textContent = "These 3 seconds clear your mind";
+const m2 = el("text", { x: CX, y: msgY + 64, class: "msg", fill: T.ink }, s); m2.textContent = "of everything you just scrolled.";
+const nx = el("text", { x: CX, y: msgY + 210, class: "next", fill: T.acc }, s); nx.textContent = "NEXT";
+const nt = el("text", { x: CX, y: msgY + 285, class: "nt", fill: T.ink }, s); nt.innerHTML = 'Why Jan 1 is your best <tspan font-style="italic">day to start</tspan>';
+const lg = el("text", { x: CX, y: 1780, class: "logo", fill: T.sub }, s); lg.innerHTML = `dmyor<tspan fill="${T.acc}">.</tspan>`;
+
+window.DUR = 3;
+window.seek = t => {
+  upd(t);
+  nums.forEach((e, i) => { const a = i === 0 ? 1 - R(t, .85, 1.05) : C(R(t, i - .05, i + .15) - R(t, i + .85, i + 1.05)); e.setAttribute("opacity", i === 2 ? R(t, 1.95, 2.15) : a);
+    e.setAttribute("transform", `translate(0,${(1 - (i === 2 ? R(t, 1.95, 2.15) : a)) * 10})`); });
+};
+seek(0); ready();
+</script></body></html>
