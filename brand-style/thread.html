@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IS;src:url(../pinterest/2027-goals/fonts/InstrumentSerif-normal-400.woff2)}
+@font-face{font-family:CV;src:url(../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FBF6EE}
+svg{display:block}
+.k{font:700 34px IT;letter-spacing:.18em;fill:#f17501}
+.h{font:400 132px IS;fill:#111128}
+.n{font:400 170px IS;fill:#111128}
+.u{font:700 60px CV;fill:#111128}
+.url{font:600 46px IT;fill:#111128}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <text class="k" x="90" y="250">2027 READING GOAL</text>
+  <text class="h" x="86" y="390">Read 24 books</text>
+  <text class="h" x="86" y="515">in <tspan font-style="italic" fill="#f17501">2027</tspan></text>
+  <g id="cam"><g id="world" transform="translate(0,120)"></g></g>
+</svg>
+<script src="common.js"></script>
+<script>
+// THE THREAD: one unbroken orange line draws everything, then writes the Dmyor "d".
+const ring = (cx, cy, r) => `A ${r} ${r} 0 1 1 ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx} ${cy + r}`;
+const pieces = [
+  // stack of three books with a bookmark ribbon
+  "M 40 1250 L 140 1250 L 140 1150 L 180 1150 L 180 1050 L 120 1050 L 120 950 L 480 950 L 480 1005 L 500 988 L 520 1005 L 520 950 L 580 950 L 580 1050 L 560 1050 L 560 1150 L 600 1150 L 600 1250",
+  // calendar with binding loops and two circled days
+  `L 1280 1250 L 1280 830 L 1150 830 ${ring(1150, 800, 30)} L 950 830 ${ring(950, 800, 30)} L 820 830 L 820 1250 L 820 930 L 1280 930 Q 1120 990 960 1110 ${ring(960, 1060, 50)} Q 1060 1225 1160 1210 ${ring(1160, 1160, 50)}`,
+  // open book
+  "Q 1310 1215 1460 1180 Q 1590 1130 1725 1190 L 1725 950 Q 1590 890 1460 940 L 1460 1180 Q 1590 1130 1725 1190 Q 1860 1130 1990 1180 L 1990 940 Q 1860 890 1725 950",
+  // the Dmyor "d": stem down, bowl, stem tail
+  "C 1880 640 2200 560 2380 640 L 2380 1080 A 95 95 0 1 0 2190 1080 A 95 95 0 1 0 2380 1080 L 2380 1185",
+];
+const world = document.getElementById("world"), cam = document.getElementById("cam");
+const D = pieces.join(" ");
+const path = el("path", { d: D, fill: "none", stroke: "#f17501", "stroke-width": 10, "stroke-linecap": "round", "stroke-linejoin": "round" }, world);
+const L = path.getTotalLength();
+const cum = []; { let acc = ""; for (const p of pieces) { acc += " " + p; const tmp = el("path", { d: acc }, world); cum.push(tmp.getTotalLength() / L); tmp.remove(); } }
+const setP = drawable(path);
+const tip = el("circle", { r: 13, fill: "#f17501" }, world);
+function label(x, y, num, unit, anchor = "middle") {
+  const g = el("g", { opacity: 0 }, world);
+  el("text", { class: "n", x, y, "text-anchor": anchor }, g).textContent = num;
+  el("text", { class: "u", x, y: y + 70, "text-anchor": anchor }, g).textContent = unit;
+  return g;
+}
+const L1 = label(360, 800, "24", "books a year");
+const L2 = label(1050, 670, "2", "books a month");
+const L3 = label(1725, 1430, "20", "pages a day. Tonight.");
+const dot = el("circle", { cx: 2470, cy: 1165, r: 22, fill: "#111128", opacity: 0 }, world);
+const url = el("text", { class: "url", x: 2330, y: 1330, "text-anchor": "middle", opacity: 0 }, world); url.textContent = "dmyor.com";
+const tag = el("text", { class: "u", x: 2330, y: 1410, "text-anchor": "middle", opacity: 0 }, world); tag.textContent = "dream to today";
+
+window.DUR = 8.5;
+// each beat gets its own time window; within a beat the pen moves at even speed
+const T = [.3, 1.9, 3.6, 5.2, 6.6], CENT = [360, 1050, 1725, 1990];
+const prog = t => { if (t <= T[0]) return 0; for (let i = 0; i < 4; i++) if (t < T[i + 1]) { const a = i ? cum[i - 1] : 0, x = R(t, T[i], T[i + 1]); return a + (cum[i] - a) * (.75 * x + .25 * E(x)); } return 1; };
+function camX(t) { let x = CENT[0]; for (let i = 1; i < 4; i++) x += (CENT[i] - CENT[i - 1]) * E(R(t, T[i] - .1, T[i] + .8)); return x - 540; }
+function show(g, t0, t) { const a = EO(R(t, t0, t0 + .45)); g.setAttribute("opacity", a); g.setAttribute("transform", `translate(0,${(1 - a) * 24})`); }
+window.seek = t => {
+  const p = prog(t); setP(p);
+  const q = path.getPointAtLength(L * p); tip.setAttribute("cx", q.x); tip.setAttribute("cy", q.y); tip.setAttribute("opacity", p < 1 ? 1 : 0);
+  cam.setAttribute("transform", `translate(${-camX(t)},0)`);
+  show(L1, 1.5, t); show(L2, 3.2, t); show(L3, 4.5, t);
+  dot.setAttribute("opacity", EO(R(t, 6.65, 6.85)));
+  show(url, 6.9, t); show(tag, 7.15, t);
+};
+seek(0); ready();
+</script></body></html>

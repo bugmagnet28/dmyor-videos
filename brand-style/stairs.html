@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:IS;src:url(../pinterest/2027-goals/fonts/InstrumentSerif-normal-400.woff2)}
+@font-face{font-family:IS;src:url(../pinterest/2027-goals/fonts/InstrumentSerif-italic-400.woff2);font-style:italic}
+@font-face{font-family:CV;src:url(../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#F6F1E9}
+.k{font:700 34px IT;letter-spacing:.18em;fill:#f17501}
+.h{font:400 132px IS;fill:#111128}
+.fn{font:400 120px IS;fill:#fff}
+.fu{font:600 34px IT;fill:#fff}
+.logo{font:800 36px IT;fill:#fff;letter-spacing:-.02em}
+.url{font:600 46px IT;fill:#111128}
+.cv{font:700 58px CV;fill:#f17501}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <text class="k" x="90" y="250">2027 READING GOAL</text>
+  <text class="h" x="86" y="390">Read 24 books</text>
+  <text class="h" x="86" y="515">in <tspan font-style="italic" fill="#f17501">2027</tspan></text>
+  <g id="scene"></g>
+  <text id="url" class="url" x="540" y="1770" text-anchor="middle" opacity="0">dmyor.com</text>
+  <text id="tag" class="cv" x="540" y="1850" text-anchor="middle" opacity="0">one step at a time</text>
+</svg>
+<script src="common.js"></script>
+<script>
+// THE STAIRCASE: each step of the plan drops in as an isometric block; the Dmyor block lands on top.
+const scene = document.getElementById("scene");
+const O = { x: 120, y: 1560 }, c30 = .866, s30 = .5, S = 230, H = 175;
+const P = (gx, gy, gz) => [O.x + (gx - gy) * c30, O.y + (gx + gy) * s30 - gz];
+const pts = a => a.map(p => p.join(",")).join(" ");
+function block(x0, y0, w, d, h, label, cols, small) {
+  // footprint gx in [x0, x0+w], gy in [y0-d, y0]; returns group drawn at gz offset via transform
+  const g = el("g", {}, scene);
+  const top = [P(x0, y0 - d, h), P(x0 + w, y0 - d, h), P(x0 + w, y0, h), P(x0, y0, h)];
+  const right = [P(x0 + w, y0, 0), P(x0 + w, y0 - d, 0), P(x0 + w, y0 - d, h), P(x0 + w, y0, h)];   // gx = max face
+  const left = [P(x0, y0, 0), P(x0 + w, y0, 0), P(x0 + w, y0, h), P(x0, y0, h)];                    // gy = max face
+  el("polygon", { points: pts(left), fill: cols[1] }, g);
+  el("polygon", { points: pts(right), fill: cols[2] }, g);
+  el("polygon", { points: pts(top), fill: cols[0] }, g);
+  // label on the gx face, reading up the step
+  const [ax, ay] = P(x0 + w, y0, 0);
+  const lab = el("g", { transform: `matrix(${c30},${-s30},0,1,${ax},${ay})` }, g);
+  if (small) { const t = el("text", { x: 14, y: -58, class: "logo" }, lab); t.innerHTML = 'dmyor<tspan fill="#f17501">.</tspan>'; }
+  else {
+    const n = el("text", { x: 26, y: -h + 120, class: "fn" }, lab); n.textContent = label[0];
+    const u1 = el("text", { x: 30, y: -h + 168, class: "fu" }, lab); u1.textContent = label[1];
+  }
+  return g;
+}
+const navy = ["#f17501", "#2B2D5C", "#111128"];
+const steps = [
+  { t: .5, h: H, lab: ["20", "pages a day"] },
+  { t: 2.3, h: 2 * H, lab: ["2", "books a month"] },
+  { t: 4.1, h: 3 * H, lab: ["24", "books a year"] },
+];
+// painter order: back (top step) first
+const groups = [];
+for (let i = 2; i >= 0; i--) groups[i] = block(0, -i * S, S, S, steps[i].h, steps[i].lab, navy);
+const cube = block(40, -2 * S - 40, 150, 150, 150, null, ["#f17501", "#2B2D5C", "#111128"], true);
+cube.setAttribute("transform-origin", "0 0");
+// shift the cube onto the top of step 3
+const lift = 3 * H;
+
+window.DUR = 8.5;
+window.seek = t => {
+  steps.forEach((s, i) => {
+    const a = R(t, s.t, s.t + .65), dz = (1 - EO(a)) * 900;
+    groups[i].setAttribute("transform", `translate(0,${-dz})`);
+    groups[i].setAttribute("opacity", C(a * 5));
+  });
+  const a = R(t, 6.0, 6.6), dz = (1 - EO(a)) * 900;
+  cube.setAttribute("transform", `translate(0,${-lift - dz})`);
+  cube.setAttribute("opacity", C(a * 5));
+  const u = EO(R(t, 6.8, 7.3)), g = EO(R(t, 7.05, 7.55));
+  document.getElementById("url").setAttribute("opacity", u);
+  document.getElementById("tag").setAttribute("opacity", g);
+};
+seek(0); ready();
+</script></body></html>

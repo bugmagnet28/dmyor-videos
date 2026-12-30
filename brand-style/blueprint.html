@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:IS;src:url(../pinterest/2027-goals/fonts/InstrumentSerif-normal-400.woff2)}
+@font-face{font-family:IS;src:url(../pinterest/2027-goals/fonts/InstrumentSerif-italic-400.woff2);font-style:italic}
+@font-face{font-family:CV;src:url(../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B2545}
+.k{font:700 30px IT;letter-spacing:.2em;fill:#8ECAE6}
+.h{font:400 128px IS;fill:#fff}
+.d{font:600 38px IT;letter-spacing:.12em;fill:#fff}
+.m{font:600 24px IT;fill:#8ECAE6}
+.note{font:700 54px CV;fill:#FFD166}
+.tb{font:600 24px IT;letter-spacing:.14em;fill:#8ECAE6}
+.tbv{font:800 34px IT;letter-spacing:.06em;fill:#fff}
+.st{font:800 96px IT;letter-spacing:.14em;fill:#E5383B}
+.w{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.thin{stroke-width:2;stroke:#8ECAE6}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="1.5"/></pattern>
+    <pattern id="g2" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2"/></pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1L10 5L0 9" fill="none" stroke="#fff" stroke-width="1.6"/></marker>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#g1)"/><rect width="1080" height="1920" fill="url(#g2)"/>
+  <rect x="40" y="40" width="1000" height="1840" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+  <text class="k" x="90" y="200">PROJECT 01  /  READING</text>
+  <text class="h" x="86" y="340">Read 24 books</text>
+  <text class="h" x="86" y="465">in <tspan font-style="italic" fill="#8ECAE6">2027</tspan></text>
+  <g id="art"></g>
+</svg>
+<script src="common.js"></script>
+<script>
+// LIFE BLUEPRINT: the goal is drafted like an architect's plan, then stamped PLANNED.
+const art = document.getElementById("art"), anim = [];   // [setter, t0, t1]
+const line = (d, t0, t1, cls = "w", extra = {}) => { const e = el("path", Object.assign({ d, class: cls }, extra), art); const dr = drawable(e); anim.push([p => { dr(p); e.style.visibility = p > .001 ? "visible" : "hidden"; }, t0, t1]); return e; };
+const fade = (e, t0, t1 = t0 + .4) => { e.setAttribute("opacity", 0); anim.push([p => e.setAttribute("opacity", p), t0, t1]); return e; };
+const txt = (s, x, y, cls, anchor = "middle", extra = {}) => { const e = el("text", Object.assign({ x, y, class: cls, "text-anchor": anchor }, extra), art); e.textContent = s; return e; };
+
+// Beat 1: one year = 24 books (a dimension line drawn out from the centre)
+const Y = 760;
+line(`M 540 ${Y} L 120 ${Y}`, .4, 1.3, "w", { "marker-end": "url(#ar)" });
+line(`M 540 ${Y} L 960 ${Y}`, .4, 1.3, "w", { "marker-end": "url(#ar)" });
+line(`M 120 ${Y - 50} L 120 ${Y + 40}`, .3, .6, "w thin"); line(`M 960 ${Y - 50} L 960 ${Y + 40}`, .3, .6, "w thin");
+fade(txt("1 YEAR = 24 BOOKS", 540, Y - 30, "d"), 1.0);
+
+// Beat 2: twelve months, two books each
+const MW = 70, M = "JFMAMJJASOND";
+for (let i = 0; i <= 12; i++) line(`M ${120 + i * MW} ${Y + 10} L ${120 + i * MW} ${Y + 34}`, 1.7 + i * .04, 1.9 + i * .04, "w thin");
+for (let i = 0; i < 12; i++) {
+  fade(txt(M[i], 155 + i * MW, Y + 74, "m"), 1.9 + i * .05);
+  for (let j = 0; j < 2; j++) { const x = 131 + i * MW + j * 26; line(`M ${x} ${Y + 196} L ${x} ${Y + 100} L ${x + 20} ${Y + 100} L ${x + 20} ${Y + 196} Z`, 2.0 + i * .09 + j * .04, 2.4 + i * .09 + j * .04); }
+}
+fade(txt("2 a month", 940, Y + 270, "note", "end"), 3.1);
+
+// Beat 3: detail A, one day
+line(`M 155 ${Y + 148} m -82 0 a 82 82 0 1 0 164 0 a 82 82 0 1 0 -164 0`, 3.5, 3.9, "w", { stroke: "#FFD166" });
+line(`M 120 ${Y + 232} C 90 ${Y + 330} 120 ${Y + 400} 200 ${Y + 430}`, 3.8, 4.1, "w", { stroke: "#FFD166", "marker-end": "url(#ar)" });
+fade(txt("DETAIL A  /  ONE DAY", 220, Y + 440, "d", "start"), 4.0);
+const BY = 1240, BH = 250;
+line(`M 540 ${BY} L 540 ${BY + BH}`, 4.1, 4.4);
+line(`M 540 ${BY} C 440 ${BY - 30} 300 ${BY - 30} 200 ${BY} L 200 ${BY + BH} C 300 ${BY + BH - 30} 440 ${BY + BH - 30} 540 ${BY + BH}`, 4.1, 4.8);
+line(`M 540 ${BY} C 640 ${BY - 30} 780 ${BY - 30} 880 ${BY} L 880 ${BY + BH} C 780 ${BY + BH - 30} 640 ${BY + BH - 30} 540 ${BY + BH}`, 4.1, 4.8);
+for (let r = 0; r < 6; r++) { line(`M 240 ${BY + 40 + r * 34} L 500 ${BY + 40 + r * 34}`, 4.6 + r * .05, 4.9 + r * .05, "w thin"); line(`M 580 ${BY + 40 + r * 34} L 840 ${BY + 40 + r * 34}`, 4.65 + r * .05, 4.95 + r * .05, "w thin"); }
+line(`M 200 ${BY + BH + 60} L 880 ${BY + BH + 60}`, 5.0, 5.4, "w", { "marker-start": "url(#ar)", "marker-end": "url(#ar)" });
+fade(txt("20 PAGES / DAY", 540, BY + BH + 120, "d"), 5.3);
+fade(txt("about 25 min before bed", 540, BY + BH + 195, "note"), 5.6);
+
+// Beat 4: stamp + title block
+const stamp = el("g", { opacity: 0 }, art);
+el("rect", { x: -260, y: -80, width: 520, height: 160, rx: 10, fill: "none", stroke: "#E5383B", "stroke-width": 8 }, stamp);
+el("rect", { x: -244, y: -64, width: 488, height: 128, rx: 6, fill: "none", stroke: "#E5383B", "stroke-width": 3 }, stamp);
+const st = el("text", { x: 0, y: 34, class: "st", "text-anchor": "middle" }, stamp); st.textContent = "PLANNED";
+const tb = el("g", { opacity: 0 }, art);
+el("rect", { x: 80, y: 1740, width: 920, height: 100, fill: "none", stroke: "#fff", "stroke-opacity": .5, "stroke-width": 2 }, tb);
+el("path", { d: "M 540 1740 V 1840", stroke: "#fff", "stroke-opacity": .5, "stroke-width": 2 }, tb);
+[["DRAWN BY", "YOU", 110], ["PLANNED WITH", "DMYOR.COM", 570]].forEach(([a, b, x]) => {
+  const t1 = el("text", { x, y: 1778, class: "tb" }, tb); t1.textContent = a;
+  const t2 = el("text", { x, y: 1822, class: "tbv" }, tb); t2.textContent = b;
+});
+
+window.DUR = 8.5;
+window.seek = t => {
+  for (const [f, a, b] of anim) f(E(R(t, a, b)));
+  const s = R(t, 6.3, 6.55);
+  stamp.setAttribute("opacity", s > 0 ? Math.min(1, s * 2.5) * .92 : 0);
+  stamp.setAttribute("transform", `translate(560,1400) rotate(-8) scale(${1.28 - .28 * EO(s)})`);
+  tb.setAttribute("opacity", EO(R(t, 6.8, 7.3)));
+};
+seek(0); ready();
+</script></body></html>
