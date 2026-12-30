@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#121417}
+svg{display:block}
+.num{font:500 230px IT;text-anchor:middle;dominant-baseline:central;fill:#F2F2F0;letter-spacing:-.02em}
+.msg{font:500 40px IT;text-anchor:middle;fill:#9a9ca3}
+.logo{font:800 32px IT;text-anchor:middle;letter-spacing:-.02em;fill:#5d6068}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <rect width="1080" height="1920" fill="#121417"/>
+  <g id="ld"></g>
+  <g id="nums"></g>
+  <text class="msg" x="540" y="1300">These 3 seconds clear your mind</text>
+  <text class="msg" x="540" y="1356">of everything you just scrolled.</text>
+  <text class="logo" x="540" y="1780">dmyor<tspan fill="#f17501">.</tspan></text>
+</svg>
+<script src="common.js"></script>
+<script>
+// 3-second ticking loader opener on a flat dark background. ?v=ticks|ring|segments|dots
+const V = new URLSearchParams(location.search).get("v") || "ticks";
+const CX = 540, CY = 840, ld = document.getElementById("ld"), DIM = "#2a2d33", ON = "#F2F2F0", ACC = "#f17501";
+const polar = (a, r) => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+let upd = () => {};
+if (V === "ticks") {
+  // 60 tick marks, like a watch face; they light one by one in discrete ticks (20 per second)
+  const ticks = [...Array(60)].map((_, i) => { const a = i / 60 * 2 * Math.PI, long = i % 5 === 0; const [x1, y1] = polar(a, long ? 268 : 278), [x2, y2] = polar(a, 306);
+    return el("line", { x1, y1, x2, y2, stroke: DIM, "stroke-width": long ? 7 : 5, "stroke-linecap": "round" }, ld); });
+  upd = t => { const n = Math.min(60, Math.floor(t * 20) + 1); ticks.forEach((e, i) => e.setAttribute("stroke", i < n - 1 ? ON : i === n - 1 ? ACC : DIM)); };
+} else if (V === "ring") {
+  // a thin ring that empties in small ticking steps
+  el("circle", { cx: CX, cy: CY, r: 290, fill: "none", stroke: DIM, "stroke-width": 6 }, ld);
+  const r = el("circle", { cx: CX, cy: CY, r: 290, fill: "none", stroke: ON, "stroke-width": 6, "stroke-linecap": "round", transform: `rotate(-90 ${CX} ${CY})` }, ld);
+  const L = 2 * Math.PI * 290; r.style.strokeDasharray = `${L} ${L}`;
+  const head = el("circle", { r: 11, fill: ACC }, ld);
+  upd = t => { const k = Math.min(1, Math.floor(t * 20) / 60); r.style.strokeDashoffset = L * k; const [x, y] = polar(k * 2 * Math.PI, 290);
+    head.setAttribute("cx", x); head.setAttribute("cy", y); head.setAttribute("opacity", k < 1 ? 1 : 0); };
+} else if (V === "segments") {
+  // three arcs, one per second; each one switches off as its second passes
+  const arc = (a0, a1, r) => { const [x0, y0] = polar(a0, r), [x1, y1] = polar(a1, r); return `M ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1}`; };
+  const gap = .12, segs = [0, 1, 2].map(i => el("path", { d: arc(i * 2.0944 + gap, (i + 1) * 2.0944 - gap, 290), fill: "none", stroke: ON, "stroke-width": 10, "stroke-linecap": "round" }, ld));
+  upd = t => segs.forEach((e, i) => { const off = R(t, i + .8, i + 1); e.setAttribute("stroke", off > 0 ? DIM : ON); e.setAttribute("opacity", 1 - .0 * off); });
+} else {
+  // 12 dots around the number, a classic loader; the lit dot ticks round and leaves a fading trail
+  const dots = [...Array(12)].map((_, i) => { const [x, y] = polar(i / 12 * 2 * Math.PI, 290); return el("circle", { cx: x, cy: y, r: 13, fill: ON }, ld); });
+  upd = t => { const head = Math.floor(t * 12) % 12; dots.forEach((e, i) => { const d = (head - i + 12) % 12; e.setAttribute("opacity", d === 0 ? 1 : Math.max(.12, .75 - d * .13));
+    e.setAttribute("fill", d === 0 ? ACC : ON); }); };
+}
+const ng = document.getElementById("nums");
+const nums = [3, 2, 1].map(n => { const e = el("text", { x: CX, y: CY + 6, class: "num" }, ng); e.textContent = n; return e; });
+window.DUR = 3.6;
+window.seek = t => {
+  upd(t);
+  nums.forEach((e, i) => { const a = (i === 0 ? 1 : R(t, i, i + .12)) * (i === 2 ? 1 : 1 - R(t, i + .88, i + 1)); e.setAttribute("opacity", a); });
+  document.getElementById("s").setAttribute("opacity", 1 - R(t, 3.0, 3.6));   // fade to the lesson
+};
+seek(0); ready();
+</script></body></html>
