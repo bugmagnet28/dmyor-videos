@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#F7E8DA}
+svg{display:block}
+.msg{font:600 46px IT;text-anchor:middle;fill:#2a2140}
+.next{font:700 64px CV;text-anchor:middle;fill:#c2552a}
+.logo{font:800 34px IT;text-anchor:middle;letter-spacing:-.02em;fill:#7a6676}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FBF1E6"/><stop offset=".55" stop-color="#F7DCC4"/><stop offset="1" stop-color="#EDBF9C"/>
+  </linearGradient>
+  <!-- hand-made feel: slightly wobbly edges + paper grain -->
+  <filter id="wob" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="3"/>
+    <feDisplacementMap in="SourceGraphic" scale="5"/>
+  </filter>
+  <filter id="wobL" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence id="gt" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 .16  0 0 0 0 .12  0 0 0 0 .2  0 0 0 .55 0"/>
+  </filter>
+  <radialGradient id="skin" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#E35A45"/><stop offset=".7" stop-color="#C93A2E"/><stop offset="1" stop-color="#A82C25"/></radialGradient>
+  <mask id="mSkin" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800"><rect x="-400" y="-400" width="800" height="800" fill="#fff"/><g id="bSkin"></g></mask>
+  <mask id="mFlesh" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800"><rect x="-400" y="-400" width="800" height="800" fill="#fff"/><g id="bFlesh"></g></mask>
+  <clipPath id="sky-clip"><rect width="1080" height="1062"/></clipPath>
+</defs>
+<rect width="1080" height="1920" fill="url(#sky)"/>
+<g id="scene">
+  <ellipse id="shadow" cx="540" cy="1066" rx="170" ry="16" fill="#2a2140" opacity=".14"/>
+  <g id="apple" filter="url(#wob)">
+    <g id="appleIn">
+      <path id="flesh" mask="url(#mFlesh)" fill="#F6E7C8" d="" transform="translate(5,4)"/><path id="fleshO" mask="url(#mFlesh)" fill="none" stroke="#2a2140" stroke-width="5" d=""/>
+      <g mask="url(#mSkin)">
+        <path id="skinP" fill="url(#skin)" d="" transform="translate(5,4)"/><g id="specks"></g><path id="skinO" fill="none" stroke="#2a2140" stroke-width="5" stroke-linejoin="round" d=""/>
+        <ellipse cx="-95" cy="-70" rx="34" ry="62" fill="#fff" opacity=".28" transform="rotate(25 -95 -70)"/>
+      </g>
+      <path d="M 0 -150 C 4 -190 14 -214 32 -236" fill="none" stroke="#5a3a22" stroke-width="11" stroke-linecap="round"/>
+      <path d="M 22 -205 C 60 -252 122 -244 144 -216 C 104 -190 52 -184 22 -205 Z" fill="#6E9B4F" stroke="#2a2140" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <line id="hz" x1="110" x2="970" y1="1062" y2="1062" stroke="#2a2140" stroke-opacity=".55" stroke-width="4" stroke-linecap="round" filter="url(#wobL)"/>
+</g>
+<g id="text">
+  <text class="msg" x="540" y="1250">These 3 seconds clear your mind</text>
+  <text class="msg" x="540" y="1314">of everything you just scrolled.</text>
+  <text id="next" class="next" x="540" y="1480">next: the easiest day to start</text>
+</g>
+<text id="logo" class="logo" x="540" y="1780">dmyor<tspan fill="#c2552a">.</tspan></text>
+<path id="thread" filter="url(#wobL)" d="M 970 1062 C 1010 900 860 720 600 700 C 420 686 300 600 290 470" fill="none" stroke="#f17501" stroke-width="10" stroke-linecap="round"/>
+<rect width="1080" height="1920" filter="url(#grain)" opacity=".5" style="mix-blend-mode:multiply"/>
+</svg>
+<script src="common.js"></script>
+<script>
+// Opener: an apple on the horizon loses one bite per second (3, 2, 1), then the horizon becomes the orange thread.
+const Q = new URLSearchParams(location.search), NEXT = Q.get("next") !== "0";
+if (!NEXT) document.getElementById("next").remove();
+const APPLE = "M 0 -150 C 60 -192 192 -172 202 -40 C 212 82 130 202 40 192 C 20 190 -20 190 -40 192 C -130 202 -212 82 -202 -40 C -192 -172 -60 -192 0 -150 Z";
+["skinP","flesh","skinO","fleshO"].forEach(i => document.getElementById(i).setAttribute("d", APPLE));
+{ let sd = 11; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const sp = document.getElementById("specks");
+  for (let i = 0; i < 46; i++) { const a = rn() * 6.28, r = Math.sqrt(rn()) * 170; el("ellipse", { cx: Math.cos(a) * r, cy: Math.sin(a) * r * .9 + 10, rx: 2.2, ry: 1.4, fill: "#F3C089", opacity: .55 }, sp); } }
+const CX = 540, CY = 868;
+const apple = document.getElementById("apple"), appleIn = document.getElementById("appleIn");
+// three bites, one per second: right side, left side, top
+const BITES = [
+  { t: .55, c: [[208, -40], [222, 35], [200, 108]], r: 58 },
+  { t: 1.55, c: [[-208, -20], [-214, 60], [-196, -95]], r: 58 },
+  { t: 2.55, c: [[-150, -150], [-196, -95], [-95, -182]], r: 54 },
+];
+const bs = document.getElementById("bSkin"), bf = document.getElementById("bFlesh");
+const circ = BITES.map(b => b.c.map(([x, y]) => [el("circle", { cx: x, cy: y, r: 0, fill: "#000" }, bs), el("circle", { cx: x, cy: y, r: 0, fill: "#000" }, bf)]));
+const hz = document.getElementById("hz"), th = document.getElementById("thread"), txt = document.getElementById("text"), logo = document.getElementById("logo");
+const shadow = document.getElementById("shadow"), gt = document.getElementById("gt");
+const thL = th.getTotalLength(); th.style.strokeDasharray = `${thL} ${thL}`;
+
+window.DUR = 4;
+window.seek = t => {
+  gt.setAttribute("seed", 1 + Math.floor(t * 12));         // living paper grain (12 fps, like film)
+  let kick = 0;
+  BITES.forEach((b, i) => {
+    const k = EO(R(t, b.t, b.t + .12));                     // the bite snaps in fast
+    circ[i].forEach(([s, f]) => { f.setAttribute("r", b.r * k); s.setAttribute("r", (b.r + 15) * k); });
+    const d = t - b.t; if (d > 0 && d < .35) kick += Math.sin(d / .35 * Math.PI) * (i % 2 ? -1 : 1);
+  });
+  // transition: apple and words drift away, the horizon turns into the orange thread
+  const out = E(R(t, 3.0, 3.6));
+  apple.setAttribute("transform", `translate(${CX},${CY - 6 * Math.sin(t * 1.2)}) rotate(${kick * 2.2}) scale(${1 - .15 * out})`);
+  appleIn.setAttribute("opacity", 1 - out); shadow.setAttribute("opacity", .14 * (1 - out));
+  txt.setAttribute("opacity", 1 - out); logo.setAttribute("opacity", 1 - out);
+  const sw = E(R(t, 3.0, 3.5));
+  hz.setAttribute("stroke", sw > 0 ? "#f17501" : "#2a2140"); hz.setAttribute("stroke-opacity", .55 + .45 * sw); hz.setAttribute("stroke-width", 4 + 6 * sw);
+  th.style.strokeDashoffset = thL * (1 - E(R(t, 3.4, 4.0)));
+};
+seek(0); ready();
+</script></body></html>
