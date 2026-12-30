@@ -87,15 +87,21 @@
    0.45
   ],
   [
-   "bridge",
-   "That's exactly why we built Deem yor. You write down where you want to be, and it helps you create the choices that lead you there, so you can track them and keep going.",
-   "That's why we built Dmyor. Write where you want to be, and it helps you create the choices that lead you there.",
+   "try",
+   "So here's something you can try today. Write down where you want to be by the end of this year.",
+   "Try this today: write down where you want to be by the end of this year.",
    0.35
   ],
   [
-   "bridge",
-   "If you want to try it, type start in the comments, and I will send it to you.",
-   "Want to try it? Type START in the comments and I'll send it to you.",
+   "try",
+   "Then ask yourself, what's one choice I can make today that moves me a little closer?",
+   "Then ask yourself: what's one choice I can make today that moves me closer?",
+   0.5
+  ],
+  [
+   "cta",
+   "If you want the simple template I use to map out these choices, type start in the comments, and I'll send it to you.",
+   "Want the template I use to map these choices? Type START in the comments.",
    0.6
   ]
  ]

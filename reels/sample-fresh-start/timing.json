@@ -1,5 +1,5 @@
 {
- "total": 79.747,
+ "total": 82.513,
  "lines": [
   {
    "i": 0,
@@ -101,17 +101,24 @@
   },
   {
    "i": 14,
-   "beat": "bridge",
-   "caption": "That's why we built Dmyor. Write where you want to be, and it helps you create the choices that lead you there.",
+   "beat": "try",
+   "caption": "Try this today: write down where you want to be by the end of this year.",
    "start": 66.006,
-   "end": 74.937
+   "end": 71.103
   },
   {
    "i": 15,
-   "beat": "bridge",
-   "caption": "Want to try it? Type START in the comments and I'll send it to you.",
-   "start": 75.287,
-   "end": 79.147
+   "beat": "try",
+   "caption": "Then ask yourself: what's one choice I can make today that moves me closer?",
+   "start": 71.453,
+   "end": 75.432
+  },
+  {
+   "i": 16,
+   "beat": "cta",
+   "caption": "Want the template I use to map these choices? Type START in the comments.",
+   "start": 75.932,
+   "end": 81.913
   }
  ]
 }
