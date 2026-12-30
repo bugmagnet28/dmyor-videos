@@ -51,57 +51,51 @@
    0.5
   ],
   [
-   "tool",
-   "So don't spend your fresh start on a wish. Spend it on one first step, with a time and a place.",
-   "Don't spend your fresh start on a wish. Spend it on one first step, with a time and a place.",
+   "wish",
+   "And it's not because people are lazy. A resolution is just a wish. It doesn't tell you what to do on an ordinary day.",
+   "It's not because people are lazy. A resolution is just a wish. It doesn't tell you what to do on an ordinary day.",
    0.45
   ],
   [
-   "tool",
-   "And mark your next fresh starts now. Every Monday. Every first of the month.",
-   "Mark your next fresh starts now. Every Monday. Every 1st of the month.",
-   0.3
-  ],
-  [
-   "tool",
-   "So if you slip, you don't quit. You restart.",
-   "If you slip, you don't quit. You restart.",
-   0.55
-  ],
-  [
-   "example",
-   "Say your goal is to read more.",
-   "Say your goal is to read more.",
-   0.25
-  ],
-  [
-   "example",
-   "Not, read twenty four books. Instead: on January first, at nine pm, I'll read ten pages in bed.",
-   "Not \"read 24 books\". Instead: on Jan 1, at 9 pm, I'll read 10 pages in bed.",
-   0.45
-  ],
-  [
-   "today",
-   "Today, write one sentence.",
-   "Today, write one sentence.",
-   0.25
-  ],
-  [
-   "today",
-   "On this day, at this time, I will do this, for ten minutes.",
-   "On ___, at ___, I will ___, for 10 minutes.",
+   "choices",
+   "So what if, instead of a wish, you turned your goal into choices?",
+   "So what if, instead of a wish, you turned your goal into choices?",
    0.5
   ],
   [
+   "example",
+   "Let's say you want to read more this year. Twenty four books is the dream.",
+   "Let's say you want to read more this year. 24 books is the dream.",
+   0.3
+  ],
+  [
+   "example",
+   "But what actually gets you there is a small choice you make tonight. Scroll a little longer, or read a few pages.",
+   "But what gets you there is a small choice you make tonight. Scroll a little longer, or read a few pages.",
+   0.45
+  ],
+  [
+   "steps",
+   "Make that choice enough times, and the dream stops being a wish. It becomes the direction you're walking in.",
+   "Make that choice enough times, and the dream stops being a wish. It becomes the direction you're walking in.",
+   0.45
+  ],
+  [
+   "again",
+   "And if you miss a day, that's okay. A fresh start isn't only on January first. You can make the choice again, any time.",
+   "Miss a day? That's okay. A fresh start isn't only on January 1. You can make the choice again, any time.",
+   0.45
+  ],
+  [
    "bridge",
-   "That is what Deem yor is for. You write the dream, break it into steps, and it keeps your plan alive when the new year feeling fades.",
-   "That's what Dmyor is for. Write the dream, break it into steps, and keep the plan alive when the feeling fades.",
+   "That's exactly why we built Deem yor. You write down where you want to be, and it helps you create the choices that lead you there, so you can track them and keep going.",
+   "That's why we built Dmyor. Write where you want to be, and it helps you create the choices that lead you there.",
    0.35
   ],
   [
    "bridge",
-   "Type start in the comments, and I will send you the template.",
-   "Type START in the comments and I'll send you the template.",
+   "If you want to try it, type start in the comments, and I will send it to you.",
+   "Want to try it? Type START in the comments and I'll send it to you.",
    0.6
   ]
  ]

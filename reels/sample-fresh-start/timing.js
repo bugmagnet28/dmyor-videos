@@ -1,5 +1,5 @@
 window.TIMING={
- "total": 70.647,
+ "total": 79.747,
  "lines": [
   {
    "i": 0,
@@ -59,66 +59,59 @@ window.TIMING={
   },
   {
    "i": 8,
-   "beat": "tool",
-   "caption": "Don't spend your fresh start on a wish. Spend it on one first step, with a time and a place.",
+   "beat": "wish",
+   "caption": "It's not because people are lazy. A resolution is just a wish. It doesn't tell you what to do on an ordinary day.",
    "start": 31.838,
-   "end": 37.583
+   "end": 38.442
   },
   {
    "i": 9,
-   "beat": "tool",
-   "caption": "Mark your next fresh starts now. Every Monday. Every 1st of the month.",
-   "start": 38.033,
-   "end": 42.329
+   "beat": "choices",
+   "caption": "So what if, instead of a wish, you turned your goal into choices?",
+   "start": 38.892,
+   "end": 42.378
   },
   {
    "i": 10,
-   "beat": "tool",
-   "caption": "If you slip, you don't quit. You restart.",
-   "start": 42.629,
-   "end": 45.228
+   "beat": "example",
+   "caption": "Let's say you want to read more this year. 24 books is the dream.",
+   "start": 42.878,
+   "end": 46.21
   },
   {
    "i": 11,
    "beat": "example",
-   "caption": "Say your goal is to read more.",
-   "start": 45.778,
-   "end": 47.431
+   "caption": "But what gets you there is a small choice you make tonight. Scroll a little longer, or read a few pages.",
+   "start": 46.51,
+   "end": 52.302
   },
   {
    "i": 12,
-   "beat": "example",
-   "caption": "Not \"read 24 books\". Instead: on Jan 1, at 9 pm, I'll read 10 pages in bed.",
-   "start": 47.681,
-   "end": 52.998
+   "beat": "steps",
+   "caption": "Make that choice enough times, and the dream stops being a wish. It becomes the direction you're walking in.",
+   "start": 52.752,
+   "end": 58.329
   },
   {
    "i": 13,
-   "beat": "today",
-   "caption": "Today, write one sentence.",
-   "start": 53.448,
-   "end": 54.888
+   "beat": "again",
+   "caption": "Miss a day? That's okay. A fresh start isn't only on January 1. You can make the choice again, any time.",
+   "start": 58.779,
+   "end": 65.556
   },
   {
    "i": 14,
-   "beat": "today",
-   "caption": "On ___, at ___, I will ___, for 10 minutes.",
-   "start": 55.138,
-   "end": 59.15
+   "beat": "bridge",
+   "caption": "That's why we built Dmyor. Write where you want to be, and it helps you create the choices that lead you there.",
+   "start": 66.006,
+   "end": 74.937
   },
   {
    "i": 15,
    "beat": "bridge",
-   "caption": "That's what Dmyor is for. Write the dream, break it into steps, and keep the plan alive when the feeling fades.",
-   "start": 59.65,
-   "end": 66.871
-  },
-  {
-   "i": 16,
-   "beat": "bridge",
-   "caption": "Type START in the comments and I'll send you the template.",
-   "start": 67.221,
-   "end": 70.047
+   "caption": "Want to try it? Type START in the comments and I'll send it to you.",
+   "start": 75.287,
+   "end": 79.147
   }
  ]
 };
