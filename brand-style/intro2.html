@@ -5,7 +5,7 @@
 @font-face{font-family:CV;src:url(../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#F7E8DA}
 svg{display:block}
-.msg{font:600 46px IT;text-anchor:middle;fill:#2a2140}
+.msg{font:600 40px IT;text-anchor:middle;fill:#4a4656;letter-spacing:.01em}
 .next{font:700 64px CV;text-anchor:middle;fill:#c2552a}
 .logo{font:800 34px IT;text-anchor:middle;letter-spacing:-.02em;fill:#7a6676}
 </style></head><body>
@@ -29,9 +29,9 @@ svg{display:block}
   <mask id="mFlesh" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800"><rect x="-400" y="-400" width="800" height="800" fill="#fff"/><g id="bFlesh"></g></mask>
   <clipPath id="sky-clip"><rect width="1080" height="1062"/></clipPath>
 </defs>
-<rect width="1080" height="1920" fill="url(#sky)"/>
+<rect id="bg" width="1080" height="1920" fill="#F4EFE6"/>
 <g id="scene">
-  <ellipse id="shadow" cx="540" cy="1066" rx="170" ry="16" fill="#2a2140" opacity=".14"/>
+  <ellipse id="shadow" cx="540" cy="1066" rx="170" ry="16" fill="#2a2140" opacity=".08"/>
   <g id="apple" filter="url(#wob)">
     <g id="appleIn">
       <path id="flesh" mask="url(#mFlesh)" fill="#F6E7C8" d="" transform="translate(5,4)"/><path id="fleshO" mask="url(#mFlesh)" fill="none" stroke="#2a2140" stroke-width="5" d=""/>
@@ -43,21 +43,22 @@ svg{display:block}
       <path d="M 22 -205 C 60 -252 122 -244 144 -216 C 104 -190 52 -184 22 -205 Z" fill="#6E9B4F" stroke="#2a2140" stroke-width="4" stroke-linejoin="round"/>
     </g>
   </g>
-  <line id="hz" x1="110" x2="970" y1="1062" y2="1062" stroke="#2a2140" stroke-opacity=".55" stroke-width="4" stroke-linecap="round" filter="url(#wobL)"/>
+  <line id="hz" x1="110" x2="970" y1="1062" y2="1062" stroke="#f17501" stroke-opacity="0" stroke-width="10" stroke-linecap="round" filter="url(#wobL)"/>
 </g>
 <g id="text">
-  <text class="msg" x="540" y="1250">These 3 seconds clear your mind</text>
-  <text class="msg" x="540" y="1314">of everything you just scrolled.</text>
+  <text class="msg" x="540" y="1270">These 3 seconds clear your mind</text>
+  <text class="msg" x="540" y="1328">of everything you just scrolled.</text>
   <text id="next" class="next" x="540" y="1480">next: the easiest day to start</text>
 </g>
 <text id="logo" class="logo" x="540" y="1780">dmyor<tspan fill="#c2552a">.</tspan></text>
 <path id="thread" filter="url(#wobL)" d="M 970 1062 C 1010 900 860 720 600 700 C 420 686 300 600 290 470" fill="none" stroke="#f17501" stroke-width="10" stroke-linecap="round"/>
-<rect width="1080" height="1920" filter="url(#grain)" opacity=".5" style="mix-blend-mode:multiply"/>
+
 </svg>
 <script src="common.js"></script>
 <script>
 // Opener: an apple on the horizon loses one bite per second (3, 2, 1), then the horizon becomes the orange thread.
-const Q = new URLSearchParams(location.search), NEXT = Q.get("next") !== "0";
+const Q = new URLSearchParams(location.search), NEXT = Q.get("next") === "1";
+document.getElementById("bg").setAttribute("fill", "#" + (Q.get("bg") || "F4EFE6")); document.body.style.background = "#" + (Q.get("bg") || "F4EFE6");
 if (!NEXT) document.getElementById("next").remove();
 const APPLE = "M 0 -150 C 60 -192 192 -172 202 -40 C 212 82 130 202 40 192 C 20 190 -20 190 -40 192 C -130 202 -212 82 -202 -40 C -192 -172 -60 -192 0 -150 Z";
 ["skinP","flesh","skinO","fleshO"].forEach(i => document.getElementById(i).setAttribute("d", APPLE));
@@ -79,7 +80,7 @@ const thL = th.getTotalLength(); th.style.strokeDasharray = `${thL} ${thL}`;
 
 window.DUR = 4;
 window.seek = t => {
-  gt.setAttribute("seed", 1 + Math.floor(t * 12));         // living paper grain (12 fps, like film)
+  
   let kick = 0;
   BITES.forEach((b, i) => {
     const k = EO(R(t, b.t, b.t + .12));                     // the bite snaps in fast
@@ -89,10 +90,10 @@ window.seek = t => {
   // transition: apple and words drift away, the horizon turns into the orange thread
   const out = E(R(t, 3.0, 3.6));
   apple.setAttribute("transform", `translate(${CX},${CY - 6 * Math.sin(t * 1.2)}) rotate(${kick * 2.2}) scale(${1 - .15 * out})`);
-  appleIn.setAttribute("opacity", 1 - out); shadow.setAttribute("opacity", .14 * (1 - out));
+  appleIn.setAttribute("opacity", 1 - out); shadow.setAttribute("opacity", .08 * (1 - out));
   txt.setAttribute("opacity", 1 - out); logo.setAttribute("opacity", 1 - out);
   const sw = E(R(t, 3.0, 3.5));
-  hz.setAttribute("stroke", sw > 0 ? "#f17501" : "#2a2140"); hz.setAttribute("stroke-opacity", .55 + .45 * sw); hz.setAttribute("stroke-width", 4 + 6 * sw);
+  hz.setAttribute("stroke-opacity", sw); hz.setAttribute("x1", 540 - 430 * sw); hz.setAttribute("x2", 540 + 430 * sw);
   th.style.strokeDashoffset = thL * (1 - E(R(t, 3.4, 4.0)));
 };
 seek(0); ready();
