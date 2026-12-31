@@ -1,6 +1,21 @@
 # Owner rules for Dmyor videos (authoritative)
 
-Every decision Sanyam made about how Dmyor videos are made and posted, in one place. **Read this first, every run. Where anything else (agent file, skill docs, playbook, older notes) disagrees, this file wins; within this file, the later date wins.** Last consolidated 2026-10-25.
+Every decision Sanyam made about how Dmyor videos are made and posted, in one place. **Read this first, every run. Where anything else (agent file, skill docs, playbook, older notes) disagrees, this file wins; within this file, the later date wins.** Last consolidated 2026-10-25; section 0 added 2026-12-31.
+
+## 0. HOUSE FORMAT (owner 2026-12-31, overrides everything below that disagrees)
+Every new reel uses the **`dmyor-lesson-reel` skill** (`.claude/skills/dmyor-lesson-reel/SKILL.md`): the fixed
+brand format, built and approved on `reels/sample-fresh-start` (Paper lesson) and `reels/sample-abstract` (Night garden).
+- Goal: build an audience by teaching choices and actions. No Dmyor pitch, name or logo inside the reel (only the
+  small `dmyor.` mark on the 3 s ticking opener and on covers); no lesson numbers on screen. Selling happens through the
+  comment-keyword CTA ("type start in the comments") and the link in bio.
+- Beats: proof first, why, concrete catch, not-your-fault, choices reframe, small story, compounding, restart
+  (never "wait for Monday"), try today, comment CTA. Narration human and concrete (no listy imperatives, no unexplained metaphors).
+- Voice: Chatterbox Turbo narrator via `tts3/narrate.py` (replaces Kokoro / am_eric say.py and the ElevenLabs-only rule);
+  every take Whisper-verified.
+- Sound: Pixabay effects on every visual action. **No music in the file**: Sanyam adds music in the Instagram app and
+  posts these reels manually (supersedes "Background music (owner 2026-11-15)" for this format).
+- Covers: Instagram 1080x1920 + YouTube 1280x720 for every reel (`brand-style/thumb*.html`).
+- Old styles (Graphite & Sage explainers, pixel series, 3D, idea films) are retired for new reels unless Sanyam asks.
 
 ## 1. Accounts, platforms, posting
 - **One account everywhere: @becauseidmyor.** Use it on the end card, in captions and in mentions. `@dmyor_global` is retired, so never put it on new videos.
