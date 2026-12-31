@@ -3,36 +3,6 @@
  "source": "Dai, Milkman & Riis (2014), The Fresh Start Effect, Management Science. Google 'diet' searches +82.1% at a new year, +14.4% at a new week.",
  "lines": [
   [
-   "hook",
-   "Why does starting feel so much easier on January first?",
-   "Why does starting feel so much easier on January first?",
-   0.35
-  ],
-  [
-   "hook",
-   "It's not just tradition. There's a reason.",
-   "It's not just tradition. There's a reason.",
-   0.45
-  ],
-  [
-   "mirror",
-   "Right now, part of you is already planning a new version of yourself for tomorrow.",
-   "Right now, part of you is already planning a new version of yourself for tomorrow.",
-   0.45
-  ],
-  [
-   "idea",
-   "Psychologists call this the fresh start effect.",
-   "Psychologists call this the fresh start effect.",
-   0.4
-  ],
-  [
-   "idea",
-   "A new year, a new month, even a Monday, draws a line between the old you and the new you.",
-   "A new year, a new month, even a Monday, draws a line between the old you and the new you.",
-   0.5
-  ],
-  [
    "proof",
    "Researchers at Wharton found that Google searches for the word diet jump about eighty percent on January first.",
    "Researchers at Wharton found Google searches for diet jump about 80% on January 1.",
@@ -43,6 +13,24 @@
    "And they rise every Monday too.",
    "And they rise every Monday too.",
    0.5
+  ],
+  [
+   "why",
+   "So why does that happen? Psychologists call this the fresh start effect.",
+   "So why does that happen? Psychologists call this the fresh start effect.",
+   0.45
+  ],
+  [
+   "idea",
+   "A new year, a new month, even a Monday, draws a line between the old you and the new you.",
+   "A new year, a new month, even a Monday, draws a line between the old you and the new you.",
+   0.5
+  ],
+  [
+   "mirror",
+   "Right now, part of you is already planning a new version of yourself for tomorrow.",
+   "Right now, part of you is already planning a new version of yourself for tomorrow.",
+   0.45
   ],
   [
    "turn",
