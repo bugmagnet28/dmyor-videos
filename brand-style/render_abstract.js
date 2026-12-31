@@ -1,6 +1,6 @@
 // node brand-style/render_abstract.js [still|loops] -> out/abstract-<f>.png stills, or 8s mp4 loops of each style frame
 const puppeteer = require("puppeteer"), path = require("path"), { spawn } = require("child_process");
-const FR = ["crowd", "mind", "split", "eye", "flame", "fork"], MODE = process.argv[2] || "still", OUT = path.join(__dirname, "out");
+const FR = ["tide", "mind", "split", "eye", "flame", "fork"], MODE = process.argv[2] || "still", OUT = path.join(__dirname, "out");
 (async () => {
   const br = await puppeteer.launch({ headless: "new", args: ["--allow-file-access-from-files"] }); const pg = await br.newPage();
   await pg.setViewport({ width: 1080, height: 1920 }); pg.on("pageerror", e => console.log("ERR", String(e)));
