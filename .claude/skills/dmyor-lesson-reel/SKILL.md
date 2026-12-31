@@ -24,6 +24,9 @@ Worked examples (copy, don't reinvent): `reels/sample-fresh-start/` and `reels/s
 - **Never in the reel:** the Dmyor name spoken, a logo or app pitch, "that's why we built", a template or freebie
   we don't have, "wait for next Monday" style advice, lesson numbers or level labels on screen
   ("LESSON 01 / START" was removed: a missed post would break the numbering).
+- **Exception: brand films Sanyam asks for** (e.g. `reels/dmyor-intro`, "Write it into the sky", 48 s) may introduce
+  Dmyor directly: free, milestones/actions/daily choices, tracking and outcome logs, AI for the logical next choice, public
+  vision that stays forever, "Materialize your thoughts", dmyor.com. Verify every feature in `~/Documents/Dmyor/millionClient` first.
 - **Selling happens through engagement:** a comment-keyword CTA; whoever replies sends the Dmyor link by DM
   (currently manual), plus the link in bio.
 
@@ -68,6 +71,8 @@ Length follows the content (sample: about 90 s). Don't pad, don't cut the explan
   gone."), `...` only right after a lead-in phrase ("But here's the catch..."), **never inside a fact or before
   its key phrase** ("eighty percent... on January first" sounded wrong and was removed). No sound tags
   ([chuckle], [sigh]).
+- Brand name in spoken text: write **`Deem, yor`** (and `deem, yor dot com`). `Dmyor`, `Deemyor`, `Deem yor` and `Deem-yor`
+  all come out sounding like "demure" with this voice. Retry any line until Whisper hears "deem your".
 - Write numbers as words in the spoken text ("eighty percent", "Twenty four"); captions use digits.
 - **Voice:** Chatterbox Turbo cloned from the locked narrator (`tts3/brand/narrator-ref.wav`, am_eric timbre):
   ```bash
