@@ -22,11 +22,23 @@ svg{display:block}
 </style></head><body>
 <svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
 <defs>
+  <filter id="hand" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="w"/>
+    <feDropShadow in="w" dx="0" dy="6" stdDeviation="5" flood-color="#5a4626" flood-opacity=".13"/>
+  </filter>
+  <filter id="paper" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3"/>
+    <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .5 0"/>
+  </filter>
+  <radialGradient id="vign" cx=".5" cy=".42" r=".75"><stop offset=".6" stop-color="#7a5a2a" stop-opacity="0"/><stop offset="1" stop-color="#7a5a2a" stop-opacity=".13"/></radialGradient>
   <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/></pattern>
 </defs>
 <rect width="1080" height="1920" fill="#FBF6EE"/>
 <g id="lesson">
-  <g id="stage"></g>
+  <g id="stage" filter="url(#hand)"></g>
+  <rect width="1080" height="1920" filter="url(#paper)" opacity=".18" style="mix-blend-mode:multiply"/>
+  <rect width="1080" height="1920" fill="url(#vign)"/>
   <g id="caps"></g>
 </g>
 <g id="opener">
@@ -65,7 +77,8 @@ ups.push(t => {
 
 // ---------- helpers ----------
 const scene = (a, b) => { const g = el("g", { opacity: 0 }, stage); ups.push(t => { const k = Math.min(R(t, a - .25, a + .25), 1 - R(t, b - .3, b)); g.setAttribute("opacity", E(C(k)));
-  g.setAttribute("transform", `translate(0,${(1 - E(R(t, a - .25, a + .3))) * 30})`); g.style.display = k <= 0 ? "none" : ""; }); return g; };
+  const s = 1 + .045 * E(R(t, a - .25, Math.min(b, a + 9))), dy = (1 - E(R(t, a - .25, a + .3))) * 30;   // slow camera push-in per scene
+  g.setAttribute("transform", `translate(${540 * (1 - s)},${780 * (1 - s) + dy}) scale(${s})`); g.style.display = k <= 0 ? "none" : ""; }); return g; };
 const T = (g, cls, x, y, s, extra = {}) => { const e = el("text", Object.assign({ class: cls, x, y }, extra), g); e.innerHTML = s; if (extra["text-anchor"]) e.style.textAnchor = extra["text-anchor"]; return e; };
 const appear = (e, t0, d = .4, rise = 18) => { e.setAttribute("opacity", 0); ups.push(t => { const k = EO(R(t, t0, t0 + d)); e.setAttribute("opacity", k);
   const tr = e.dataset.base || ""; e.setAttribute("transform", `${tr} translate(0,${(1 - k) * rise})`); }); };
@@ -122,7 +135,7 @@ function openEye(g, x, y, s = 1) { const e = el("g", { transform: `translate(${x
   const eye = el("g", {}, g); el("path", { d: "M 400 470 Q 540 545 680 470", fill: "none", stroke: INK, "stroke-width": 8, "stroke-linecap": "round" }, eye);
   [430, 480, 540, 600, 650].forEach((x, i) => { const y = 470 + 75 * (1 - Math.pow((x - 540) / 140, 2)) * .5; el("path", { d: `M ${x} ${y + 4} l ${(x - 540) * .12} 26`, stroke: INK, "stroke-width": 6, "stroke-linecap": "round" }, eye); });
   appear(eye, at(2, 0), .4, 0);
-  const lab = S(g, 540, 620, "NOBODY'S WATCHING", `font-size:28px;letter-spacing:.2em;font-weight:800;fill:${SUB}`); appear(lab, at(2, .1));
+  const lab = S(g, 540, 650, "Nobody's watching.", "font-size:74px;font-weight:800;letter-spacing:-.02em", "h1"); appear(lab, at(2, .1));
   const outer = el("g", {}, g), inner = el("g", {}, outer); stickyNote(inner); appear(outer, at(2, .12), .45, 30);
   ups.push(t => { const k = E(R(t, s0, s1)); inner.setAttribute("transform", `translate(${540 + 760 * k},${900 + 160 * k}) rotate(${-4 + 34 * k})`); });
   const sl = S(g, 540, 1180, "...and it slides", `font:700 58px CV;fill:${OR}`); appear(sl, s0 + .1);
@@ -153,7 +166,7 @@ function openEye(g, x, y, s = 1) { const e = el("g", { transform: `translate(${x
   const band = el("g", {}, g); el("rect", { x: 140, y: 390, width: 150, height: 310, fill: OR, opacity: .2 }, band); T(band, "bp", 150, 425, "WEEK 1-2", { style: "fill:#FFB27A;font-size:20px" });
   T(band, "bp", 150, 452, "NOTHING YET", { style: "fill:#FFB27A;font-size:20px" }); appear(band, at(4, .55));
   const cv = el("path", { d: "M 145 690 L 470 686 C 620 680 700 620 790 520 S 910 400 950 385", fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round" }, g); draw(cv, at(4, .2), at(4, .75)); sfx(at(4, .2), "draw", .5); sfx(at(4, .58), "minipop", .4);
-  const lab = S(g, 540, 850, "CHOICES YOU CAN SEE", `font-size:28px;letter-spacing:.18em;font-weight:800;fill:${OR}`); appear(lab, at(5, .02));
+  const lab = S(g, 540, 850, "CHOICES YOU CAN SEE", `font-size:34px;letter-spacing:.14em;font-weight:800;fill:${OR}`); appear(lab, at(5, .02));
   const c0 = at(5, .25), c1 = at(5, .88), N = 21;
   for (let k = 0; k < N; k++) { const r = Math.floor(k / 7), j = k % 7, x = 225 + j * 92, y = 880 + r * 92, tk = c0 + (c1 - c0) * k / (N - 1);
     el("rect", { x, y, width: 74, height: 74, rx: 12, fill: "none", stroke: "#d8cdbb", "stroke-width": 3 }, g);
@@ -169,9 +182,9 @@ function openEye(g, x, y, s = 1) { const e = el("g", { transform: `translate(${x
   [["2K", "by March", 230], ["5K", "by May", 540], ["10K", "by September", 850]].forEach(([a, b, x], i) => { const ln = el("path", { d: `M 540 491 C 540 540 ${x} 530 ${x} 578`, fill: "none", stroke: INK, "stroke-width": 4 }, g);
     draw(ln, at(6, .2 + i * .05), at(6, .3 + i * .05)); const bx = el("g", {}, g); el("rect", { x: x - 120, y: 580, width: 240, height: 100, rx: 14, fill: PAPER, stroke: INK, "stroke-width": 4 }, bx);
     S(bx, x, 628, a, "font-size:40px;font-weight:800"); S(bx, x, 662, b, "font-size:24px;fill:#5b5b72;font-weight:600"); appear(bx, at(6, .27 + i * .06), .3, 8); sfx(at(6, .27 + i * .06), "bubble+" + [0, 4, 7][i], .5); });
-  const ml = S(g, 540, 722, "MILESTONES", `font-size:24px;letter-spacing:.2em;font-weight:800;fill:${SUB}`); appear(ml, at(6, .42));
+  const ml = S(g, 540, 722, "MILESTONES", `font-size:30px;letter-spacing:.16em;font-weight:800;fill:${SUB}`); appear(ml, at(6, .42));
   const list = el("g", {}, g); el("rect", { x: 170, y: 760, width: 740, height: 370, rx: 18, fill: PAPER, stroke: LINE, "stroke-width": 3 }, list);
-  T(list, "sub", 215, 815, "ACTIONS THIS WEEK", { "text-anchor": "start", style: `font-size:24px;letter-spacing:.16em;font-weight:800;fill:${OR}` }); appear(list, at(6, .48), .35, 12);
+  T(list, "sub", 215, 815, "ACTIONS THIS WEEK", { "text-anchor": "start", style: `font-size:28px;letter-spacing:.16em;font-weight:800;fill:${OR}` }); appear(list, at(6, .48), .35, 12);
   ["walk 30 min after dinner", "run 1 km, 3 days this week", "lights out by 11 pm"].forEach((s, i) => { const y = 880 + i * 82, row = el("g", {}, g);
     el("rect", { x: 215, y: y - 30, width: 44, height: 44, rx: 8, fill: "none", stroke: INK, "stroke-width": 4 }, row); T(row, "h2", 285, y + 6, s, { "text-anchor": "start", style: "font-size:38px;font-weight:600" });
     appear(row, at(6, .55 + i * .07), .3, 6); const ck = el("path", { d: `M ${223} ${y - 8} l 10 12 l 22 -26`, fill: "none", stroke: GR, "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);

@@ -1,5 +1,5 @@
 {
- "total": 48.858,
+ "total": 48.088,
  "lines": [
   {
    "i": 0,
@@ -27,35 +27,35 @@
    "beat": "f1",
    "caption": "So post your dream publicly on dmyor, where the world can see what you set out to do. And it's proof you've started.",
    "start": 18.364,
-   "end": 25.482
+   "end": 25.03
   },
   {
    "i": 4,
    "beat": "r2",
    "caption": "Second, real goals take months. You won't see results in a week or two.",
-   "start": 25.982,
-   "end": 29.873
+   "start": 25.53,
+   "end": 29.422
   },
   {
    "i": 5,
    "beat": "f2",
    "caption": "But you can see your choices. So track them every day, and you'll know you're actually moving.",
-   "start": 30.223,
-   "end": 34.903
+   "start": 29.772,
+   "end": 34.451
   },
   {
    "i": 6,
    "beat": "ai",
    "caption": "dmyor's AI breaks your goal into milestones and actions you can track, so the right choice is always clear.",
-   "start": 35.353,
-   "end": 40.566
+   "start": 34.901,
+   "end": 40.634
   },
   {
    "i": 7,
    "beat": "close",
    "caption": "So this new year, don't fall into the same loop. Post it on dmyor, and the next step becomes clear in one click.",
-   "start": 41.016,
-   "end": 48.058
+   "start": 41.084,
+   "end": 47.288
   }
  ]
 }
