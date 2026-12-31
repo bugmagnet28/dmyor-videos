@@ -1,0 +1,4 @@
+- lofi.mp3: "Chill Lofi by ZephiraMusic" (2:17) https://pixabay.com/music/lofi-chill-lofi-585360/, Pixabay Content License
+- dreamy.mp3: "Dreamy Ambient by MarloweMusic" (3:39) https://pixabay.com/music/ambient-dreamy-ambient-587567/, Pixabay Content License
+- piano.mp3: "Inspiring Piano by The_Mountain" (2:34) https://pixabay.com/music/epic-classical-inspiring-piano-645593/, Pixabay Content License
+- synth.mp3: "Lofi Synth by ZephiraMusic" (3:04) https://pixabay.com/music/beats-lofi-synth-588187/, Pixabay Content License
