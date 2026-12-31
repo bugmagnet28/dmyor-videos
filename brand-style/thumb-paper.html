@@ -12,8 +12,12 @@ svg{display:block}
 .mark{font:800 30px IT;fill:#9a96a8;letter-spacing:-.02em}
 </style></head><body>
 <svg id="s"><defs>
+  <filter id="hand" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="w"/><feDropShadow in="w" dx="0" dy="6" stdDeviation="5" flood-color="#5a4626" flood-opacity=".13"/></filter>
+  <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .5 0"/></filter>
+  <radialGradient id="vign" cx=".5" cy=".42" r=".75"><stop offset=".6" stop-color="#7a5a2a" stop-opacity="0"/><stop offset="1" stop-color="#7a5a2a" stop-opacity=".13"/></radialGradient>
   <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/></pattern>
-</defs><rect id="bg" fill="#FBF6EE"/><g id="st"></g></svg>
+</defs><rect id="bg" fill="#FBF6EE"/><g id="st" filter="url(#hand)"></g><rect id="gr" filter="url(#paper)" opacity=".18" style="mix-blend-mode:multiply"/><rect id="vg" fill="url(#vign)"/></svg>
 <script src="common.js"></script>
 <script>
 // Thumbnail / cover template for the cream "paper" lesson style. ?c=chart|question|stairs|note|loop|pinned  ?fmt=ig|yt
@@ -21,6 +25,7 @@ const Q = new URLSearchParams(location.search), CON = Q.get("c") || "chart", FMT
 const [W, H] = FMT === "yt" ? [1280, 720] : [1080, 1920];
 const svg = document.getElementById("s"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 document.getElementById("bg").setAttribute("width", W); document.getElementById("bg").setAttribute("height", H);
+["gr", "vg"].forEach(i => { document.getElementById(i).setAttribute("width", W); document.getElementById(i).setAttribute("height", H); });
 document.body.style.width = W + "px"; document.body.style.height = H + "px";
 const st = document.getElementById("st"), INK = "#111128", OR = "#f17501", GR = "#22a85a", NAVY = "#0B2545";
 const T = (g, cls, x, y, s, style = "", anchor = "middle") => { const e = el("text", { class: cls, x, y, style: `text-anchor:${anchor};${style}` }, g); e.innerHTML = s; return e; };
