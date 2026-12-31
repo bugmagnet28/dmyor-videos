@@ -16,7 +16,7 @@ svg{display:block}
 </defs><rect id="bg" fill="#FBF6EE"/><g id="st"></g></svg>
 <script src="common.js"></script>
 <script>
-// Thumbnail / cover template for the cream "paper" lesson style. ?c=chart|question|stairs|note  ?fmt=ig|yt
+// Thumbnail / cover template for the cream "paper" lesson style. ?c=chart|question|stairs|note|loop|pinned  ?fmt=ig|yt
 const Q = new URLSearchParams(location.search), CON = Q.get("c") || "chart", FMT = Q.get("fmt") || "ig";
 const [W, H] = FMT === "yt" ? [1280, 720] : [1080, 1920];
 const svg = document.getElementById("s"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -53,6 +53,21 @@ function note(g) {   // notebook card 760 x 520
   el("path", { d: "M -340 -118 C -150 -128 60 -110 150 -122", fill: "none", stroke: INK, "stroke-width": 6, "stroke-linecap": "round" }, g);
   T(g, "hand", -330, 40, "...but what do I do today?", "font-size:56px", "start"); }
 
+function loopArt(g) {   // resolution loop, r 260, origin centre
+  el("circle", { r: 260, fill: "none", stroke: OR, "stroke-width": 12 }, g);
+  [45, 135, 225, 315].forEach(d => { const a = d * Math.PI / 180, x = 260 * Math.sin(a), y = -260 * Math.cos(a), tx = Math.cos(a), ty = Math.sin(a);
+    const w = s => [x - 28 * tx + s * 20 * -ty, y - 28 * ty + s * 20 * tx]; const [l, r] = [w(1), w(-1)];
+    el("path", { d: `M ${l[0]} ${l[1]} L ${x} ${y} L ${r[0]} ${r[1]}`, fill: "none", stroke: OR, "stroke-width": 11, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); });
+  el("circle", { cx: 0, cy: -260, r: 24, fill: INK }, g);
+  ["2026", "2027", "2028"].forEach((y, i) => T(g, "big", 0, -50 + i * 80, y, `font-size:76px;opacity:${.25 + i * .37}`)); }
+function pinned(g) { el("rect", { x: -192, y: -142, width: 400, height: 300, fill: "#000", opacity: .08 }, g); el("rect", { x: -200, y: -150, width: 400, height: 300, fill: "#FFE58A" }, g);
+  el("rect", { x: -200, y: -150, width: 400, height: 36, fill: "#F7D65E" }, g); T(g, "hand", 0, 20, "run a 10K", `font-size:84px;fill:${INK}`);
+  el("circle", { cx: 0, cy: -132, r: 17, fill: OR }, g);
+  const s = el("g", { transform: "translate(40,95) rotate(-9)" }, g); el("rect", { x: -140, y: -38, width: 280, height: 76, rx: 8, fill: "none", stroke: GR, "stroke-width": 7 }, s);
+  T(s, "big", 0, 16, "STARTED", `font-size:44px;fill:${GR};letter-spacing:.1em`);
+  [[-300, -170], [300, -170], [-320, 120], [320, 120]].forEach(([x, y]) => { const e = el("g", { transform: `translate(${x},${y})` }, g);
+    el("path", { d: "M -40 0 Q 0 -30 40 0 Q 0 30 -40 0 Z", fill: "#fff", stroke: INK, "stroke-width": 5 }, e); el("circle", { r: 11, fill: INK }, e); }); }
+
 const L = {
   chart: { ig() { chart(grp(540, 700)); T(st, "big", 540, 1200, "Why January 1", "font-size:104px"); T(st, "big", 540, 1310, "feels easier", "font-size:104px"); scrib(st, 300, 780, 1345); mark(540, 1620); },
            yt() { chart(grp(330, 360, .68)); T(st, "big", 690, 300, "Why January 1", "font-size:84px", "start"); T(st, "big", 690, 395, "feels easier", "font-size:84px", "start"); scrib(st, 690, 1160, 425, 8);
@@ -66,6 +81,14 @@ const L = {
   note: { ig() { note(grp(540, 680)); T(st, "big", 540, 1200, "You're not", "font-size:130px"); T(st, "big", 540, 1330, `<tspan fill="${OR}">lazy.</tspan>`, "font-size:130px"); scrib(st, 420, 680, 1360); mark(540, 1620); },
           yt() { note(grp(330, 370, .7)); T(st, "big", 690, 320, "You're not", "font-size:116px", "start"); T(st, "big", 690, 440, `<tspan fill="${OR}">lazy.</tspan>`, "font-size:116px", "start"); scrib(st, 690, 960, 470, 9);
                  T(st, "sub", 694, 550, "your resolution is just a wish", "font-size:36px", "start"); mark(1230, 690, "end"); } },
+  loop: { ig() { loopArt(grp(540, 720)); T(st, "big", 540, 1170, "Same resolution.", "font-size:104px"); T(st, "big", 540, 1280, `<tspan fill="${OR}">Every year.</tspan>`, "font-size:104px"); scrib(st, 330, 750, 1310);
+                 T(st, "sub", 540, 1400, "here's how to break the loop"); mark(540, 1620); },
+          yt() { loopArt(grp(310, 360, .9)); T(st, "big", 610, 300, "Same resolution.", "font-size:76px", "start"); T(st, "big", 610, 395, `<tspan fill="${OR}">Every year.</tspan>`, "font-size:76px", "start");
+                 scrib(st, 610, 960, 425, 8); T(st, "sub", 614, 505, "here's how to break the loop", "font-size:36px", "start"); mark(1230, 690, "end"); } },
+  pinned: { ig() { pinned(grp(540, 720)); T(st, "big", 540, 1170, "Post it where", "font-size:104px"); T(st, "big", 540, 1280, `<tspan fill="${OR}">the world can see.</tspan>`, "font-size:96px"); scrib(st, 260, 820, 1310);
+                   T(st, "sub", 540, 1400, "free at dmyor.com"); mark(540, 1620); },
+            yt() { pinned(grp(330, 380, .8)); T(st, "big", 660, 300, "Post it where", "font-size:80px", "start"); T(st, "big", 660, 395, `<tspan fill="${OR}">the world</tspan>`, "font-size:80px", "start");
+                   T(st, "big", 660, 490, `<tspan fill="${OR}">can see.</tspan>`, "font-size:80px", "start"); T(st, "sub", 664, 570, "free at dmyor.com", "font-size:36px", "start"); mark(1230, 690, "end"); } },
 };
 L[CON][FMT](); ready();
 </script></body></html>

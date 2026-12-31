@@ -1,0 +1,58 @@
+{
+ "title": "Break the loop (Dmyor intro, main channel)",
+ "style": "paper",
+ "source": "owner narration 2026-12-31, condensed",
+ "lines": [
+  [
+   "loop",
+   "Every year, you make a resolution. You work on it for a few weeks, and then slowly it fades, and you're back where you started.",
+   "Every year, you make a resolution. You work on it for a few weeks, then slowly it fades, and you're back where you started.",
+   0.45,
+   0.9
+  ],
+  [
+   "why",
+   "Why does that keep happening? Because if you don't figure it out now, you'll be in the same place in twenty twenty eight.",
+   "Why does that keep happening? If you don't figure it out now, you'll be in the same place in 2028.",
+   0.5
+  ],
+  [
+   "r1",
+   "First, nobody is watching. And when nobody's watching, it's easy to let it slide.",
+   "First, nobody is watching. And when nobody's watching, it's easy to let it slide.",
+   0.35,
+   0.9
+  ],
+  [
+   "f1",
+   "So post your dream publicly on Deem, yor, where the world can see what you set out to do. And it's proof you've started.",
+   "So post your dream publicly on dmyor, where the world can see what you set out to do. And it's proof you've started.",
+   0.5
+  ],
+  [
+   "r2",
+   "Second, real goals take months. You won't see results in a week or two.",
+   "Second, real goals take months. You won't see results in a week or two.",
+   0.35
+  ],
+  [
+   "f2",
+   "But you can see your choices. So track them every day, and you'll know you're actually moving.",
+   "But you can see your choices. So track them every day, and you'll know you're actually moving.",
+   0.45
+  ],
+  [
+   "ai",
+   "Deem, yor's AI breaks your goal into milestones and actions you can track, so the right choice is always clear.",
+   "dmyor's AI breaks your goal into milestones and actions you can track, so the right choice is always clear.",
+   0.45
+  ],
+  [
+   "close",
+   "So this new year, don't fall into the same loop. Post it on Deem, yor, and the next step becomes clear, in one click!",
+   "So this new year, don't fall into the same loop. Post it on dmyor, and the next step becomes clear in one click.",
+   0.8,
+   1.0
+  ]
+ ]
+}

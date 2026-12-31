@@ -1,0 +1,214 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#121417}
+svg{display:block}
+.lab{font:700 26px IT;letter-spacing:.2em;fill:#f17501}
+.cap{font:600 52px IT;fill:#111128;text-anchor:middle}
+.h1{font:800 76px IT;fill:#111128;text-anchor:middle;letter-spacing:-.02em}
+.h2{font:700 46px IT;fill:#111128;text-anchor:middle}
+.sub{font:600 34px IT;fill:#5b5b72;text-anchor:middle}
+.hand{font:700 60px CV;fill:#f17501;text-anchor:middle}
+.chip{font:700 34px IT;fill:#fff;text-anchor:middle}
+.bp{font:600 26px IT;fill:#8ECAE6;letter-spacing:.1em}
+.bpv{font:800 64px IT;fill:#fff}
+.num{font:500 230px IT;text-anchor:middle;dominant-baseline:central;fill:#F2F2F0}
+.omsg{font:500 40px IT;text-anchor:middle;fill:#9a9ca3}
+.ologo{font:800 32px IT;text-anchor:middle;fill:#5d6068}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+  <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1080" height="1920" fill="#FBF6EE"/>
+<g id="lesson">
+  <g id="stage"></g>
+  <g id="caps"></g>
+</g>
+<g id="opener">
+  <rect width="1080" height="1920" fill="#121417"/>
+  <g id="ticks"></g><g id="onums"></g>
+  <text class="omsg" x="540" y="1300">These 3 seconds clear your mind</text>
+  <text class="omsg" x="540" y="1356">of everything you just scrolled.</text>
+  <text class="ologo" x="540" y="1780">dmyor<tspan fill="#f17501">.</tspan></text>
+</g>
+</svg>
+<script src="../../brand-style/common.js"></script>
+<script src="timing.js"></script>
+<script>
+// Break the loop: Dmyor intro for the main channel (Paper lesson). Was: sample reel opener + Lesson 01 "The fresh start effect", timed to narration (timing.js).
+const OFF = 3.4;                                   // narration starts here
+const LN = TIMING.lines.map(l => ({ ...l, s: l.start + OFF, e: l.end + OFF }));
+const INK = "#111128", SUB = "#5b5b72", OR = "#f17501", GR = "#22a85a", CREAM = "#FBF6EE";
+const stage = document.getElementById("stage"), caps = document.getElementById("caps");
+const SFX = [];                                    // [time, name, gain]
+const sfx = (t, n, g = 1) => SFX.push([+t.toFixed(3), n, g]);
+const ups = [];                                    // per-frame updaters
+
+// ---------- opener: 60 ticks, number in the middle ----------
+const CX = 540, CY = 840, polar = (a, r) => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+const tg = document.getElementById("ticks");
+const ticks = [...Array(60)].map((_, i) => { const a = i / 60 * 2 * Math.PI, long = i % 5 === 0; const [x1, y1] = polar(a, long ? 268 : 278), [x2, y2] = polar(a, 306);
+  return el("line", { x1, y1, x2, y2, stroke: "#2a2d33", "stroke-width": long ? 7 : 5, "stroke-linecap": "round" }, tg); });
+const onums = [3, 2, 1].map(n => { const e = el("text", { x: CX, y: CY + 6, class: "num" }, document.getElementById("onums")); e.textContent = n; return e; });
+[0, 1, 2].forEach(i => sfx(i, "tick", 1)); sfx(3.1, "swoosh", .5);
+ups.push(t => {
+  const n = Math.min(60, Math.floor(t * 20) + 1);
+  ticks.forEach((e, i) => e.setAttribute("stroke", i < n - 1 ? "#F2F2F0" : i === n - 1 ? OR : "#2a2d33"));
+  onums.forEach((e, i) => e.setAttribute("opacity", (i === 0 ? 1 : R(t, i - .1, i + .04)) * (i === 2 ? 1 : 1 - R(t, i + .88, i + 1))));
+  const o = document.getElementById("opener"); const f = R(t, 3.0, 3.5); o.setAttribute("opacity", 1 - f); o.style.display = f >= 1 ? "none" : "";
+});
+
+// ---------- helpers ----------
+const scene = (a, b) => { const g = el("g", { opacity: 0 }, stage); ups.push(t => { const k = Math.min(R(t, a - .25, a + .25), 1 - R(t, b - .3, b)); g.setAttribute("opacity", E(C(k)));
+  g.setAttribute("transform", `translate(0,${(1 - E(R(t, a - .25, a + .3))) * 30})`); g.style.display = k <= 0 ? "none" : ""; }); return g; };
+const T = (g, cls, x, y, s, extra = {}) => { const e = el("text", Object.assign({ class: cls, x, y }, extra), g); e.innerHTML = s; if (extra["text-anchor"]) e.style.textAnchor = extra["text-anchor"]; return e; };
+const appear = (e, t0, d = .4, rise = 18) => { e.setAttribute("opacity", 0); ups.push(t => { const k = EO(R(t, t0, t0 + d)); e.setAttribute("opacity", k);
+  const tr = e.dataset.base || ""; e.setAttribute("transform", `${tr} translate(0,${(1 - k) * rise})`); }); };
+const draw = (e, t0, t1) => { const f = drawable(e); ups.push(t => f(E(R(t, t0, t1)))); };
+const at = (i, frac = 0) => LN[i].s + (LN[i].e - LN[i].s) * frac;
+const sceneEnd = i => (i + 1 < LN.length ? LN[i + 1].s : LN[i].e + 1.2);
+
+// ---------- captions: word by word, max 3 lines ----------
+function wrap(s, n = 24) { const w = s.split(" "), L = [[]]; let c = 0; for (const x of w) { if (c + x.length > n && L[L.length - 1].length) { L.push([]); c = 0; } L[L.length - 1].push(x); c += x.length + 1; } return L; }
+LN.forEach((l, i) => {
+  const g = el("g", {}, caps), lines = wrap(l.caption), words = []; const y0 = 1430 - (lines.length - 1) * 33;
+  lines.forEach((ws, j) => { const t = el("text", { class: "cap", x: 540, y: y0 + j * 66 }, g); ws.forEach(w => { const sp = el("tspan", {}, t); sp.textContent = w + " "; words.push(sp); }); });
+  const end = i + 1 < LN.length ? LN[i + 1].s - .05 : l.e + .3;
+  ups.push(t => { const vis = t >= l.s - .05 && t < end; g.style.display = vis ? "" : "none"; if (!vis) return;
+    words.forEach((sp, k) => sp.setAttribute("opacity", t >= l.s + (l.e - l.s) * .92 * k / words.length ? 1 : .18)); });
+});
+
+// ================= Break the loop: Dmyor intro, main channel (Paper lesson) =================
+const NOTE = "#FFE58A", PAPER = "#fff", LINE = "#e7dccb";
+const S = (g, x, y, s, st = "", cls = "h2") => T(g, cls, x, y, s, st ? { style: st } : {});
+const ease = (t, pts) => { if (t <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [t0, v0] = pts[i - 1], [t1, v1] = pts[i]; return v0 + (v1 - v0) * E((t - t0) / (t1 - t0)); } return pts[pts.length - 1][1]; };
+function stickyNote(g, w = 400, h = 300, txt = "run a 10K", sub = "this year") { const n = el("g", {}, g);
+  el("rect", { x: -w / 2 + 8, y: -h / 2 + 10, width: w, height: h, fill: "#000", opacity: .08 }, n); el("rect", { x: -w / 2, y: -h / 2, width: w, height: h, fill: NOTE }, n);
+  el("rect", { x: -w / 2, y: -h / 2, width: w, height: 36, fill: "#F7D65E" }, n);
+  S(n, 0, 8, txt, `font:700 ${w * .19}px CV;fill:${INK}`); if (sub) S(n, 0, h * .3, sub, "font-size:28px;fill:#7a6a2a;font-weight:600"); return n; }
+function openEye(g, x, y, s = 1) { const e = el("g", { transform: `translate(${x},${y}) scale(${s})` }, g);
+  el("path", { d: "M -40 0 Q 0 -30 40 0 Q 0 30 -40 0 Z", fill: PAPER, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, e); el("circle", { r: 11, fill: INK }, e); el("circle", { cx: -4, cy: -4, r: 3.5, fill: PAPER }, e); return e; }
+
+// ---------- 0-1 the resolution loop, year after year ----------
+{ const g = scene(LN[0].s, sceneEnd(1)), CX0 = 540, CY0 = 800, RR = 290, P = a => [CX0 + RR * Math.sin(a), CY0 - RR * Math.cos(a)];
+  const loop = el("path", { d: `M ${CX0} ${CY0 - RR} A ${RR} ${RR} 0 1 1 ${CX0 - .1} ${CY0 - RR}`, fill: "none", stroke: OR, "stroke-width": 10, "stroke-linecap": "round" }, g); draw(loop, at(0, 0), at(0, .3));
+  [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4].forEach(a => { const [x, y] = P(a), tx = Math.cos(a), ty = Math.sin(a), w = (s) => [x - 26 * tx + s * 18 * -ty, y - 26 * ty + s * 18 * tx];
+    const [l, r] = [w(1), w(-1)]; const c = el("path", { d: `M ${l[0]} ${l[1]} L ${x} ${y} L ${r[0]} ${r[1]}`, fill: "none", stroke: OR, "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); appear(c, at(0, .3), .3, 0); });
+  const cal = el("g", {}, g); el("rect", { x: 490, y: 380, width: 100, height: 100, rx: 10, fill: PAPER, stroke: OR, "stroke-width": 6 }, cal); el("rect", { x: 490, y: 380, width: 100, height: 30, rx: 8, fill: OR }, cal);
+  S(cal, 540, 403, "JAN", "font-size:20px;fill:#fff;font-weight:800"); S(cal, 540, 466, "1", "font-size:52px;font-weight:800"); appear(cal, at(0, .08), .35, 8);
+  const ST = [[0, "made a resolution", .12, [540, 600]], [Math.PI / 2, "work on it", .38, [705, 812]], [Math.PI, "it fades", .62, [540, 1020]], [3 * Math.PI / 2, "back to start", .86, [395, 812]]];
+  const labs = ST.map(([a, s, f, [lx, ly]], i) => { const [x, y] = P(a); const m = el("circle", { cx: x, cy: y, r: 16, fill: PAPER, stroke: INK, "stroke-width": 5 }, g); appear(m, at(0, f) - .1, .3, 0);
+    const lab = S(g, lx, ly, s, i === 2 ? `font-size:40px;fill:${SUB};font-style:italic` : "font-size:40px"); appear(lab, at(0, f)); sfx(at(0, f), i === 3 ? "rewind" : "minipop", i === 3 ? .55 : .4); return lab; });
+  const lg = el("g", {}, g); labs.forEach(l => lg.appendChild(l)); ups.push(t => lg.setAttribute("opacity", 1 - R(t, at(1, .1), at(1, .28))));
+  const dot = el("circle", { r: 22, fill: INK }, g);
+  const why = S(g, 540, 840, "why?", `font:700 120px CV;fill:${OR}`); ups.push(t => why.setAttribute("opacity", Math.min(R(t, at(1, .02), at(1, .12)), 1 - R(t, at(1, .3), at(1, .38)))));
+  const yr = S(g, 540, 860, "2026", "font-size:150px;font-weight:800;letter-spacing:-.03em", "h1");
+  const A = t => ease(t, [[at(0, .12), 0], [at(0, .38), Math.PI / 2], [at(0, .62), Math.PI], [at(0, .88), 2 * Math.PI], [at(1, .38), 2 * Math.PI], [at(1, .58), 4 * Math.PI], [at(1, .8), 6 * Math.PI]]);
+  ups.push(t => { const a = A(t), [x, y] = P(a); dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+    yr.textContent = String(2026 + Math.max(0, Math.min(2, Math.floor((a - 2 * Math.PI) / (2 * Math.PI) + .02)))); yr.setAttribute("opacity", R(t, at(1, .36), at(1, .42))); });
+  [at(1, .58), at(1, .8)].forEach(t => sfx(t, "rewind", .45));
+  const stp = el("g", { transform: "translate(540,975) rotate(-7)" }, g); const si = el("g", {}, stp);
+  el("rect", { x: -190, y: -44, width: 380, height: 88, rx: 10, fill: "none", stroke: OR, "stroke-width": 7 }, si); S(si, 0, 16, "SAME PLACE", `font-size:46px;font-weight:800;fill:${OR};letter-spacing:.08em`);
+  ups.push(t => { const k = R(t, at(1, .84), at(1, .9)); si.setAttribute("opacity", k); si.setAttribute("transform", `scale(${1.6 - .6 * E(k)})`); }); sfx(at(1, .88), "stamp", .9);
+  sfx(at(0, 0), "draw", .5); }
+
+// ---------- 2 nobody is watching, so it slides ----------
+{ const g = scene(LN[2].s, sceneEnd(2)), s0 = at(2, .66), s1 = at(2, .98);
+  const eye = el("g", {}, g); el("path", { d: "M 400 470 Q 540 545 680 470", fill: "none", stroke: INK, "stroke-width": 8, "stroke-linecap": "round" }, eye);
+  [430, 480, 540, 600, 650].forEach((x, i) => { const y = 470 + 75 * (1 - Math.pow((x - 540) / 140, 2)) * .5; el("path", { d: `M ${x} ${y + 4} l ${(x - 540) * .12} 26`, stroke: INK, "stroke-width": 6, "stroke-linecap": "round" }, eye); });
+  appear(eye, at(2, 0), .4, 0);
+  const lab = S(g, 540, 620, "NOBODY'S WATCHING", `font-size:28px;letter-spacing:.2em;font-weight:800;fill:${SUB}`); appear(lab, at(2, .1));
+  const outer = el("g", {}, g), inner = el("g", {}, outer); stickyNote(inner); appear(outer, at(2, .12), .45, 30);
+  ups.push(t => { const k = E(R(t, s0, s1)); inner.setAttribute("transform", `translate(${540 + 760 * k},${900 + 160 * k}) rotate(${-4 + 34 * k})`); });
+  const sl = S(g, 540, 1180, "...and it slides", `font:700 58px CV;fill:${OR}`); appear(sl, s0 + .1);
+  sfx(at(2, 0), "pen", .35); sfx(at(2, .12), "sticky", .6); sfx(s0, "slide", .8); }
+
+// ---------- 3 post it publicly on dmyor: the world can see, and it's proof you started ----------
+{ const g = scene(LN[3].s, sceneEnd(3)), f0 = at(3, .12), f1 = at(3, .3);
+  const win = el("g", {}, g); el("rect", { x: 110, y: 320, width: 860, height: 840, rx: 26, fill: PAPER, stroke: LINE, "stroke-width": 3 }, win);
+  el("rect", { x: 110, y: 320, width: 860, height: 72, rx: 26, fill: "#F3ECE0" }, win); el("rect", { x: 110, y: 360, width: 860, height: 32, fill: "#F3ECE0" }, win);
+  [150, 180, 210].forEach(x => el("circle", { cx: x, cy: 356, r: 8, fill: "#d8cdbb" }, win));
+  el("rect", { x: 390, y: 336, width: 300, height: 40, rx: 20, fill: PAPER }, win); S(win, 540, 365, "dmyor.com", "font-size:24px;font-weight:700;fill:#5b5b72");
+  appear(win, at(3, 0), .4, 20);
+  const others = [["learn piano", 255, 540, "#E8F1FB"], ["start a bakery", 540, 540, "#EAF6EC"], ["write a novel", 825, 540, "#FDEDE6"], ["visit Japan", 255, 900, "#F1ECFB"], ["save for a home", 825, 900, "#FDF1D8"]];
+  others.forEach(([s, x, y, c], i) => { const cd = el("g", {}, g); el("rect", { x: x - 120, y: y - 95, width: 240, height: 190, rx: 10, fill: c }, cd); S(cd, x, y + 12, s, `font:700 40px CV;fill:${INK}`); appear(cd, at(3, .04 + i * .03), .35, 10); });
+  const fly = el("g", {}, g); stickyNote(fly, 250, 190, "run a 10K", "");
+  ups.push(t => { const k = E(R(t, f0, f1)); fly.setAttribute("transform", `translate(${1360 - 820 * k},900) rotate(${18 - 21 * k})`); });
+  const pin = el("g", {}, g); el("circle", { cx: 540, cy: 818, r: 15, fill: OR }, pin); el("circle", { cx: 536, cy: 814, r: 5, fill: "#ffd0a8" }, pin); appear(pin, f1 + .05, .15, 0); sfx(f1 + .05, "pin", .9); sfx(f0, "slide", .5);
+  [[175, 440], [905, 440], [175, 1075], [905, 1075], [540, 1100]].forEach(([x, y], i) => { const w = el("g", {}, g); openEye(w, x, y, 1.1); appear(w, at(3, .42 + i * .05), .25, 0); sfx(at(3, .42 + i * .05), "minipop", .35); });
+  const stp = el("g", { transform: "translate(560,935) rotate(-9)" }, g), si = el("g", {}, stp);
+  el("rect", { x: -130, y: -36, width: 260, height: 72, rx: 8, fill: "none", stroke: GR, "stroke-width": 7 }, si); S(si, 0, 14, "STARTED", `font-size:40px;font-weight:800;fill:${GR};letter-spacing:.1em`);
+  ups.push(t => { const k = R(t, at(3, .84), at(3, .9)); si.setAttribute("opacity", k); si.setAttribute("transform", `scale(${1.6 - .6 * E(k)})`); }); sfx(at(3, .88), "stamp", 1); }
+
+// ---------- 4-5 results take months, but choices are visible every day ----------
+{ const g = scene(LN[4].s, sceneEnd(5));
+  const card = el("g", {}, g); el("rect", { x: 90, y: 300, width: 900, height: 470, rx: 28, fill: "#0B2545" }, card); el("rect", { x: 90, y: 300, width: 900, height: 470, rx: 28, fill: "url(#g1)" }, card);
+  T(card, "bp", 140, 362, "RESULTS YOU CAN SEE"); el("path", { d: "M 140 700 H 950", stroke: "#fff", "stroke-opacity": .35, "stroke-width": 2 }, card);
+  ["JAN", "FEB", "MAR", "APR", "MAY", "JUN"].forEach((m, i) => T(card, "bp", 150 + i * 150, 738, m, { style: "font-size:20px;opacity:.8" })); appear(card, at(4, 0), .4, 20);
+  const band = el("g", {}, g); el("rect", { x: 140, y: 390, width: 150, height: 310, fill: OR, opacity: .2 }, band); T(band, "bp", 150, 425, "WEEK 1-2", { style: "fill:#FFB27A;font-size:20px" });
+  T(band, "bp", 150, 452, "NOTHING YET", { style: "fill:#FFB27A;font-size:20px" }); appear(band, at(4, .55));
+  const cv = el("path", { d: "M 145 690 L 470 686 C 620 680 700 620 790 520 S 910 400 950 385", fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linecap": "round" }, g); draw(cv, at(4, .2), at(4, .75)); sfx(at(4, .2), "draw", .5); sfx(at(4, .58), "minipop", .4);
+  const lab = S(g, 540, 850, "CHOICES YOU CAN SEE", `font-size:28px;letter-spacing:.18em;font-weight:800;fill:${OR}`); appear(lab, at(5, .02));
+  const c0 = at(5, .25), c1 = at(5, .88), N = 21;
+  for (let k = 0; k < N; k++) { const r = Math.floor(k / 7), j = k % 7, x = 225 + j * 92, y = 880 + r * 92, tk = c0 + (c1 - c0) * k / (N - 1);
+    el("rect", { x, y, width: 74, height: 74, rx: 12, fill: "none", stroke: "#d8cdbb", "stroke-width": 3 }, g);
+    const ck = el("g", {}, g); el("rect", { x, y, width: 74, height: 74, rx: 12, fill: GR }, ck); el("path", { d: `M ${x + 20} ${y + 38} l 11 12 l 24 -26`, fill: "none", stroke: "#fff", "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, ck);
+    appear(ck, tk, .18, 0); if (k % 3 === 0) sfx(tk, "marimba+" + [0, 2, 4, 7, 9, 12, 14][k / 3], .45); }
+  const mv = S(g, 540, 1225, "you're moving", `font:700 58px CV;fill:${GR}`); appear(mv, at(5, .82)); }
+
+// ---------- 6 dmyor's AI breaks the goal into milestones and actions ----------
+{ const g = scene(LN[6].s, sceneEnd(6));
+  const ai = el("g", {}, g); el("rect", { x: 400, y: 290, width: 280, height: 64, rx: 32, fill: INK }, ai);
+  S(ai, 540, 334, "✦ dmyor AI", "font-size:32px;fill:#fff;font-weight:800"); appear(ai, at(6, 0), .35, 10); sfx(at(6, 0), "twinkle", .4);
+  const goal = el("g", {}, g); el("rect", { x: 330, y: 395, width: 420, height: 96, fill: NOTE }, goal); S(goal, 540, 460, "run a 10K", `font:700 56px CV;fill:${INK}`); appear(goal, at(6, .06), .35, 10); sfx(at(6, .06), "sticky", .5);
+  [["2K", "by March", 230], ["5K", "by May", 540], ["10K", "by September", 850]].forEach(([a, b, x], i) => { const ln = el("path", { d: `M 540 491 C 540 540 ${x} 530 ${x} 578`, fill: "none", stroke: INK, "stroke-width": 4 }, g);
+    draw(ln, at(6, .2 + i * .05), at(6, .3 + i * .05)); const bx = el("g", {}, g); el("rect", { x: x - 120, y: 580, width: 240, height: 100, rx: 14, fill: PAPER, stroke: INK, "stroke-width": 4 }, bx);
+    S(bx, x, 628, a, "font-size:40px;font-weight:800"); S(bx, x, 662, b, "font-size:24px;fill:#5b5b72;font-weight:600"); appear(bx, at(6, .27 + i * .06), .3, 8); sfx(at(6, .27 + i * .06), "bubble+" + [0, 4, 7][i], .5); });
+  const ml = S(g, 540, 722, "MILESTONES", `font-size:24px;letter-spacing:.2em;font-weight:800;fill:${SUB}`); appear(ml, at(6, .42));
+  const list = el("g", {}, g); el("rect", { x: 170, y: 760, width: 740, height: 370, rx: 18, fill: PAPER, stroke: LINE, "stroke-width": 3 }, list);
+  T(list, "sub", 215, 815, "ACTIONS THIS WEEK", { "text-anchor": "start", style: `font-size:24px;letter-spacing:.16em;font-weight:800;fill:${OR}` }); appear(list, at(6, .48), .35, 12);
+  ["walk 30 min after dinner", "run 1 km, 3 days this week", "lights out by 11 pm"].forEach((s, i) => { const y = 880 + i * 82, row = el("g", {}, g);
+    el("rect", { x: 215, y: y - 30, width: 44, height: 44, rx: 8, fill: "none", stroke: INK, "stroke-width": 4 }, row); T(row, "h2", 285, y + 6, s, { "text-anchor": "start", style: "font-size:38px;font-weight:600" });
+    appear(row, at(6, .55 + i * .07), .3, 6); const ck = el("path", { d: `M ${223} ${y - 8} l 10 12 l 22 -26`, fill: "none", stroke: GR, "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    draw(ck, at(6, .75 + i * .07), at(6, .8 + i * .07)); sfx(at(6, .77 + i * .07), "checkmark", .7); });
+  sfx(at(6, .5), "pen", .3); }
+
+// ---------- 7 break the loop: post it, and the next step is one click away ----------
+{ const g = scene(LN[7].s, LN[7].e + .45), e0 = at(7, .12), e1 = at(7, .45), cl = at(7, .82);
+  const LC = [300, 560], LR = 125, lp = el("path", { d: `M ${LC[0]} ${LC[1] - LR} A ${LR} ${LR} 0 1 1 ${LC[0] - .1} ${LC[1] - LR}`, fill: "none", stroke: OR, "stroke-width": 8, "stroke-dasharray": "3 16", "stroke-linecap": "round" }, g); appear(lp, at(7, 0), .3, 0);
+  const steps = [[470, 640], [560, 580], [650, 520], [740, 460], [830, 400]];
+  steps.forEach(([x, y], i) => { const b = el("g", {}, g); el("rect", { x: x - 40, y, width: 86, height: 760 - y, rx: 6, fill: i === 4 ? GR : INK }, b); el("rect", { x: x - 40, y, width: 86, height: 14, rx: 5, fill: OR }, b);
+    appear(b, at(7, .05 + i * .03), .3, 30); });
+  const fl = el("g", {}, g); el("path", { d: "M 860 400 V 280", stroke: INK, "stroke-width": 6, "stroke-linecap": "round" }, fl); el("path", { d: "M 860 285 L 935 305 L 860 325 Z", fill: OR }, fl); appear(fl, at(7, .2), .3, 0);
+  const dot = el("circle", { r: 20, fill: INK }, g);
+  const path = [[LC[0] + LR, LC[1]], [470, 640], [560, 580], [650, 520], [740, 460], [830, 400]];
+  ups.push(t => { if (t < e0) { const a = (t - LN[7].s) * 4.5; dot.setAttribute("cx", LC[0] + LR * Math.sin(a)); dot.setAttribute("cy", LC[1] - LR * Math.cos(a)); return; }
+    const u = E(R(t, e0, e1)) * (path.length - 1), j = Math.min(path.length - 2, Math.floor(u)), f = u - j, a = path[j], b = path[j + 1];
+    dot.setAttribute("cx", a[0] + (b[0] - a[0]) * f); dot.setAttribute("cy", a[1] + (b[1] - a[1]) * f - 14 - Math.sin(f * Math.PI) * 40); });
+  [1, 2, 3, 4, 5].forEach(i => sfx(e0 + (e1 - e0) * (i / 5.2), "marimba+" + [0, 2, 4, 7, 12][i - 1], .5)); sfx(e0, "swoosh", .4);
+  const btn = el("g", {}, g), bi = el("g", {}, btn); el("rect", { x: 250, y: 860, width: 580, height: 110, rx: 55, fill: OR }, bi); S(bi, 540, 930, "Post it on dmyor", "font-size:46px;fill:#fff;font-weight:800"); appear(btn, at(7, .5), .35, 12);
+  const cur = el("path", { d: "M 0 0 L 0 44 L 12 33 L 21 52 L 29 48 L 20 30 L 36 30 Z", fill: INK, stroke: "#fff", "stroke-width": 3, "stroke-linejoin": "round" }, g);
+  ups.push(t => { const k = E(R(t, at(7, .58), cl)); cur.setAttribute("transform", `translate(${880 - 240 * k},${1150 - 225 * k})`); cur.setAttribute("opacity", R(t, at(7, .55), at(7, .6)));
+    const p = t > cl && t < cl + .18 ? .95 : 1; bi.setAttribute("transform", `translate(${540 * (1 - p)},${915 * (1 - p)}) scale(${p})`); });
+  sfx(cl, "click", 1);
+  const nx = el("g", {}, g); el("rect", { x: 200, y: 1020, width: 680, height: 96, rx: 16, fill: PAPER, stroke: GR, "stroke-width": 4 }, nx);
+  el("path", { d: "M 235 1068 l 12 14 l 26 -30", fill: "none", stroke: GR, "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, nx);
+  T(nx, "h2", 295, 1081, "Next step: walk 30 min tonight", { "text-anchor": "start", style: "font-size:36px;font-weight:700" }); appear(nx, cl + .12, .35, 14); sfx(cl + .14, "ding", .6); }
+
+// ---------- end card ----------
+{ const g = scene(LN[7].e + .35, 999), t0 = LN[7].e + .35;
+  const b = S(g, 540, 780, 'dmyor<tspan fill="#f17501">.</tspan>', "font-size:180px;font-weight:800;letter-spacing:-.04em", "h1"); appear(b, t0, .45);
+  const tg = S(g, 540, 880, "Post your vision. It's free.", "font-size:50px"); appear(tg, t0 + .3);
+  const pl = el("g", {}, g); el("rect", { x: 320, y: 940, width: 440, height: 100, rx: 50, fill: OR }, pl); S(pl, 540, 1005, "dmyor.com", "font-size:46px;fill:#fff;font-weight:800"); appear(pl, t0 + .55, .35);
+  const lb = S(g, 540, 1100, "link in bio", `font-size:28px;fill:${SUB};font-weight:600`); appear(lb, t0 + .8);
+  sfx(t0, "softimpact", .45); sfx(t0 + .55, "success", .7); }
+
+window.DUR = LN[LN.length - 1].e + 3.4; window.SFX = SFX;
+window.seek = t => ups.forEach(f => f(t));
+seek(0); ready();
+</script></body></html>
