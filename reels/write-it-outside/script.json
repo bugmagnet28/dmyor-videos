@@ -1,0 +1,18 @@
+{
+ "title": "Write it outside (2027, brand reel, main channel)",
+ "style": "paper",
+ "source": "owner brief 2026-12-31: one thing to do to succeed in 2027, write it down, let it live outside, post it on Dmyor",
+ "lines": [
+  ["hook", "One thing you must do, in order to succeed in twenty twenty seven!", "One thing you must do in order to succeed in 2027.", 0.45, 1.0],
+  ["write", "Write what you are going to do this year.", "Write what you are going to do this year.", 0.5],
+  ["head", "Don't make the same mistake of just keeping your goals in your subconscious mind.", "Don't make the same mistake of just keeping your goals in your subconscious mind.", 0.35],
+  ["fade", "Because a goal that only lives in your head gets quieter every week, until one day, you forget it was ever there.", "A goal that only lives in your head gets quieter every week, until you forget it was ever there.", 0.5],
+  ["outside", "Let it live outside!", "Let it live outside.", 0.4, 0.9],
+  ["post", "Post your dreams and goals for this year on Deemior.", "Post your dreams and goals for this year on dmyor.", 0.45],
+  ["doors", "Do just that, and many doors will open for you, just because you put it down!", "Do just that, and many doors will open for you, just because you put it down.", 0.5, 1.0],
+  ["d1", "You start noticing chances you used to walk past.", "You start noticing chances you used to walk past.", 0.3],
+  ["d2", "The people around you can see it, and help.", "The people around you can see it, and help.", 0.3],
+  ["d3", "And every day, it reminds you of the next small step.", "And every day, it reminds you of the next small step.", 0.55],
+  ["end", "If you want to try it out, I've put the link in the bio.", "Try it free. Link in bio.", 0.6]
+ ]
+}

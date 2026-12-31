@@ -1,0 +1,249 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#121417}
+svg{display:block}
+.lab{font:700 26px IT;letter-spacing:.2em;fill:#f17501}
+.cap{font:600 52px IT;fill:#111128;text-anchor:middle}
+.h1{font:800 76px IT;fill:#111128;text-anchor:middle;letter-spacing:-.02em}
+.h2{font:700 46px IT;fill:#111128;text-anchor:middle}
+.sub{font:600 34px IT;fill:#5b5b72;text-anchor:middle}
+.hand{font:700 60px CV;fill:#f17501;text-anchor:middle}
+.chip{font:700 34px IT;fill:#fff;text-anchor:middle}
+.bp{font:600 26px IT;fill:#8ECAE6;letter-spacing:.1em}
+.bpv{font:800 64px IT;fill:#fff}
+.num{font:500 230px IT;text-anchor:middle;dominant-baseline:central;fill:#F2F2F0}
+.omsg{font:500 40px IT;text-anchor:middle;fill:#9a9ca3}
+.ologo{font:800 32px IT;text-anchor:middle;fill:#5d6068}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+  <filter id="hand" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="w"/>
+    <feDropShadow in="w" dx="0" dy="6" stdDeviation="5" flood-color="#5a4626" flood-opacity=".13"/>
+  </filter>
+  <filter id="paper" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3"/>
+    <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .5 0"/>
+  </filter>
+  <radialGradient id="vign" cx=".5" cy=".42" r=".75"><stop offset=".6" stop-color="#7a5a2a" stop-opacity="0"/><stop offset="1" stop-color="#7a5a2a" stop-opacity=".13"/></radialGradient>
+  <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1080" height="1920" fill="#FBF6EE"/>
+<g id="lesson">
+  <g id="stage" filter="url(#hand)"></g>
+  <rect width="1080" height="1920" filter="url(#paper)" opacity=".18" style="mix-blend-mode:multiply"/>
+  <rect width="1080" height="1920" fill="url(#vign)"/>
+  <g id="caps"></g>
+</g>
+<g id="opener">
+  <rect width="1080" height="1920" fill="#121417"/>
+  <g id="ticks"></g><g id="onums"></g>
+  <text class="omsg" x="540" y="1300">These 3 seconds clear your mind</text>
+  <text class="omsg" x="540" y="1356">of everything you just scrolled.</text>
+  <text class="ologo" x="540" y="1780">dmyor<tspan fill="#f17501">.</tspan></text>
+</g>
+</svg>
+<script src="../../brand-style/common.js"></script>
+<script src="timing.js"></script>
+<script>
+// Write it outside: 2027 brand reel for the main channel (Paper lesson), timed to narration (timing.js).
+const OFF = 3.4;                                   // narration starts here
+const LN = TIMING.lines.map(l => ({ ...l, s: l.start + OFF, e: l.end + OFF }));
+const INK = "#111128", SUB = "#5b5b72", OR = "#f17501", GR = "#22a85a", CREAM = "#FBF6EE";
+const stage = document.getElementById("stage"), caps = document.getElementById("caps");
+const SFX = [];                                    // [time, name, gain]
+const sfx = (t, n, g = 1) => SFX.push([+t.toFixed(3), n, g]);
+const ups = [];                                    // per-frame updaters
+
+// ---------- opener: 60 ticks, number in the middle ----------
+const CX = 540, CY = 840, polar = (a, r) => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+const tg = document.getElementById("ticks");
+const ticks = [...Array(60)].map((_, i) => { const a = i / 60 * 2 * Math.PI, long = i % 5 === 0; const [x1, y1] = polar(a, long ? 268 : 278), [x2, y2] = polar(a, 306);
+  return el("line", { x1, y1, x2, y2, stroke: "#2a2d33", "stroke-width": long ? 7 : 5, "stroke-linecap": "round" }, tg); });
+const onums = [3, 2, 1].map(n => { const e = el("text", { x: CX, y: CY + 6, class: "num" }, document.getElementById("onums")); e.textContent = n; return e; });
+[0, 1, 2].forEach(i => sfx(i, "tick", 1)); sfx(3.1, "swoosh", .5);
+ups.push(t => {
+  const n = Math.min(60, Math.floor(t * 20) + 1);
+  ticks.forEach((e, i) => e.setAttribute("stroke", i < n - 1 ? "#F2F2F0" : i === n - 1 ? OR : "#2a2d33"));
+  onums.forEach((e, i) => e.setAttribute("opacity", (i === 0 ? 1 : R(t, i - .1, i + .04)) * (i === 2 ? 1 : 1 - R(t, i + .88, i + 1))));
+  const o = document.getElementById("opener"); const f = R(t, 3.0, 3.5); o.setAttribute("opacity", 1 - f); o.style.display = f >= 1 ? "none" : "";
+});
+
+// ---------- helpers ----------
+const scene = (a, b) => { const g = el("g", { opacity: 0 }, stage); ups.push(t => { const k = Math.min(R(t, a - .25, a + .25), 1 - R(t, b - .3, b)); g.setAttribute("opacity", E(C(k)));
+  const s = 1 + .045 * E(R(t, a - .25, Math.min(b, a + 9))), dy = (1 - E(R(t, a - .25, a + .3))) * 30;   // slow camera push-in per scene
+  g.setAttribute("transform", `translate(${540 * (1 - s)},${780 * (1 - s) + dy}) scale(${s})`); g.style.display = k <= 0 ? "none" : ""; }); return g; };
+const T = (g, cls, x, y, s, extra = {}) => { const e = el("text", Object.assign({ class: cls, x, y }, extra), g); e.innerHTML = s; if (extra["text-anchor"]) e.style.textAnchor = extra["text-anchor"]; return e; };
+const appear = (e, t0, d = .4, rise = 18) => { e.setAttribute("opacity", 0); ups.push(t => { const k = EO(R(t, t0, t0 + d)); e.setAttribute("opacity", k);
+  const tr = e.dataset.base || ""; e.setAttribute("transform", `${tr} translate(0,${(1 - k) * rise})`); }); };
+const draw = (e, t0, t1) => { const f = drawable(e); ups.push(t => f(E(R(t, t0, t1)))); };
+const at = (i, frac = 0) => LN[i].s + (LN[i].e - LN[i].s) * frac;
+const sceneEnd = i => (i + 1 < LN.length ? LN[i + 1].s : LN[i].e + 1.2);
+
+// ---------- captions: word by word, max 3 lines ----------
+function wrap(s, n = 24) { const w = s.split(" "), L = [[]]; let c = 0; for (const x of w) { if (c + x.length > n && L[L.length - 1].length) { L.push([]); c = 0; } L[L.length - 1].push(x); c += x.length + 1; } return L; }
+LN.forEach((l, i) => {
+  const g = el("g", {}, caps), lines = wrap(l.caption), words = []; const y0 = 1430 - (lines.length - 1) * 33;
+  lines.forEach((ws, j) => { const t = el("text", { class: "cap", x: 540, y: y0 + j * 66 }, g); ws.forEach(w => { const sp = el("tspan", {}, t); sp.textContent = w + " "; words.push(sp); }); });
+  const end = i + 1 < LN.length ? LN[i + 1].s - .05 : l.e + .3;
+  ups.push(t => { const vis = t >= l.s - .05 && t < end; g.style.display = vis ? "" : "none"; if (!vis) return;
+    words.forEach((sp, k) => sp.setAttribute("opacity", t >= l.s + (l.e - l.s) * .92 * k / words.length ? 1 : .18)); });
+});
+
+// ================= Write it outside: 2027 brand reel, main channel (Paper lesson) =================
+const NOTE = "#FFE58A", PAPER = "#fff", LINE = "#e7dccb", LIGHT = "#FFF1CF", WOOD = "#F4E6CE";
+const GOAL = "run a marathon";
+const S = (g, x, y, s, st = "", cls = "h2") => T(g, cls, x, y, s, st ? { style: st } : {});
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (t, pts) => { if (t <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [t0, v0] = pts[i - 1], [t1, v1] = pts[i]; return v0 + (v1 - v0) * E((t - t0) / (t1 - t0)); } return pts[pts.length - 1][1]; };
+function stickyNote(g, w = 400, h = 300, txt = GOAL, sub = "2027") { const n = el("g", {}, g);
+  el("rect", { x: -w / 2 + 8, y: -h / 2 + 10, width: w, height: h, fill: "#000", opacity: .08 }, n); el("rect", { x: -w / 2, y: -h / 2, width: w, height: h, fill: NOTE }, n);
+  el("rect", { x: -w / 2, y: -h / 2, width: w, height: h * .12, fill: "#F7D65E" }, n);
+  S(n, 0, h * .06, txt, `font:700 ${w * .15}px CV;fill:${INK}`); if (sub) S(n, 0, h * .32, sub, `font-size:${w * .07}px;fill:#7a6a2a;font-weight:700`); return n; }
+function openEye(g, x, y, s = 1) { const e = el("g", { transform: `translate(${x},${y}) scale(${s})` }, g);
+  el("path", { d: "M -40 0 Q 0 -30 40 0 Q 0 30 -40 0 Z", fill: PAPER, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, e); el("circle", { r: 11, fill: INK }, e); el("circle", { cx: -4, cy: -4, r: 3.5, fill: PAPER }, e); return e; }
+// a door drawn in local space: frame (-w/2..w/2, -h/2..h/2), the panel hinges on its left edge. open(k) 0..1
+function door(g, w, h, inner) { const d = el("g", {}, g);
+  el("rect", { x: -w / 2, y: -h / 2, width: w, height: h, fill: LIGHT }, d);
+  const inside = el("g", {}, d); if (inner) inner(inside);
+  const hinge = el("g", { transform: `translate(${-w / 2},0)` }, d), pg = el("g", {}, hinge);
+  el("rect", { x: 0, y: -h / 2, width: w, height: h, fill: WOOD, stroke: INK, "stroke-width": 5 }, pg);
+  el("rect", { x: w * .14, y: -h / 2 + h * .07, width: w * .72, height: h * .36, rx: 6, fill: "none", stroke: INK, "stroke-width": 3, opacity: .45 }, pg);
+  el("rect", { x: w * .14, y: h * .03, width: w * .72, height: h * .38, rx: 6, fill: "none", stroke: INK, "stroke-width": 3, opacity: .45 }, pg);
+  el("circle", { cx: w * .86, cy: 0, r: Math.max(6, w * .035), fill: OR }, pg);
+  const frame = el("rect", { x: -w / 2 - 10, y: -h / 2 - 10, width: w + 20, height: h + 10, fill: "none", stroke: INK, "stroke-width": 7, "stroke-linejoin": "round" }, d);
+  const open = k => { k = E(C(k)); pg.setAttribute("transform", `scale(${1 - .86 * k},1) skewY(${-9 * k})`); };
+  return { d, pg, frame, open, inside }; }
+
+// ---------- 0 one thing you must do to succeed in 2027 ----------
+{ const g = scene(LN[0].s, sceneEnd(0));
+  const one = S(g, 540, 430, "one thing", `font:700 110px CV;fill:${OR}`); appear(one, at(0, .02), .4, 14); sfx(at(0, .02), "pen", .35);
+  const ul = el("path", { d: "M 330 465 C 430 480 650 478 750 458", fill: "none", stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, g); draw(ul, at(0, .12), at(0, .3)); sfx(at(0, .12), "draw", .45);
+  const digits = "2027".split(""), xs = [300, 460, 620, 780];
+  digits.forEach((c, i) => { const d = S(g, xs[i], 840, c, "font-size:260px;font-weight:800;letter-spacing:-.04em", "h1"); appear(d, at(0, .45 + i * .08), .35, 40); sfx(at(0, .45 + i * .08), "marimba+" + [0, 4, 7, 12][i], .55); });
+  // the 0 becomes a keyhole: 2027 is a locked door
+  const kh = el("g", { transform: "translate(460,755)" }, g); el("circle", { cx: 0, cy: -12, r: 22, fill: OR }, kh); el("path", { d: "M -12 0 L 12 0 L 20 52 L -20 52 Z", fill: OR }, kh);
+  ups.push(t => { const k = EO(R(t, at(0, .82), at(0, .95))); kh.setAttribute("opacity", k); kh.setAttribute("transform", `translate(460,${755 + 0}) scale(${.4 + .6 * k})`); }); sfx(at(0, .84), "glassping", .6);
+  const lk = S(g, 540, 1060, "locked, until you write it", `font:700 54px CV;fill:${SUB}`); appear(lk, at(0, .9)); }
+
+// ---------- 1 write what you are going to do this year ----------
+{ const g = scene(LN[1].s, sceneEnd(1)), w0 = at(1, .25), w1 = at(1, .95);
+  const sh = el("g", {}, g); el("rect", { x: 128, y: 418, width: 840, height: 620, rx: 6, fill: "#000", opacity: .07 }, sh);
+  el("rect", { x: 120, y: 410, width: 840, height: 620, rx: 6, fill: PAPER }, sh);
+  [560, 680, 800, 920].forEach(y => el("path", { d: `M 160 ${y} H 920`, stroke: "#cfe0ef", "stroke-width": 3 }, sh)); el("path", { d: "M 230 410 V 1030", stroke: "#f2b8b0", "stroke-width": 3 }, sh);
+  S(sh, 260, 500, "This year, I will", `font-size:44px;font-weight:700;fill:${SUB};text-anchor:start`); appear(sh, at(1, 0), .4, 30); sfx(at(1, 0), "bookpage", .5);
+  const cp = el("clipPath", { id: "wclip" }, g), cr = el("rect", { x: 230, y: 560, width: 0, height: 200 }, cp);
+  const tx = S(g, 260, 665, GOAL, `font:700 112px CV;fill:${INK};text-anchor:start`); tx.setAttribute("clip-path", "url(#wclip)");
+  const pen = el("g", {}, g); el("path", { d: "M 0 0 L 12 -36 L 92 -170 L 118 -154 L 38 -20 Z", fill: INK }, pen); el("path", { d: "M 70 -132 L 96 -117", stroke: OR, "stroke-width": 14 }, pen);
+  ups.push(t => { const k = R(t, w0, w1), x = 250 + 640 * k; cr.setAttribute("width", x - 230); pen.setAttribute("opacity", Math.min(R(t, w0 - .2, w0), 1 - R(t, w1, w1 + .25)));
+    pen.setAttribute("transform", `translate(${x},${655 - 18 * Math.abs(Math.sin(t * 19))})`); }); sfx(w0, "pen", .9); sfx(w0 + .55, "write", .5);
+  const ul = el("path", { d: "M 255 700 C 450 715 700 712 880 690", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(ul, w1 - .05, w1 + .25); sfx(w1 - .05, "draw", .5);
+  const cap = S(g, 540, 900, "out of your head, onto paper", `font:700 50px CV;fill:${OR}`); appear(cap, w1 + .1); }
+
+// ---------- 2-4 the goal inside your head: buried, fading, then the door opens ----------
+{ const g = scene(LN[2].s, sceneEnd(4));
+  const head = el("path", { d: "M 380 1180 L 380 1020 C 290 965 240 860 240 720 C 240 470 420 320 610 320 C 800 320 905 465 905 640 C 905 690 893 722 906 760 L 958 852 C 968 872 953 886 932 886 L 905 886 L 905 948 C 905 985 880 1002 850 1002 L 770 1002 L 770 1180",
+    fill: "#FFFDF8", stroke: INK, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+  draw(head, at(2, 0), at(2, .3)); appear(head, at(2, 0), .01, 0); sfx(at(2, 0), "draw", .6);
+  const sub = S(g, 560, 290, "subconscious", `font-size:30px;font-weight:800;letter-spacing:.2em;fill:${SUB}`); appear(sub, at(2, .55));
+  const goalG = el("g", {}, g), goalI = el("g", {}, goalG); stickyNote(goalI, 300, 210); goalG.setAttribute("transform", "translate(560,650) rotate(-4)"); appear(goalI, at(2, .12), .35, 10); sfx(at(2, .12), "sticky", .6);
+  const CL = [["work", 420, 560, 10], ["bills", 690, 520, -8], ["scroll", 520, 760, 6], ["tired", 720, 720, -12], ["maybe later", 560, 640, -3], ["emails", 400, 830, -6], ["dinner?", 700, 860, 9], ["next week", 600, 470, 4]];
+  const clut = CL.map(([s, x, y, r], i) => { const c = el("g", { transform: `translate(${x},${y}) rotate(${r})` }, g), ci = el("g", {}, c);
+    el("rect", { x: -s.length * 17 - 26, y: -42, width: s.length * 34 + 52, height: 84, rx: 6, fill: ["#E8F1FB", "#FDEDE6", "#EAF6EC", "#F1ECFB"][i % 4], stroke: "#d8cdbb", "stroke-width": 2 }, ci);
+    S(ci, 0, 14, s, `font-size:40px;font-weight:700;fill:${SUB}`); const tk = at(2, .38 + i * .075); appear(ci, tk, .25, 16); sfx(tk, "minipop", .35); return c; });
+  // weeks pass: the goal gets quieter and disappears
+  const wk = S(g, 560, 1110, "", `font-size:40px;font-weight:800;fill:${OR};letter-spacing:.08em`);
+  const q = S(g, 570, 690, "?", `font:700 170px CV;fill:#cfc4b2`); q.setAttribute("opacity", 0);
+  const f0 = at(3, .05), f1 = at(3, .82);
+  ups.push(t => { const k = R(t, f0, f1); goalI.setAttribute("opacity", t < at(2, .2) ? goalI.getAttribute("opacity") : 1 - .97 * E(k));
+    wk.textContent = t >= f0 ? "WEEK " + (1 + Math.floor(11 * k)) : ""; wk.setAttribute("opacity", 1 - R(t, at(3, .95), at(4, 0)));
+    q.setAttribute("opacity", R(t, at(3, .8), at(3, .9)) * (1 - R(t, at(4, 0), at(4, .2)))); });
+  for (let w = 1; w < 12; w += 2) sfx(f0 + (f1 - f0) * w / 11, "softclick", .35); sfx(f0 + .1, "descend", .45);
+  // 4: a door opens in the forehead, and the goal comes out, bright again
+  const o0 = at(4, -.1), DX = 690, DY = 600;
+  const dr = door(g, 150, 230, ins => { el("rect", { x: -75, y: -115, width: 150, height: 230, fill: "#FFE58A", opacity: .9 }, ins); });
+  dr.d.setAttribute("transform", `translate(${DX},${DY})`); dr.d.dataset.base = `translate(${DX},${DY})`; appear(dr.d, o0, .25, 0); sfx(o0, "uipop", .5);
+  const glow = el("path", { d: `M ${DX - 75} ${DY - 115} L ${DX + 75} ${DY - 115} L 1080 ${DY - 420} L 1080 ${DY + 520} L ${DX + 75} ${DY + 115} L ${DX - 75} ${DY + 115} Z`, fill: "#FFE58A", opacity: 0 }, g);
+  ups.push(t => { const k = R(t, o0 + .25, o0 + .65); dr.open(k); glow.setAttribute("opacity", .35 * E(k));
+    clut.forEach((c, i) => { const s = E(R(t, o0 + .35, o0 + 1.1)); c.style.opacity = 1 - s; }); });
+  sfx(o0 + .3, "slide", .6); sfx(o0 + .35, "windriser", .55);
+  const fly = el("g", {}, g); stickyNote(fly, 300, 210);
+  ups.push(t => { const k = E(R(t, o0 + .55, sceneEnd(4) - .05)); fly.setAttribute("opacity", R(t, o0 + .5, o0 + .6));
+    fly.setAttribute("transform", `translate(${lerp(DX, 540, k)},${lerp(DY, 900, k) - Math.sin(k * Math.PI) * 120}) rotate(${lerp(-10, 2, k)}) scale(${lerp(.35, 1.25, k)})`); }); }
+
+// ---------- 5 post it on dmyor: it lives outside, with everyone else's ----------
+{ const g = scene(LN[5].s, sceneEnd(5)), f0 = at(5, .0), f1 = at(5, .35);
+  const win = el("g", {}, g); el("rect", { x: 110, y: 320, width: 860, height: 840, rx: 26, fill: PAPER, stroke: LINE, "stroke-width": 3 }, win);
+  el("rect", { x: 110, y: 320, width: 860, height: 72, rx: 26, fill: "#F3ECE0" }, win); el("rect", { x: 110, y: 360, width: 860, height: 32, fill: "#F3ECE0" }, win);
+  [150, 180, 210].forEach(x => el("circle", { cx: x, cy: 356, r: 8, fill: "#d8cdbb" }, win));
+  el("rect", { x: 390, y: 336, width: 300, height: 40, rx: 20, fill: PAPER }, win); S(win, 540, 365, "dmyor.com", "font-size:24px;font-weight:700;fill:#5b5b72");
+  appear(win, at(5, 0), .35, 20); sfx(at(5, 0), "swoosh", .4);
+  [["learn piano", 255, 540, "#E8F1FB"], ["start a bakery", 540, 540, "#EAF6EC"], ["write a novel", 825, 540, "#FDEDE6"], ["visit Japan", 255, 900, "#F1ECFB"], ["save for a home", 825, 900, "#FDF1D8"]]
+    .forEach(([s, x, y, c], i) => { const cd = el("g", {}, g); el("rect", { x: x - 120, y: y - 95, width: 240, height: 190, rx: 10, fill: c }, cd); S(cd, x, y + 12, s, `font:700 40px CV;fill:${INK}`); appear(cd, at(5, .08 + i * .05), .3, 10); sfx(at(5, .08 + i * .05), "bubble+" + [0, 2, 4, 7, 9][i], .35); });
+  const fly = el("g", {}, g); stickyNote(fly, 250, 190, GOAL, "2027");
+  ups.push(t => { const k = E(R(t, f0, f1)); fly.setAttribute("transform", `translate(540,${lerp(900, 900, k)}) rotate(${lerp(2, -3, k)}) scale(${lerp(1.5, 1, k)})`); });
+  const pin = el("g", {}, g); el("circle", { cx: 540, cy: 818, r: 15, fill: OR }, pin); el("circle", { cx: 536, cy: 814, r: 5, fill: "#ffd0a8" }, pin); appear(pin, f1 + .05, .15, 0); sfx(f1 + .05, "pin", .9);
+  const lv = S(g, 540, 1090, "now it lives outside", `font:700 54px CV;fill:${GR}`); appear(lv, at(5, .62)); sfx(at(5, .62), "twinkle", .4); }
+
+// ---------- 6 the line you wrote becomes a key, and the doors start opening ----------
+{ const g = scene(LN[6].s, sceneEnd(6)), CX0 = 540, CY0 = 790;
+  const cam = el("g", {}, g), N = 4, SC = .6, DW = 360, DH = 620;
+  // each door holds the next one inside its doorway (smaller, standing on the same floor)
+  const doors = [], nest = (parent, k) => { doors[k] = door(parent, DW, DH, ins => {
+      if (k + 1 < N) nest(el("g", { transform: `translate(0,${(DH / 2) * (1 - SC)}) scale(${SC})` }, ins), k + 1);
+      else { el("circle", { cx: 0, cy: -40, r: 120, fill: "#FFD25E", opacity: .9 }, ins); } }); };
+  nest(el("g", { transform: `translate(${CX0},${CY0})` }, cam), 0);
+  el("circle", { cx: DW * .86, cy: 40, r: 10, fill: INK }, doors[0].pg); el("path", { d: `M ${DW * .86 - 6} 44 L ${DW * .86 + 6} 44 L ${DW * .86 + 9} 72 L ${DW * .86 - 9} 72 Z`, fill: INK }, doors[0].pg);
+  ups.push(t => cam.setAttribute("opacity", R(t, at(6, 0), at(6, .08))));
+  // the pinned note at the top: its underline peels off as a key
+  const nt = el("g", { transform: "translate(540,330) scale(.75)" }, g); stickyNote(nt, 300, 200, GOAL, ""); nt.dataset.base = "translate(540,330) scale(.75)"; appear(nt, at(6, -.05), .3, 0);
+  const keyG = el("g", {}, g), key = el("path", { d: "M -80 -30 a 30 30 0 1 0 .1 0 M -50 0 H 110 M 80 0 V 28 M 100 0 V 20", fill: "none", stroke: OR, "stroke-width": 11, "stroke-linecap": "round", "stroke-linejoin": "round" }, keyG);
+  draw(key, at(6, .02), at(6, .16)); sfx(at(6, .02), "draw", .6);
+  const KX = CX0 - DW / 2 + DW * .86, KY = CY0 + 40;
+  const z = t => ease(t, [[at(6, .42), 0], [at(6, .58), 1], [at(6, .66), 1], [at(6, .78), 2], [at(6, .84), 2], [at(6, .95), 3]]);
+  ups.push(t => { const m = E(R(t, at(6, .16), at(6, .3))), turn = R(t, at(6, .3), at(6, .38)), x = lerp(470, KX - 100, m), y = lerp(410, KY, m);
+    keyG.setAttribute("transform", `translate(${x},${y}) scale(${lerp(.9, .8, m)},${lerp(.9, .8, m) * Math.cos(turn * Math.PI)})`);
+    keyG.setAttribute("opacity", 1 - R(t, at(6, .4), at(6, .45))); nt.setAttribute("opacity", Math.min(R(t, at(6, -.05), at(6, .02)), 1 - R(t, at(6, .3), at(6, .4))));
+    doors[0].open(R(t, at(6, .38), at(6, .5))); doors[1].open(R(t, at(6, .58), at(6, .68))); doors[2].open(R(t, at(6, .78), at(6, .86))); doors[3].open(R(t, at(6, .9), at(6, .98)));
+    const Z = Math.pow(1 / SC, z(t)), cz = CY0 + (DH / 2) * (1 - 1 / Z), up = (1 - EO(R(t, at(6, 0), at(6, .1)))) * 30;
+    cam.setAttribute("transform", `translate(${CX0},${CY0 + up}) scale(${Z}) translate(${-CX0},${-cz})`);
+    doors.forEach((d, k) => d.frame.setAttribute("stroke", t > at(6, [.38, .58, .78, .9][k]) ? OR : INK)); });
+  sfx(at(6, .2), "swoosh", .45); sfx(at(6, .31), "click", 1); sfx(at(6, .34), "softclick", .7);
+  [.4, .6, .8, .92].forEach((f, k) => { sfx(at(6, f), "slide", .5); sfx(at(6, f + .02), "marimba+" + [0, 4, 7, 12][k], .55); });
+  sfx(at(6, .44), "windriser", .5); sfx(at(6, .96), "glassping", .7); }
+
+// ---------- 7-9 three doors: chances, people, the next step ----------
+{ const g = scene(LN[7].s, sceneEnd(9)), W = 250, H = 400, Y = 640;
+  const inner = [
+    ins => { openEye(ins, 0, -40, 1.8); const s = el("g", {}, ins); el("rect", { x: -70, y: 40, width: 140, height: 90, rx: 6, fill: PAPER, stroke: INK, "stroke-width": 4 }, s);
+      S(s, 0, 80, "city run", "font-size:26px;font-weight:800"); S(s, 0, 112, "sign up", `font-size:22px;font-weight:700;fill:${OR}`); },
+    ins => { [[-55, 0], [55, 0]].forEach(([x, y], i) => { el("circle", { cx: x, cy: y - 70, r: 30, fill: i ? OR : INK }, ins); el("path", { d: `M ${x - 50} ${y + 80} Q ${x} ${y - 50} ${x + 50} ${y + 80} Z`, fill: i ? OR : INK }, ins); });
+      el("path", { d: "M 95 -20 L 120 -95", stroke: OR, "stroke-width": 14, "stroke-linecap": "round" }, ins); S(ins, -55, 150, "\"I'll run", `font:700 32px CV;fill:${INK}`); S(ins, 40, 182, "with you\"", `font:700 32px CV;fill:${INK}`); },
+    ins => { [[-90, 80], [-30, 30], [30, -20], [90, -70]].forEach(([x, y], i) => el("rect", { x: x - 30, y, width: 60, height: 140 - y, fill: i === 3 ? GR : INK, opacity: i === 3 ? 1 : .85 }, ins));
+      el("path", { d: "M 70 -110 l 14 16 l 30 -34", fill: "none", stroke: GR, "stroke-width": 9, "stroke-linecap": "round", "stroke-linejoin": "round" }, ins); } ];
+  const labs = [["chances you'd", "have walked past"], ["people who", "see it and help"], ["tonight:", "run 3 km"]];
+  [200, 540, 880].forEach((x, i) => { const d = door(g, W, H, inner[i]); d.d.setAttribute("transform", `translate(${x},${Y})`); d.d.dataset.base = `translate(${x},${Y})`;
+    const L = 7 + i; appear(d.d, at(7, 0) + i * .12, .35, 24); sfx(at(7, 0) + i * .12, "minipop", .35);
+    const o = at(L, .12); ups.push(t => { d.open(R(t, o, o + .55)); d.frame.setAttribute("stroke", t > o ? OR : INK); }); sfx(o, "slide", .55); sfx(o + .3, ["ding", "bubble+4", "checkmark"][i], .6);
+    labs[i].forEach((s, j) => { const l = S(g, x, 920 + j * 56, s, `font:700 46px CV;fill:${i === 2 ? GR : INK}`); appear(l, o + .4 + j * .1); }); });
+  sfx(at(9, .7), "success", .5); }
+
+// ---------- 10 end card ----------
+{ const g = scene(LN[10].s, 999), t0 = LN[10].s;
+  const nt = el("g", { transform: "translate(540,470) rotate(-4)" }, g); stickyNote(nt, 300, 200, GOAL, "2027"); nt.dataset.base = "translate(540,470) rotate(-4)"; appear(nt, t0, .4, 20); sfx(t0, "sticky", .5);
+  const b = S(g, 540, 780, 'dmyor<tspan fill="#f17501">.</tspan>', "font-size:180px;font-weight:800;letter-spacing:-.04em", "h1"); appear(b, t0 + .2, .45);
+  const tg = S(g, 540, 880, "Write it down. Let it live outside.", "font-size:46px"); appear(tg, t0 + .5);
+  const pl = el("g", {}, g); el("rect", { x: 320, y: 940, width: 440, height: 100, rx: 50, fill: OR }, pl); S(pl, 540, 1005, "dmyor.com", "font-size:46px;fill:#fff;font-weight:800"); appear(pl, t0 + .8, .35);
+  const lb = S(g, 540, 1100, "free · link in bio", `font-size:28px;fill:${SUB};font-weight:600`); appear(lb, t0 + 1.05);
+  sfx(t0 + .2, "softimpact", .45); sfx(t0 + .8, "success", .7); }
+
+window.DUR = LN[LN.length - 1].e + 2.6; window.SFX = SFX;
+window.seek = t => ups.forEach(f => f(t));
+seek(0); ready();
+</script></body></html>
