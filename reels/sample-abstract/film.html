@@ -1,0 +1,236 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0D0A14}
+svg{display:block}
+.cap{font:600 52px IT;fill:#F4F0FF;text-anchor:middle}
+.h1{font:800 84px IT;text-anchor:middle;letter-spacing:-.02em;fill:#F4F0FF}
+.h2{font:700 46px IT;text-anchor:middle;fill:#F4F0FF}
+.sub{font:600 32px IT;text-anchor:middle;fill:#A9A3BF}
+.hand{font:700 64px CV;text-anchor:middle;fill:#FFB4A2}
+.num{font:500 230px IT;text-anchor:middle;dominant-baseline:central;fill:#F2F2F0}
+.omsg{font:500 40px IT;text-anchor:middle;fill:#9a9ca3}
+.ologo{font:800 32px IT;text-anchor:middle;fill:#5d6068}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"><defs></defs>
+<rect width="1080" height="1920" fill="#0D0A14"/>
+<g id="stage"></g>
+<g id="caps"></g>
+<rect width="1080" height="1920" filter="url(#grain)" opacity=".04"/>
+<g id="opener">
+  <rect width="1080" height="1920" fill="#0D0A14"/>
+  <g id="ticks"></g><g id="onums"></g>
+  <text class="omsg" x="540" y="1300">These 3 seconds clear your mind</text>
+  <text class="omsg" x="540" y="1356">of everything you just scrolled.</text>
+  <text class="ologo" x="540" y="1780">dmyor<tspan fill="#f17501">.</tspan></text>
+</g>
+</svg>
+<script src="../../brand-style/common.js"></script>
+<script src="../../brand-style/night.js"></script>
+<script src="../sample-fresh-start/timing.js"></script>
+<script>
+// Night garden version of "The fresh start effect": same narration (../sample-fresh-start), abstract art scenes.
+const OFF = 3.4, LN = TIMING.lines.map(l => ({ ...l, s: l.start + OFF, e: l.end + OFF }));
+const stage = document.getElementById("stage"), caps = document.getElementById("caps"), ups = [], SFX = [];
+ngInit(document.getElementById("s"), ups);
+const sfx = (t, n, g = 1) => SFX.push([+t.toFixed(3), n, g]);
+const PAL = NG_PAL, GR = NG_GR, INK = NG_INK, SUB = NG_SUB, DIM = NG_DIM;
+
+// ---------- opener: 60 ticks, number in the middle ----------
+{ const CX = 540, CY = 840, polar = (a, r) => [CX + r * Math.sin(a), CY - r * Math.cos(a)], tg = document.getElementById("ticks");
+  const ticks = [...Array(60)].map((_, i) => { const a = i / 60 * 2 * Math.PI, long = i % 5 === 0; const [x1, y1] = polar(a, long ? 268 : 278), [x2, y2] = polar(a, 306);
+    return el("line", { x1, y1, x2, y2, stroke: "#2a2d33", "stroke-width": long ? 7 : 5, "stroke-linecap": "round" }, tg); });
+  const onums = [3, 2, 1].map(n => { const e = el("text", { x: CX, y: CY + 6, class: "num" }, document.getElementById("onums")); e.textContent = n; return e; });
+  ups.push(t => { const n = Math.min(60, Math.floor(t * 20) + 1);
+    ticks.forEach((e, i) => e.setAttribute("stroke", i < n - 1 ? "#F2F2F0" : i === n - 1 ? "#f17501" : "#2a2d33"));
+    onums.forEach((e, i) => e.setAttribute("opacity", (i === 0 ? 1 : R(t, i - .1, i + .04)) * (i === 2 ? 1 : 1 - R(t, i + .88, i + 1))));
+    const o = document.getElementById("opener"), f = R(t, 3.0, 3.5); o.setAttribute("opacity", 1 - f); o.style.display = f >= 1 ? "none" : ""; }); }
+
+// ---------- helpers ----------
+const scene = (a, b) => { const g = el("g", { opacity: 0 }, stage); ups.push(t => { const k = Math.min(R(t, a - .3, a + .3), 1 - R(t, b - .35, b)); g.setAttribute("opacity", E(C(k)));
+  const s = 1.03 - .03 * E(R(t, a - .3, a + .5)); g.setAttribute("transform", `translate(${540 * (1 - s)},${800 * (1 - s)}) scale(${s})`); g.style.display = k <= 0 ? "none" : ""; }); return g; };
+const T = (g, cls, x, y, s, st = "") => { const e = el("text", { class: cls, x, y, style: st }, g); e.innerHTML = s; return e; };
+const appear = (e, t0, d = .45, rise = 16) => { e.setAttribute("opacity", 0); ups.push(t => { const k = EO(R(t, t0, t0 + d)); e.setAttribute("opacity", k); e.setAttribute("transform", `translate(0,${(1 - k) * rise})`); }); };
+const between = (e, t0, t1, d = .4) => ups.push(t => { const k = Math.min(EO(R(t, t0, t0 + d)), 1 - R(t, t1 - .2, t1)); e.setAttribute("opacity", k); e.style.display = k <= 0 ? "none" : ""; });
+const draw = (e, t0, t1) => { const f = drawable(e); ups.push(t => f(E(R(t, t0, t1)))); };
+const at = (i, f = 0) => LN[i].s + (LN[i].e - LN[i].s) * f;
+const sceneEnd = i => (i + 1 < LN.length ? LN[i + 1].s : LN[i].e + 1.2);
+const grp = (g, x, y, s = 1) => el("g", { transform: `translate(${x},${y}) scale(${s})` }, g);
+
+// ---------- captions: word by word on the dark ground ----------
+function wrap(s, n = 24) { const w = s.split(" "), L = [[]]; let c = 0; for (const x of w) { if (c + x.length > n && L[L.length - 1].length) { L.push([]); c = 0; } L[L.length - 1].push(x); c += x.length + 1; } return L; }
+LN.forEach((l, i) => { const g = el("g", {}, caps), lines = wrap(l.caption), words = [], y0 = 1440 - (lines.length - 1) * 33;
+  lines.forEach((ws, j) => { const t = el("text", { class: "cap", x: 540, y: y0 + j * 66 }, g); ws.forEach(w => { const sp = el("tspan", {}, t); sp.textContent = w + " "; words.push(sp); }); });
+  const end = i + 1 < LN.length ? LN[i + 1].s - .05 : 999;
+  ups.push(t => { const vis = t >= l.s - .05 && t < end; g.style.display = vis ? "" : "none"; if (!vis) return;
+    words.forEach((sp, k) => sp.setAttribute("opacity", t >= l.s + (l.e - l.s) * .92 * k / words.length ? 1 : .22)); }); });
+
+// ---------- 0-1 proof: the JAN 1 moon pulls a tide of searches up ----------
+{ const g = scene(LN[0].s, sceneEnd(1)), td = ngTide(grp(g, 540, 790, .88));
+  const pulse = (t, c) => Math.sin(Math.PI * R(t, c, c + .5));
+  ups.push(t => { let k = .12 + .88 * E(R(t, at(0, .3), at(0, .8))); k -= .6 * E(R(t, at(1, 0), at(1, .25)));
+    [.3, .47, .64, .81].forEach(f => k += .12 * pulse(t, at(1, f))); td.set(t, k); });
+  const n = T(g, "h1", 540, 260, "+82%", "font-size:130px;fill:url(#gPeach)"); between(n, at(0, .78), at(1, .45));
+  const n2 = T(g, "h1", 540, 260, "+14%", "font-size:130px;fill:url(#gMint)"); between(n2, at(1, .5), 999);
+  const l1 = T(g, "sub", 540, 318, "searches for “diet” on January 1"); between(l1, at(0, .82), at(1, .45));
+  const l2 = T(g, "sub", 540, 318, "and again, every Monday"); between(l2, at(1, .55), 999);
+  T(g, "sub", 540, 1250, "Dai, Milkman &amp; Riis · Wharton · 2014", "font-size:22px;opacity:.55");
+  sfx(at(0, .05), "twinkle", .35); sfx(at(0, .78), "windriser", .55); sfx(at(0, .8), "ding", .7);
+  [.3, .47, .64, .81].forEach(f => sfx(at(1, f) + .25, "glassping", .4)); sfx(at(1, .5), "minipop", .5); }
+
+// ---------- 2 why: a head whose mind is moving colour ----------
+{ const g = scene(LN[2].s, sceneEnd(2));
+  el("use", { href: "#headP", fill: "#1A1526" }, g);
+  const rib = el("g", { "clip-path": "url(#headClip)" }, g), ribs = [...Array(8)].map((_, j) => el("path", { fill: "none", stroke: PAL[j % 6], "stroke-width": 30, "stroke-linecap": "round" }, rib));
+  el("use", { href: "#headP", fill: "none", stroke: "url(#gLilac)", "stroke-width": 6 }, g);
+  ups.push(t => ribs.forEach((p, j) => { const y0 = 560 + j * 78; let d = ""; for (let x = 340; x <= 880; x += 18) { const y = y0 + 38 * Math.sin(x / 85 + t * 1.3 + j) + 18 * Math.sin(x / 33 - t * .8 + j * 2);
+    d += (x === 340 ? "M " : " L ") + x + " " + y.toFixed(1); } p.setAttribute("d", d); p.setAttribute("opacity", .9 * EO(R(t, at(2, .05 + j * .05), at(2, .3 + j * .05)))); }));
+  const why = T(g, "hand", 540, 400, "so why?", "font-size:76px"); between(why, at(2, .02), at(2, .4));
+  const ttl = T(g, "h1", 540, 400, "the fresh start effect", "font-size:72px;fill:url(#gButter)"); appear(ttl, at(2, .62));
+  sfx(at(2, .02), "minipop", .5); sfx(at(2, .62), "softimpact", .5); sfx(at(2, .7), "twinkle", .3); }
+
+// ---------- 3 a line between old you and new you ----------
+{ const g = scene(LN[3].s, sceneEnd(3));
+  [["new year", .05, 250], ["new month", .18, 540], ["a Monday", .32, 830]].forEach(([s, f, x], i) => { const c = el("g", {}, g);
+    el("rect", { x: x - 125, y: 520, width: 250, height: 70, rx: 35, fill: `url(#${GR[i]})` }, c); T(c, "h2", x, 568, s, "font-size:34px;fill:#1A1326"); between(c, at(3, f), at(3, .55)); sfx(at(3, f), "bubble+" + [0, 3, 5][i], .6); });
+  const line = el("path", { d: "M 540 330 V 1210", stroke: "#FDFFB6", "stroke-width": 8, "stroke-linecap": "round", filter: "url(#glowL)" }, g); draw(line, at(3, .5), at(3, .72)); sfx(at(3, .5), "swoosh", .45);
+  const old = el("g", {}, g), neu = el("g", {}, g); ngPerson(old, 300, 1150, 1.15, "#3E3952", "#4D4763"); ngPerson(neu, 780, 1150, 1.15, "url(#gPeach)", "url(#gLilac)"); appear(old, at(3, .62), .5, 0); appear(neu, at(3, .74), .5, 0);
+  const parts = [...Array(28)].map(() => [el("circle", { r: 4 + ngRnd() * 7, fill: "#6B6585" }, g), 230 + ngRnd() * 140, 890 + ngRnd() * 250, ngRnd()]);
+  ups.push(t => { const v = R(t, at(3, .62), at(3, .8)); parts.forEach(([c, x, y, ph]) => { const u = (t * .35 + ph) % 1; c.setAttribute("cx", x - u * 170 + 8 * Math.sin(t * 2 + ph * 9)); c.setAttribute("cy", y - u * 260); c.setAttribute("opacity", (1 - u) * .9 * v); }); });
+  const pet = el("g", {}, g); [...Array(8)].forEach((_, i) => ngBlob(pet, { cx: t => 780 + 170 * Math.cos(t * .5 + i * .785), cy: t => 950 + 170 * Math.sin(t * .5 + i * .785), r: 26, seed: i + 1, wob: .25, speed: 1.5 }, { fill: PAL[i % 6], opacity: .9 }));
+  appear(pet, at(3, .82), .6, 0); sfx(at(3, .82), "twinkle", .4);
+  const lo = T(g, "sub", 300, 1225, "old you"); appear(lo, at(3, .7)); const ln = T(g, "h2", 780, 1225, "new you", "fill:#FFB4A2"); appear(ln, at(3, .8)); }
+
+// ---------- 4 part of you is already stepping into tomorrow ----------
+{ const g = scene(LN[4].s, sceneEnd(4));
+  const sun = el("circle", { cx: 820, r: 80, fill: "url(#gButter)", filter: "url(#glow)" }, g);
+  ngPerson(g, 380, 1150, 1.15, "#C8B6FF", "#C8B6FF", true);
+  const ghosts = [.25, .5, .75].map(f => [ngPerson(g, 380, 1150, 1.15, "url(#gCoral)", "url(#gCoral)"), f]);
+  const fut = ngPerson(g, 380, 1150, 1.15, "url(#gCoral)", "url(#gPeach)"); fut.setAttribute("filter", "url(#glow)");
+  ups.push(t => { const k = E(R(t, at(4, .2), at(4, .75))), x = 380 + 330 * k; fut.move(x, 1150, -4 * Math.sin(k * Math.PI)); fut.setAttribute("opacity", C(k * 5));
+    ghosts.forEach(([p, f]) => { p.move(380 + 330 * k * f, 1150); p.setAttribute("opacity", k > f * .4 ? .12 + .1 * f : 0); });
+    sun.setAttribute("cy", 640 - 140 * E(R(t, at(4, .1), at(4, .9)))); });
+  const tl = T(g, "hand", 720, 760, "tomorrow's you"); appear(tl, at(4, .7)); sfx(at(4, .25), "swoosh", .45); sfx(at(4, .72), "glassping", .5); }
+
+// ---------- 5 motivation fades: the head is a flame burning down while the weeks pass as moon phases ----------
+{ const g = scene(LN[5].s, sceneEnd(5)), t0 = at(5, .3), t1 = at(5, .78), k = t => E(R(t, t0, t1));
+  const hd = T(g, "h1", 540, 330, "Motivation fades."); appear(hd, at(5, .12));
+  const ph = [...Array(8)].map((_, i) => { const x = 190 + i * 100, m = el("g", {}, g); el("circle", { cx: x, cy: 440, r: 22, fill: "#C8B6FF" }, m);
+    el("circle", { cx: x - 44 + i * 6, cy: 440, r: 22, fill: NG_BG }, m); el("circle", { cx: x, cy: 440, r: 22, fill: "none", stroke: "#C8B6FF", "stroke-width": 3 }, m); return m; });
+  ngPerson(g, 540, 1170, 1.3, "url(#gLilac)", "none"); const HY = 1170 - 198 * 1.3;
+  const smoke = [...Array(3)].map((_, i) => [el("path", { fill: "none", stroke: "#8C86A3", "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, g), i / 3]);
+  const fl = ngBlob(g, { cx: 540, cy: t => HY - 40 + 30 * k(t), r: t => 95 * (1 - .82 * k(t)), seed: 3, wob: .3, speed: 2.4 }, { fill: "url(#gPeach)", filter: "url(#glow)" });
+  const core = ngBlob(g, { cx: 540, cy: t => HY - 20 + 25 * k(t), r: t => 45 * (1 - .82 * k(t)), seed: 5, wob: .3, speed: 3.2 }, { fill: "#FDFFB6" });
+  ups.push(t => { const q = k(t); fl.setAttribute("opacity", 1 - .55 * q); core.setAttribute("opacity", 1 - q); ph.forEach((m, i) => m.setAttribute("opacity", i < q * 8 ? 1 : .15));
+    smoke.forEach(([p, o]) => { const u = (t * .35 + o) % 1, y0 = HY - 60 - u * 330; let d = ""; for (let s = 0; s < 30; s++) { const y = y0 - s * 5, x = 540 + (o - .33) * 40 + s * .9 * (o - .33) * 3 + (6 + s * .9) * Math.sin(s * .18 + t * 1.4 + o * 7);
+      d += (s ? " L " : "M ") + x.toFixed(1) + " " + y.toFixed(1); } p.setAttribute("d", d); p.setAttribute("opacity", q * .45 * Math.sin(u * Math.PI)); }); });
+  const wk = T(g, "hand", 540, 540, "week after week, no results", "font-size:52px;fill:#A9A3BF"); between(wk, at(5, .4), at(5, .8));
+  const fb = T(g, "h2", 540, 540, "February: most resolutions gone", "fill:#FF8FA3"); appear(fb, at(5, .82));
+  sfx(at(5, .12), "softimpact", .55); sfx(t0 + .1, "descend", .5);
+  for (let i = 1; i < 8; i++) { let t = t0; while (t < t1 && E(R(t, t0, t1)) * 8 < i) t += 1 / 60; sfx(t, "softclick", .3); } sfx(at(5, .82), "softimpact", .45); }
+
+// ---------- 6 not lazy: an eye searching for proof, then a wish ----------
+{ const g = scene(LN[6].s, sceneEnd(6)), A = el("g", {}, g), e = ngEye(A, 540, 640, 280);
+  ups.push(t => { const op = EO(R(t, at(6, 0), at(6, .1))) * (1 - E(R(t, at(6, .52), at(6, .6)))); e.open(op * (1 - ngBlink(t, at(6, .27))));
+    e.look(Math.sin(t * 2.2) * 85, 10, t); A.setAttribute("opacity", 1 - R(t, at(6, .58), at(6, .64))); });
+  const a1 = T(g, "h2", 540, 1010, "not lazy"); between(a1, at(6, .06), at(6, .3));
+  const a2 = T(g, "h2", 540, 1010, "no proof you're getting closer", "fill:#9EF0D0"); between(a2, at(6, .3), at(6, .58));
+  const B = el("g", {}, g); ngBlob(B, { cx: 540, cy: 660, r: 230, seed: 3, wob: .16, speed: .9 }, { fill: "#1E1830", stroke: "url(#gLilac)", "stroke-width": 6 });
+  [[400, 950, 24], [350, 1015, 14]].forEach(([x, y, r]) => el("circle", { cx: x, cy: y, r, fill: "#1E1830", stroke: "#C8B6FF", "stroke-width": 5 }, B));
+  T(B, "hand", 540, 640, "a wish", "font-size:96px;fill:#C8B6FF"); T(B, "sub", 540, 700, "read 24 books", "font-size:30px"); appear(B, at(6, .6), .6, 10);
+  const q = T(g, "h2", 600, 1110, "but what do I do today?"); appear(q, at(6, .78));
+  sfx(at(6, .02), "minipop", .45); sfx(at(6, .3), "uipop", .5); sfx(at(6, .55), "descend", .3); sfx(at(6, .62), "twinkle", .4); sfx(at(6, .78), "uipop", .5); }
+
+// ---------- 7 choices: the wish bursts into seeds that settle into a path ----------
+{ const g = scene(LN[7].s, sceneEnd(7)), b0 = at(7, .42), b1 = b0 + .45, b2 = at(7, .98);
+  const bub = el("g", {}, g); ngBlob(bub, { cx: 540, cy: 760, r: 200, seed: 3, wob: .16, speed: .9 }, { fill: "#1E1830", stroke: "url(#gLilac)", "stroke-width": 6 });
+  T(bub, "hand", 540, 780, "a wish", "font-size:88px;fill:#C8B6FF");
+  ups.push(t => { const k = R(t, b0, b0 + .25); bub.setAttribute("opacity", 1 - k); bub.setAttribute("transform", `translate(${540 * -k * .25},${760 * -k * .25}) scale(${1 + .25 * k})`); });
+  const N = 22, seeds = [...Array(N)].map((_, i) => { const a = i * 2.4, r = 170 + ngRnd() * 170, u = i / (N - 1);
+    return { p: ngBlob(g, { cx: 0, cy: 0, r: 20, seed: i, wob: .25, speed: 1.4 }, { fill: `url(#${GR[i % 5]})` }), bx: 540 + r * Math.cos(a), by: 760 + r * Math.sin(a), px: 540 + 190 * Math.sin(u * 2.2 * Math.PI), py: 1180 - 640 * u }; });
+  ups.push(t => seeds.forEach((s, i) => { const k1 = EO(R(t, b0, b1)), k2 = E(R(t, b1 + i * .02, b2)); const x = 540 + (s.bx - 540) * k1 + (s.px - s.bx) * k2, y = 760 + (s.by - 760) * k1 + (s.py - s.by) * k2;
+    s.p.setAttribute("transform", `translate(${x},${y})`); s.p.setAttribute("opacity", C(k1 * 3)); }));
+  const ttl = T(g, "h1", 540, 430, "choices", "font-size:150px;fill:url(#gCoral)"); appear(ttl, at(7, .7), .5);
+  sfx(b0, "softimpact", .5); sfx(b0 + .05, "swoosh", .4); [0, 3, 5, 7, 10, 12].forEach((st, i) => sfx(b1 + .25 + i * .13, "bubble+" + st, .45)); sfx(at(7, .7), "ding", .6); }
+
+// ---------- 8-9 the dream and tonight's fork: the phone swallows light, the book lets it fly ----------
+{ const g = scene(LN[8].s, sceneEnd(9));
+  const dream = el("g", {}, g); const moon = el("circle", { cx: 540, cy: 400, r: 110, fill: "url(#gButter)", filter: "url(#glow)" }, dream);
+  el("path", { d: "M 470 400 Q 505 380 540 400 Q 575 380 610 400 V 450 Q 575 430 540 450 Q 505 430 470 450 Z", fill: "#2A1F3D" }, dream);
+  T(dream, "h2", 540, 580, "the dream: 24 books", "fill:#FDFFB6"); appear(dream, at(8, .45), .6, 0);
+  const tn = T(g, "hand", 540, 690, "tonight"); appear(tn, at(9, .18));
+  const pr = el("g", {}, g); ngPerson(pr, 540, 1180, .9, "url(#gLilac)", "#C8B6FF"); appear(pr, at(9, .05), .5, 0);
+  const L = el("g", {}, g); el("rect", { x: 225, y: 780, width: 110, height: 190, rx: 22, fill: "#121022", stroke: "#8EC5FF", "stroke-width": 5, filter: "url(#glow)" }, L);
+  const vort = [...Array(16)].map((_, i) => [el("circle", { r: 6, fill: "#8EC5FF" }, L), i / 16]); T(L, "sub", 280, 1050, "scroll a little longer", "font-size:30px"); appear(L, at(9, .55), .5, 0);
+  const Rg = el("g", {}, g); el("path", { d: "M 720 930 Q 760 905 800 930 Q 840 905 880 930 V 840 Q 840 815 800 840 Q 760 815 720 840 Z M 800 840 V 930", fill: "url(#gPeach)", stroke: "#FFE3D6", "stroke-width": 4 }, Rg);
+  const flies = [...Array(7)].map((_, i) => [el("path", { d: "M -14 -6 Q -7 -16 0 0 Q 7 -16 14 -6", fill: "none", stroke: PAL[i % 6], "stroke-width": 5, "stroke-linecap": "round" }, Rg), i / 7]);
+  T(Rg, "h2", 800, 1050, "read a few pages", "font-size:36px;fill:#FFB4A2"); appear(Rg, at(9, .78), .5, 0);
+  const path = el("path", { d: "M 560 1010 C 620 980 680 990 740 950", fill: "none", stroke: "#FFB4A2", "stroke-width": 6, "stroke-linecap": "round", "stroke-dasharray": "2 14" }, g); draw(path, at(9, .86), at(9, 1));
+  ups.push(t => { vort.forEach(([c, ph]) => { const u = (t * .45 + ph) % 1, a = ph * 6.28 + u * 9, r = 190 * (1 - u); c.setAttribute("cx", 280 + r * Math.cos(a)); c.setAttribute("cy", 875 + r * Math.sin(a)); c.setAttribute("opacity", u); });
+    flies.forEach(([p, ph]) => { const u = (t * .22 + ph) % 1, x = 800 - 260 * u + 40 * Math.sin(u * 12 + ph * 9), y = 820 - 380 * u, f = .6 + .4 * Math.sin(t * 14 + ph * 20);
+      p.setAttribute("transform", `translate(${x},${y}) scale(1,${f})`); p.setAttribute("opacity", Math.sin(u * Math.PI)); }); moon.setAttribute("r", 110 + 6 * Math.sin(t * 1.6)); });
+  sfx(at(8, .45), "twinkle", .5); sfx(at(9, .05), "minipop", .35); sfx(at(9, .55), "softclick", .5); sfx(at(9, .78), "twinkle", .45); sfx(at(9, .86), "swoosh", .35); }
+
+// ---------- 10 the same choice again and again: stepping stones up to the dream ----------
+{ const g = scene(LN[10].s, sceneEnd(10)), N = 7, tl = i => at(10, .05 + i * .07) + .3;
+  const m = grp(g, 870, 390); el("circle", { r: 90, fill: "url(#gButter)", filter: "url(#glow)" }, m);
+  el("path", { d: "M -55 0 Q -27 -16 0 0 Q 27 -16 55 0 V 38 Q 27 22 0 38 Q -27 22 -55 38 Z", fill: "#2A1F3D" }, m);
+  const pos = [...Array(N)].map((_, i) => [180 + i * 95, 1120 - i * 100]);
+  const st = pos.map(([x, y], i) => { const dim = el("ellipse", { cx: x, cy: y, rx: 52, ry: 18, fill: DIM }, g);
+    const lit = ngBlob(g, { cx: x, cy: y, r: 40, seed: i + 2, wob: .18, speed: 1 }, { fill: `url(#${GR[i % 5]})`, filter: "url(#glow)" });
+    ups.push(t => { const k = EO(R(t, tl(i) - .05, tl(i) + .25)); lit.setAttribute("opacity", k); lit.setAttribute("transform", `translate(${x * (1 - (.55 + .45 * k))},${y * (1 - (.55 + .45 * k))}) scale(${.55 + .45 * k})`); }); return lit; });
+  const pr = ngPerson(g, pos[0][0], pos[0][1] - 30, .42, "url(#gLilac)", "#F4F0FF");
+  ups.push(t => { let j = 0; for (let i = 0; i < N; i++) if (t >= tl(i)) j = i; const nx = Math.min(N - 1, j + 1), h = j < N - 1 ? R(t, tl(nx) - .28, tl(nx)) : 0;
+    const x = pos[j][0] + (pos[nx][0] - pos[j][0]) * h, y = pos[j][1] + (pos[nx][1] - pos[j][1]) * h - Math.sin(h * Math.PI) * 60; pr.move(x, y - 30); pr.setAttribute("opacity", C((t - tl(0) + .4) * 3)); });
+  const d = T(g, "hand", 380, 430, "a direction, not a wish"); appear(d, at(10, .75));
+  [0, 2, 4, 7, 9, 12, 14].forEach((s, i) => sfx(tl(i), "marimba+" + s, .7)); sfx(at(10, .75), "twinkle", .45); }
+
+// ---------- 11 miss a day? make the choice again ----------
+{ const g = scene(LN[11].s, sceneEnd(11)), tl = i => i < 4 ? at(11, .02 + i * .03) + .1 : i === 4 ? 1e9 : at(11, .55 + (i - 5) * .05) + .1;
+  const pos = [...Array(10)].map((_, i) => [120 + i * 93, 880]);
+  pos.forEach(([x, y], i) => { el("ellipse", { cx: x, cy: y, rx: 36, ry: 14, fill: i === 4 ? "none" : DIM, stroke: i === 4 ? "#6B6585" : "none", "stroke-width": 4, "stroke-dasharray": "6 8" }, g);
+    if (i === 4) return; const lit = ngBlob(g, { cx: x, cy: y - 4, r: 28, seed: i + 3, wob: .2 }, { fill: `url(#${GR[i % 5]})`, filter: "url(#glow)" });
+    ups.push(t => lit.setAttribute("opacity", EO(R(t, tl(i) - .05, tl(i) + .2)))); });
+  const pr = ngPerson(g, pos[0][0], 860, .36, "url(#gLilac)", "#F4F0FF");
+  const order = [0, 1, 2, 3, 5, 6, 7, 8, 9];
+  ups.push(t => { let j = 0; order.forEach((i, k) => { if (t >= tl(i)) j = k; }); const nk = Math.min(order.length - 1, j + 1), h = j < order.length - 1 ? R(t, tl(order[nk]) - .3, tl(order[nk])) : 0;
+    const a = pos[order[j]], b = pos[order[nk]], lift = order[nk] - order[j] > 1 ? 150 : 50; pr.move(a[0] + (b[0] - a[0]) * h, 860 - Math.sin(h * Math.PI) * lift); });
+  const m = T(g, "sub", pos[4][0], 960, "missed", "font-size:28px"); appear(m, at(11, .2));
+  const h = T(g, "h2", 540, 560, "Miss a day? That's okay."); appear(h, at(11, .05));
+  const ag = T(g, "hand", 540, 1100, "make the choice again", "fill:#9EF0D0"); appear(ag, at(11, .65));
+  [0, 1, 2, 3].forEach(i => sfx(tl(i), "marimba+" + [0, 2, 4, 7][i], .35)); sfx(at(11, .17), "descend", .3);
+  [5, 6, 7, 8, 9].forEach((i, k) => sfx(tl(i), "marimba+" + [7, 9, 12, 14, 16][k], .35)); sfx(at(11, .65), "uipop", .5); }
+
+// ---------- 12-13 try this today: a glowing card you write on ----------
+{ const g = scene(LN[12].s, sceneEnd(13)), card = el("g", { transform: "rotate(-3 540 760)" }, g);
+  el("rect", { x: 150, y: 400, width: 780, height: 720, rx: 30, fill: "#16122A", stroke: "url(#gLilac)", "stroke-width": 4 }, card); appear(card, at(12, .05), .5, 20);
+  const q1 = T(card, "sub", 210, 490, "BY DECEMBER 31, I WANT TO BE", "text-anchor:start;fill:#FFB4A2;letter-spacing:.14em;font-size:26px;font-weight:700"); appear(q1, at(12, .3));
+  const scr = y => { let d = `M 210 ${y}`; for (let x = 216; x <= 800; x += 6) d += ` L ${x} ${(y + 12 * Math.sin(x / 11) * Math.sin(x / 47) + 4 * Math.sin(x / 4)).toFixed(1)}`; return d; };
+  const w1 = el("path", { d: scr(580), fill: "none", stroke: "#FDFFB6", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" }, card); draw(w1, at(12, .55), at(12, .9));
+  const star = ngBlob(card, { cx: 860, cy: 570, r: 30, seed: 2, wob: .35, speed: 2 }, { fill: "url(#gButter)", filter: "url(#glow)" }); appear(star, at(12, .86), .4, 0);
+  const q2 = T(card, "sub", 210, 760, "ONE CHOICE I CAN MAKE TODAY", "text-anchor:start;fill:#9EF0D0;letter-spacing:.14em;font-size:26px;font-weight:700"); appear(q2, at(13, .15));
+  const w2 = el("path", { d: scr(850), fill: "none", stroke: "#FDFFB6", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" }, card); draw(w2, at(13, .4), at(13, .7));
+  const ar = el("path", { d: "M 520 900 C 640 900 780 780 850 615", fill: "none", stroke: "#FFB4A2", "stroke-width": 7, "stroke-linecap": "round", "stroke-dasharray": "3 16" }, card); draw(ar, at(13, .72), at(13, .95));
+  const cl = T(g, "hand", 540, 1050, "a little closer", "fill:#FF8FA3"); appear(cl, at(13, .82));
+  sfx(at(12, .05), "swoosh", .4); sfx(at(12, .3), "glassping", .3); sfx(at(12, .55), "write", .5); sfx(at(12, .86), "twinkle", .45);
+  sfx(at(13, .15), "glassping", .3); sfx(at(13, .4), "write", .5); sfx(at(13, .72), "swoosh", .35); sfx(at(13, .82), "ding", .5); }
+
+// ---------- 14 call to action through the comments ----------
+{ const g = scene(LN[14].s, 999), e = ngEye(g, 540, 520, 200);
+  ups.push(t => { e.open(EO(R(t, at(14, 0), at(14, .1))) * (1 - ngBlink(t, at(14, .4)))); e.look(0, 0, t); });
+  const a = T(g, "sub", 540, 790, "how to break your goal", "font-size:40px"); appear(a, at(14, .05));
+  const b = T(g, "h1", 540, 890, "into choices and steps", "font-size:74px"); appear(b, at(14, .2));
+  const pill = el("g", {}, g); el("rect", { x: 190, y: 990, width: 700, height: 120, rx: 60, fill: "url(#gPeach)" }, pill);
+  T(pill, "h1", 540, 1068, "Type “START” below", "font-size:52px;fill:#1A1326"); appear(pill, at(14, .55), .45);
+  sfx(at(14, .4), "minipop", .4); sfx(at(14, .58), "success", .7); }
+
+// opener sounds
+[0, 1, 2].forEach(i => sfx(i, "tick", 1)); sfx(3.1, "swoosh", .5);
+window.DUR = LN[LN.length - 1].e + 1.6; window.SFX = SFX;
+window.seek = t => ups.forEach(f => f(t));
+seek(0); ready();
+</script></body></html>

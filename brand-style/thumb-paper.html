@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;overflow:hidden;background:#FBF6EE}
+svg{display:block}
+.big{font:800 100px IT;fill:#111128;letter-spacing:-.03em}
+.sub{font:600 40px IT;fill:#5b5b72}
+.hand{font:700 64px CV;fill:#f17501}
+.bp{font:600 26px IT;fill:#8ECAE6;letter-spacing:.1em}
+.mark{font:800 30px IT;fill:#9a96a8;letter-spacing:-.02em}
+</style></head><body>
+<svg id="s"><defs>
+  <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/></pattern>
+</defs><rect id="bg" fill="#FBF6EE"/><g id="st"></g></svg>
+<script src="common.js"></script>
+<script>
+// Thumbnail / cover template for the cream "paper" lesson style. ?c=chart|question|stairs|note  ?fmt=ig|yt
+const Q = new URLSearchParams(location.search), CON = Q.get("c") || "chart", FMT = Q.get("fmt") || "ig";
+const [W, H] = FMT === "yt" ? [1280, 720] : [1080, 1920];
+const svg = document.getElementById("s"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+document.getElementById("bg").setAttribute("width", W); document.getElementById("bg").setAttribute("height", H);
+document.body.style.width = W + "px"; document.body.style.height = H + "px";
+const st = document.getElementById("st"), INK = "#111128", OR = "#f17501", GR = "#22a85a", NAVY = "#0B2545";
+const T = (g, cls, x, y, s, style = "", anchor = "middle") => { const e = el("text", { class: cls, x, y, style: `text-anchor:${anchor};${style}` }, g); e.innerHTML = s; return e; };
+const grp = (x, y, s = 1) => el("g", { transform: `translate(${x},${y}) scale(${s})` }, st);
+const scrib = (g, x1, x2, y, w = 9) => el("path", { d: `M ${x1} ${y} C ${x1 + (x2 - x1) * .3} ${y + 10} ${x1 + (x2 - x1) * .7} ${y - 6} ${x2} ${y + 4}`, fill: "none", stroke: OR, "stroke-width": w, "stroke-linecap": "round" }, g);
+const mark = (x, y, a = "middle") => T(st, "mark", x, y, 'dmyor<tspan fill="#f17501">.</tspan>', "", a);
+
+// ----- art pieces around their own origin -----
+function chart(g) {   // blueprint card 840 x 600
+  el("rect", { x: -420, y: -300, width: 840, height: 600, rx: 28, fill: NAVY }, g); el("rect", { x: -420, y: -300, width: 840, height: 600, rx: 28, fill: "url(#g1)" }, g);
+  T(g, "bp", -370, -240, "GOOGLE SEARCHES FOR “DIET”", "", "start");
+  el("path", { d: "M -370 200 H 370", stroke: "#fff", "stroke-opacity": .35, "stroke-width": 2 }, g);
+  let d = "M -370 160 L -150 160"; d += " L -125 160 L -100 -170 L -75 160 L -55 160"; for (let w = 0; w < 4; w++) { const x = -10 + w * 95; d += ` L ${x} 160 L ${x + 14} 112 L ${x + 30} 160`; } d += " L 370 160";
+  el("path", { d, fill: "none", stroke: "#fff", "stroke-width": 6, "stroke-linejoin": "round" }, g);
+  el("path", { d: "M -150 160 L -125 160 L -100 -170 L -75 160 L -55 160", fill: "none", stroke: OR, "stroke-width": 9, "stroke-linejoin": "round", "stroke-linecap": "round" }, g);
+  T(g, "big", -60, -110, "+82%", "font-size:110px;fill:#fff", "start"); T(g, "bp", -54, -62, "ON JANUARY 1", "", "start"); }
+function cal(g, s = 1) {   // calendar page drawn in orange, 420 x 520
+  el("path", { d: "M -210 -230 H 210 V 290 H -210 Z", fill: "#fff", stroke: OR, "stroke-width": 9, "stroke-linejoin": "round" }, g);
+  el("path", { d: "M -210 -100 H 210", stroke: OR, "stroke-width": 9 }, g);
+  [-120, 120].forEach(x => el("path", { d: `M ${x} -205 v -60`, stroke: INK, "stroke-width": 12, "stroke-linecap": "round" }, g));
+  T(g, "big", 0, -140, "JAN", `font-size:46px;fill:${OR}`); T(g, "big", 0, 200, "1", "font-size:300px"); }
+function stairs(g) {   // 7 blocks, last one green, flag on top; ~780 wide x 560 tall, origin bottom-left
+  for (let i = 0; i < 7; i++) { const x = i * 112, h = 70 + i * 70; el("rect", { x, y: -h, width: 104, height: h, rx: 6, fill: i === 6 ? GR : INK }, g); el("rect", { x, y: -h, width: 104, height: 16, rx: 5, fill: OR }, g); }
+  el("path", { d: "M 724 -500 V -640", stroke: INK, "stroke-width": 7, "stroke-linecap": "round" }, g); el("path", { d: "M 724 -635 L 810 -610 L 724 -585 Z", fill: OR }, g); }
+function note(g) {   // notebook card 760 x 520
+  el("rect", { x: -380, y: -260, width: 760, height: 520, rx: 18, fill: "#fff", stroke: "#e7dccb", "stroke-width": 3 }, g);
+  for (let r = 0; r < 5; r++) el("path", { d: `M -340 ${-150 + r * 90} H 340`, stroke: "#dfe7f3", "stroke-width": 3 }, g);
+  T(g, "sub", -330, -190, "MY 2027 RESOLUTION", `font-size:24px;fill:${OR};letter-spacing:.14em;font-weight:800`, "start");
+  T(g, "hand", -330, -95, "read 24 books", "font-size:70px;fill:#5b5b72", "start");
+  el("path", { d: "M -340 -118 C -150 -128 60 -110 150 -122", fill: "none", stroke: INK, "stroke-width": 6, "stroke-linecap": "round" }, g);
+  T(g, "hand", -330, 40, "...but what do I do today?", "font-size:56px", "start"); }
+
+const L = {
+  chart: { ig() { chart(grp(540, 700)); T(st, "big", 540, 1200, "Why January 1", "font-size:104px"); T(st, "big", 540, 1310, "feels easier", "font-size:104px"); scrib(st, 300, 780, 1345); mark(540, 1620); },
+           yt() { chart(grp(330, 360, .68)); T(st, "big", 690, 300, "Why January 1", "font-size:84px", "start"); T(st, "big", 690, 395, "feels easier", "font-size:84px", "start"); scrib(st, 690, 1160, 425, 8);
+                  T(st, "hand", 694, 520, "it's not tradition", "font-size:58px", "start"); mark(1230, 690, "end"); } },
+  question: { ig() { cal(grp(540, 640, .8)); ["Why is starting", "easier on", `<tspan fill="${OR}">January 1?</tspan>`].forEach((s, i) => T(st, "big", 540, 1080 + i * 122, s, "font-size:116px")); scrib(st, 290, 790, 1365); mark(540, 1620); },
+              yt() { cal(grp(1060, 380, .62)); ["Why is starting", "easier on", `<tspan fill="${OR}">January 1?</tspan>`].forEach((s, i) => T(st, "big", 70, 220 + i * 120, s, "font-size:108px", "start")); scrib(st, 70, 640, 495, 9);
+                     mark(1230, 690, "end"); } },
+  stairs: { ig() { stairs(grp(150, 1030)); T(st, "hand", 330, 500, "a direction, not a wish", "font-size:58px"); T(st, "big", 540, 1220, "Turn your goal", "font-size:100px"); T(st, "big", 540, 1330, `into <tspan fill="${OR}">choices</tspan>`, "font-size:100px"); mark(540, 1620); },
+            yt() { stairs(grp(70, 640, .75)); T(st, "big", 720, 300, "Turn your goal", "font-size:80px", "start"); T(st, "big", 720, 395, `into <tspan fill="${OR}">choices</tspan>`, "font-size:80px", "start");
+                   T(st, "hand", 724, 490, "a direction, not a wish", "font-size:54px", "start"); mark(1230, 690, "end"); } },
+  note: { ig() { note(grp(540, 680)); T(st, "big", 540, 1200, "You're not", "font-size:130px"); T(st, "big", 540, 1330, `<tspan fill="${OR}">lazy.</tspan>`, "font-size:130px"); scrib(st, 420, 680, 1360); mark(540, 1620); },
+          yt() { note(grp(330, 370, .7)); T(st, "big", 690, 320, "You're not", "font-size:116px", "start"); T(st, "big", 690, 440, `<tspan fill="${OR}">lazy.</tspan>`, "font-size:116px", "start"); scrib(st, 690, 960, 470, 9);
+                 T(st, "sub", 694, 550, "your resolution is just a wish", "font-size:36px", "start"); mark(1230, 690, "end"); } },
+};
+L[CON][FMT](); ready();
+</script></body></html>
