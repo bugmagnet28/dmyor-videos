@@ -139,7 +139,8 @@ Rules for both:
 Every reel ships covers in **Instagram 1080x1920** (key content inside the 3:4 grid crop) and **YouTube 1280x720**:
 - Paper: `brand-style/thumb-paper.html?c=chart|question|stairs|note&fmt=ig|yt`
 - Night: `brand-style/thumb.html?c=number|question|poster|eye&fmt=ig|yt`
-Adapt the concept to the reel's own art and hook line (big bold Inter Tight, one word in the accent colour,
+**Cover headline = the reel's main promise, as a how-to** (owner 2026-12-31): e.g. "How to break the loop of failure",
+not just the hook ("Same resolution. Every year." was replaced). Adapt the concept to the reel's own art (big bold Inter Tight, one word in the accent colour,
 one art piece, small grey `dmyor.`). Render with `node brand-style/render_thumb.js` (add the new reel's variant),
 copy to `reels/<slug>/covers/` and give it an `index.html` review page.
 
