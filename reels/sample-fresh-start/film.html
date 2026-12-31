@@ -121,21 +121,35 @@ LN.forEach((l, i) => {
   const weeks = el("path", { d: wd, fill: "none", stroke: "#8ECAE6", "stroke-width": 5, "stroke-linejoin": "round" }, g); draw(weeks, at(1, 0), at(1, .8));
   const wv = T(g, "bpv", 600, 880, "+14%", { style: "font-size:50px" }); appear(wv, at(1, .5)); const wl = T(g, "bp", 605, 920, "EVERY MONDAY"); appear(wl, at(1, .55)); sfx(at(1, .5), "pop", .45); }
 
-// ---------- 7 turn: the line fades by February ----------
+// ---------- 5 turn: motivation drains week by week while visible results stay at zero ----------
 { const g = scene(LN[5].s, sceneEnd(5));
-  const months = ["JAN", "FEB", "MAR"]; months.forEach((m, i) => T(g, "sub", 270 + i * 270, 1180, m));
-  const line = el("path", { d: "M 270 650 V 1120", stroke: OR, "stroke-width": 10, "stroke-linecap": "round" }, g);
-  const fade = el("path", { d: "M 270 1000 C 380 1000 450 1090 560 1110 C 680 1130 760 1120 810 1120", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-dasharray": "4 18" }, g);
-  draw(fade, at(5, .3), at(5, .7)); ups.push(t => line.setAttribute("opacity", 1 - .85 * E(R(t, at(5, .3), at(5, .75)))));
-  const a = T(g, "h1", 540, 520, "The line fades."); appear(a, at(5, .25)); const b = T(g, "hand", 720, 880, "most resolutions: gone"); appear(b, at(5, .7)); sfx(at(5, .3), "whoosh", .35); }
+  const hd = T(g, "h1", 540, 400, "Motivation fades."); appear(hd, at(5, .12)); sfx(at(5, .12), "whoosh", .35);
+  const W = 8, wk = [], t0 = at(5, .3), t1 = at(5, .78);
+  for (let i = 0; i < W; i++) { const x = 160 + i * 108, c = el("g", {}, g);
+    el("rect", { x: x - 44, y: 480, width: 88, height: 60, rx: 12, fill: "none", stroke: "#d8cdbb", "stroke-width": 3 }, c); T(c, "sub", x, 520, "W" + (i + 1), { style: "font-size:26px" }); wk.push(c); }
+  const wl = T(g, "sub", 540, 590, "real goals take months", { style: "font-size:30px" }); appear(wl, at(5, .32));
+  const bar = (y, label, color) => { T(g, "sub", 130, y, label, { "text-anchor": "start", fill: color, style: "letter-spacing:.14em;font-size:26px;font-weight:700" });
+    el("rect", { x: 130, y: y + 24, width: 820, height: 56, rx: 28, fill: "#efe6d8" }, g); return el("rect", { x: 130, y: y + 24, width: 820, height: 56, rx: 28, fill: color }, g); };
+  const mot = bar(690, "MOTIVATION", OR), res = bar(850, "RESULTS YOU CAN SEE", INK);
+  const rv = T(g, "hand", 790, 1010, "still nothing", { style: "font-size:50px", fill: SUB }); appear(rv, at(5, .62));
+  ups.push(t => { const k = E(R(t, t0, t1)), wi = Math.floor(k * W);
+    mot.setAttribute("width", Math.max(56, 820 * (1 - .9 * k))); res.setAttribute("width", 56 * Math.min(1, R(t, t0, t0 + .3)));
+    res.setAttribute("opacity", .35);
+    wk.forEach((c, i) => { c.querySelector("rect").setAttribute("fill", i < wi ? "#efe6d8" : "none"); c.setAttribute("opacity", t < t0 - .2 ? .4 : 1); }); });
+  [0, 2, 4, 6].forEach(i => sfx(t0 + (t1 - t0) * (i / W), "tap", .3));
+  const fb = T(g, "h2", 540, 1120, "February: most resolutions gone", { style: "fill:#f17501" }); appear(fb, at(5, .82)); sfx(at(5, .82), "pop", .4); }
 
-// ---------- 8 wish: a resolution is a thought cloud with no "today" in it ----------
+// ---------- 6 wish: no proof of progress, and a wish has no "today" in it ----------
 { const g = scene(LN[6].s, sceneEnd(6));
   const cloud = el("path", { d: "M 300 760 C 230 760 220 660 300 650 C 300 560 420 540 460 600 C 500 520 640 530 660 600 C 740 560 840 620 800 690 C 880 720 850 820 770 810 C 740 870 620 870 590 820 C 540 870 400 870 380 810 C 330 830 290 800 300 760 Z", fill: "#fff", stroke: SUB, "stroke-width": 5, "stroke-linejoin": "round" }, g);
-  draw(cloud, at(6, .2), at(6, .5)); [[330, 930, 22], [290, 1000, 14]].forEach(([x, y, r]) => { const c = el("circle", { cx: x, cy: y, r, fill: "#fff", stroke: SUB, "stroke-width": 5 }, g); appear(c, at(6, .45), .3, 0); });
-  const w = T(g, "hand", 545, 730, "read 24 books", { fill: SUB, style: "font-size:68px" }); appear(w, at(6, .4));
-  const lab = T(g, "sub", 540, 470, "A RESOLUTION IS A WISH", { style: "letter-spacing:.16em;font-size:30px;font-weight:700", fill: OR }); appear(lab, at(6, .3));
-  const q = T(g, "h2", 640, 1110, "but what do I do today?"); appear(q, at(6, .7)); sfx(at(6, .2), "draw", .4); sfx(at(6, .7), "pop", .4); }
+  draw(cloud, at(6, .02), at(6, .2)); [[330, 930, 22], [290, 1000, 14]].forEach(([x, y, r]) => { const c = el("circle", { cx: x, cy: y, r, fill: "#fff", stroke: SUB, "stroke-width": 5 }, g); appear(c, at(6, .15), .3, 0); });
+  const w = T(g, "hand", 545, 730, "read 24 books", { fill: SUB, style: "font-size:68px" }); appear(w, at(6, .12));
+  const lazy = T(g, "h2", 640, 1110, "not lazy"); appear(lazy, at(6, .12));
+  const pf = T(g, "h2", 640, 1110, "no proof you're getting closer"); appear(pf, at(6, .3));
+  const lab = T(g, "sub", 540, 470, "A RESOLUTION IS A WISH", { style: "letter-spacing:.16em;font-size:30px;font-weight:700", fill: OR }); appear(lab, at(6, .6));
+  const q = T(g, "h2", 640, 1110, "but what do I do today?"); appear(q, at(6, .78));
+  ups.push(t => { lazy.style.display = t < at(6, .3) ? "" : "none"; pf.style.display = t >= at(6, .3) && t < at(6, .78) ? "" : "none"; });
+  sfx(at(6, .02), "draw", .4); sfx(at(6, .3), "toggle", .35); sfx(at(6, .78), "pop", .4); }
 
 // ---------- 9 choices: wish -> choices ----------
 { const g = scene(LN[7].s, sceneEnd(7));

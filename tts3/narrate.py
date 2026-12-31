@@ -1,7 +1,9 @@
 """Dmyor narrator: Chatterbox Turbo in the locked brand voice.
 
   tts3/.venv/bin/python tts3/narrate.py reels/<slug>/script.json
-script.json: {"lines": [[beat, spoken_text, caption_text, pause_after_s], ...]}
+script.json: {"lines": [[beat, spoken_text, caption_text, pause_after_s, (optional) temperature], ...]}
+Expression: "!" lifts a line, "..." adds a beat, "?" rises; temperature 1.0 = livelier (default 0.8).
+Turbo also accepts tags like [sigh] [laugh] [gasp] inside the text.
 Writes reels/<slug>/vo/NN.wav, reels/<slug>/narration.wav and reels/<slug>/timing.json
 (start/end seconds of each line inside narration.wav).
 """
@@ -23,12 +25,13 @@ def trim(a, thr=0.012):
     return a[max(0, idx[0] - int(.03 * sr)): idx[-1] + int(.06 * sr)] if len(idx) else a
 
 out, timing, t = [], [], 0.0
-for i, (beat, spoken, caption, pause) in enumerate(lines):
+for i, (beat, spoken, caption, pause, *opt) in enumerate(lines):
+    temp = opt[0] if opt else 0.8
     f = d / "vo" / f"{i:02d}.wav"
     if ONLY is not None and i not in ONLY and f.exists():
         a = sf.read(f, dtype="float32")[0]
     else:
-        a = trim(np.concatenate([np.array(r.audio, dtype=np.float32).reshape(-1) for r in m.generate(text=spoken, ref_audio=str(REF), temperature=0.8)]))
+        a = trim(np.concatenate([np.array(r.audio, dtype=np.float32).reshape(-1) for r in m.generate(text=spoken, ref_audio=str(REF), temperature=temp)]))
         sf.write(f, a, sr)
     dur = len(a) / sr; timing.append({"i": i, "beat": beat, "caption": caption, "start": round(t, 3), "end": round(t + dur, 3)})
     out += [a, np.zeros(int(sr * pause), np.float32)]; t += dur + pause

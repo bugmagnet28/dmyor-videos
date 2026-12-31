@@ -4,9 +4,10 @@
  "lines": [
   [
    "proof",
-   "Researchers at Wharton found that Google searches for the word diet jump about eighty percent on January first.",
+   "Researchers at Wharton found that Google searches for the word diet jump about eighty percent... on January first!",
    "Researchers at Wharton found Google searches for diet jump about 80% on January 1.",
-   0.3
+   0.3,
+   1.0
   ],
   [
    "proof",
@@ -34,14 +35,15 @@
   ],
   [
    "turn",
-   "But here's the catch. The line fades. By February, most resolutions are gone.",
-   "But here's the catch. The line fades. By February, most resolutions are gone.",
-   0.5
+   "But here's the catch... the motivation fades. Real goals take months, and for weeks you don't see any results. And by February? Most resolutions are gone.",
+   "But here's the catch. Motivation fades. Real goals take months, and for weeks you see no results. By February, most resolutions are gone.",
+   0.5,
+   0.9
   ],
   [
    "wish",
-   "And it's not because people are lazy. A resolution is just a wish. It doesn't tell you what to do on an ordinary day.",
-   "It's not because people are lazy. A resolution is just a wish. It doesn't tell you what to do on an ordinary day.",
+   "And it's not because people are lazy. It's because nothing shows them they're getting closer. A resolution is just a wish. It doesn't tell you what to do today.",
+   "It's not because people are lazy. Nothing shows them they're getting closer. A resolution is just a wish. It doesn't tell you what to do today.",
    0.45
   ],
   [
@@ -64,15 +66,17 @@
   ],
   [
    "steps",
+   "Make that choice enough times, and the dream stops being a wish. It becomes the direction you're walking in!",
    "Make that choice enough times, and the dream stops being a wish. It becomes the direction you're walking in.",
-   "Make that choice enough times, and the dream stops being a wish. It becomes the direction you're walking in.",
-   0.45
+   0.45,
+   1.0
   ],
   [
    "again",
-   "And if you miss a day, that's okay. A fresh start isn't only on January first. You can make the choice again, any time.",
+   "And if you miss a day? That's okay! A fresh start isn't only on January first. You can make the choice again, any time!",
    "Miss a day? That's okay. A fresh start isn't only on January 1. You can make the choice again, any time.",
-   0.45
+   0.45,
+   0.9
   ],
   [
    "try",
