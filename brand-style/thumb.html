@@ -23,7 +23,7 @@ svg{display:block}
 </defs><rect id="bg" fill="#0D0A14"/><g id="st"></g></svg>
 <script src="common.js"></script>
 <script>
-// Thumbnail / cover template. ?c=number|question|poster|eye  ?fmt=ig (1080x1920, key content inside the 3:4 grid crop) | yt (1280x720)
+// Thumbnail / cover template. ?c=number|question|poster|eye|forever|dreams  ?fmt=ig (1080x1920, key content inside the 3:4 grid crop) | yt (1280x720)
 const Q = new URLSearchParams(location.search), CON = Q.get("c") || "number", FMT = Q.get("fmt") || "ig";
 const [W, H] = FMT === "yt" ? [1280, 720] : [1080, 1920];
 const svg = document.getElementById("s"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -53,6 +53,13 @@ function eye(g, w) { const h = w * .62, al = `M ${-w} 0 C ${-w * .5} ${-h} ${w *
   el("circle", { cx: w * .1, r: w * .3, fill: "none", stroke: "#FDFFB6", "stroke-opacity": .5, "stroke-width": w * .013, "stroke-dasharray": `${w * .01} ${w * .04}` }, ir);
   el("circle", { cx: w * .1, r: w * .15, fill: "#07050D" }, ir); el("circle", { cx: w * .02, cy: -w * .1, r: w * .05, fill: "#fff" }, ir);
   el("path", { d: al, fill: "none", stroke: "url(#gLilac)", "stroke-width": w * .023 }, g); }
+function sky(g, w, hgt, n = 160) { let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) el("circle", { cx: rnd() * w, cy: rnd() * hgt, r: .8 + rnd() * 2.4, fill: rnd() < .25 ? PAL[Math.floor(rnd() * 6)] : "#F4F0FF", opacity: .35 + rnd() * .65 }, g); }
+function star(g, r) { el("circle", { r: r * 4, fill: "url(#halo)" }, g); el("circle", { r, fill: "url(#gButter)", filter: "url(#glow)" }, g); }
+function figure(g, s, fill = "url(#gLilac)") { const i = el("g", { transform: `scale(${s})` }, g); el("path", { d: "M -64 0 C -74 -80 -56 -152 0 -152 C 56 -152 74 -80 64 0 Z", fill }, i); el("circle", { cx: 0, cy: -198, r: 36, fill: "#C8B6FF" }, i); }
+function dreamCloud(g) { el("path", { d: "M -200 40 C -260 40 -270 -60 -200 -70 C -200 -160 -80 -180 -40 -120 C 0 -200 140 -190 160 -120 C 240 -160 320 -80 280 -10 C 340 30 300 130 220 110 C 190 170 60 170 40 120 C -10 170 -150 170 -170 110 C -220 130 -250 80 -200 40 Z", fill: "#1E1830", stroke: "url(#gLilac)", "stroke-width": 6 }, g);
+  [["run a marathon", -40, "#FFB4A2"], ["open my own studio", 25, "#9EF0D0"], ["see Japan", 90, "#FDFFB6"]].forEach(([s, y, c], i) => T(g, "hand", 40, y, s, `font-size:52px;fill:${c};opacity:${1 - i * .28}`));
+  let sd = 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 40; i++) el("circle", { cx: -260 + rnd() * 600, cy: -330 + rnd() * 200, r: 3 + rnd() * 6, fill: PAL[i % 6], opacity: .3 + rnd() * .6 }, g); }
 const mark = (x, y, a = "middle") => T(st, "mark", x, y, 'dmyor<tspan fill="#f17501">.</tspan>', "", a);
 
 // ----- layouts -----
@@ -72,6 +79,15 @@ const L = {
                 T(st, "sub", 540, 1380, "so why does motivation fade?"); mark(540, 1620); },
          yt() { eye(grp(330, 370), 250); T(st, "big", 660, 320, "You're not", "font-size:118px", "start"); T(st, "big", 660, 440, '<tspan fill="url(#gPeach)">lazy.</tspan>', "font-size:118px", "start");
                 T(st, "sub", 664, 520, "so why does motivation fade?", "font-size:38px", "start"); mark(1230, 690, "end"); } },
+  forever: { ig() { sky(grp(0, 180), 1080, 1000); star(grp(540, 560), 34); T(st, "sub", 540, 640, "run my first marathon · 2027", "font-size:28px;fill:#FFB4A2"); figure(grp(540, 1060), .8);
+                    T(st, "big", 540, 1250, "Write it where", "font-size:104px"); T(st, "big", 540, 1360, '<tspan fill="url(#gPeach)">it stays forever.</tspan>', "font-size:104px"); T(st, "sub", 540, 1440, "free at dmyor.com"); mark(540, 1620); },
+             yt() { sky(grp(0, 0), 560, 720, 110); star(grp(280, 280), 30); T(st, "sub", 280, 355, "run my first marathon · 2027", "font-size:22px;fill:#FFB4A2"); figure(grp(280, 640), .7);
+                    T(st, "big", 600, 300, "Write it where", "font-size:92px", "start"); T(st, "big", 600, 405, '<tspan fill="url(#gPeach)">it stays forever.</tspan>', "font-size:92px", "start");
+                    T(st, "sub", 604, 490, "free at dmyor.com", "font-size:38px", "start"); mark(1230, 690, "end"); } },
+  dreams: { ig() { dreamCloud(grp(540, 640, 1)); figure(grp(540, 1080), .9); T(st, "big", 540, 1260, "Most dreams just", "font-size:104px"); T(st, "big", 540, 1370, '<tspan fill="url(#gPeach)">disappear.</tspan>', "font-size:120px");
+                   T(st, "sub", 540, 1450, "unless you write them where they stay"); mark(540, 1620); },
+            yt() { dreamCloud(grp(300, 300, .75)); figure(grp(300, 660), .6); T(st, "big", 600, 310, "Most dreams just", "font-size:80px", "start"); T(st, "big", 600, 425, '<tspan fill="url(#gPeach)">disappear.</tspan>', "font-size:108px", "start");
+                   T(st, "sub", 604, 505, "write yours where it stays", "font-size:38px", "start"); mark(1230, 690, "end"); } },
 };
 L[CON][FMT](); ready();
 </script></body></html>

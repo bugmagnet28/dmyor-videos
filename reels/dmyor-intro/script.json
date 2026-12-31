@@ -1,0 +1,64 @@
+{
+ "title": "Introducing Dmyor",
+ "style": "night",
+ "source": "owner brief 2026-12-31 (brand intro, exception to the no-pitch rule)",
+ "lines": [
+  [
+   "hook",
+   "Most dreams don't fail. They just quietly disappear, because they only ever lived in someone's head.",
+   "Most dreams don't fail. They quietly disappear, because they only ever lived in someone's head.",
+   0.6,
+   0.9
+  ],
+  [
+   "write",
+   "So take yours out. Write what you want to make real this year on Deem, yor. It's completely free.",
+   "So take yours out. Write what you want to make real this year on dmyor. It's completely free.",
+   0.5
+  ],
+  [
+   "break",
+   "Break it down into milestones, actions, and the small choices you can make every day.",
+   "Break it down into milestones, actions, and the small choices you can make every day.",
+   0.35
+  ],
+  [
+   "track",
+   "Track what you do, and log the outcome of every step.",
+   "Track what you do, and log the outcome of every step.",
+   0.35
+  ],
+  [
+   "ai",
+   "AI helps you organize it, and find the most logical next choice.",
+   "AI helps you organize it, and find the most logical next choice.",
+   0.3
+  ],
+  [
+   "action",
+   "But the action? That part is yours.",
+   "But the action? That part is yours.",
+   0.6,
+   0.9
+  ],
+  [
+   "public",
+   "Your vision is posted publicly, so it lives in this world forever. So the future knows what you once wanted to do.",
+   "Your vision is posted publicly, so it lives in this world forever. So the future knows what you once wanted to do.",
+   0.5
+  ],
+  [
+   "promise",
+   "Whether you make it real depends on you. But we can promise one thing. It will stay.",
+   "Whether you make it real depends on you. But we can promise one thing. It will stay.",
+   1.0,
+   0.9
+  ],
+  [
+   "end",
+   "Deem, yor. Materialize your thoughts. Write yours for free, at deem, yor dot com.",
+   "dmyor. Materialize your thoughts. Write yours for free at dmyor.com",
+   0.8
+  ]
+ ]
+}
