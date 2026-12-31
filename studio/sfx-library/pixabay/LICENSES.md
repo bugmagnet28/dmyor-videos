@@ -16,3 +16,18 @@ Downloaded 2026-12-31 from cdn.pixabay.com.
 - softwhoosh.mp3: "Soft Whoosh Transition Sound Effect" by dikzma
 - chime.mp3: "Gentle Reminder Chime" by Chisper
 - softnotif.mp3: "Soft Notification" by Universfield
+- marimba.mp3: "Marimba note struck" https://cdn.pixabay.com/audio/2022/03/15/audio_88c9408bbd.mp3 (Pixabay Content License)
+- uipop.mp3: "UI Pop sound" https://cdn.pixabay.com/audio/2025/03/20/audio_99fc376452.mp3 (Pixabay Content License)
+- minipop.mp3: "Clean Minimal Pop" https://cdn.pixabay.com/audio/2026/01/16/audio_01a85379c2.mp3 (Pixabay Content License)
+- bubble.mp3: "Bubble Pop 06" https://cdn.pixabay.com/audio/2025/05/29/audio_145c0e7b22.mp3 (Pixabay Content License)
+- ding.mp3: "Minimal Ding SFX" https://cdn.pixabay.com/audio/2025/08/02/audio_46b388212a.mp3 (Pixabay Content License)
+- success.mp3: "UI Success Chime" https://cdn.pixabay.com/audio/2026/04/09/audio_aea4fb169a.mp3 (Pixabay Content License)
+- swoosh.mp3: "Swoosh 015" https://cdn.pixabay.com/audio/2025/08/02/audio_6f4893deae.mp3 (Pixabay Content License)
+- windriser.mp3: "Wind Whoosh Riser" https://cdn.pixabay.com/audio/2025/12/15/audio_4580fe24ac.mp3 (Pixabay Content License)
+- twinkle.mp3: "Magic Sparkle Shimmer Sound Effect" https://cdn.pixabay.com/audio/2026/12/18/audio_edd6b0f211.mp3 (Pixabay Content License)
+- descend.mp3: "Descending Tones" https://cdn.pixabay.com/audio/2023/09/26/audio_01ff0e2e7b.mp3 (Pixabay Content License)
+- glassping.mp3: "UI Soft Glass Ping" https://cdn.pixabay.com/audio/2026/04/29/audio_850a8bea9b.mp3 (Pixabay Content License)
+- softclick.mp3: "Soft UI Click" https://cdn.pixabay.com/audio/2023/04/23/audio_fe24ce0581.mp3 (Pixabay Content License)
+- bookpage.mp3: "Flipping Book Page" https://cdn.pixabay.com/audio/2026/03/10/audio_eb81be454b.mp3 (Pixabay Content License)
+- softimpact.mp3: "Electronic Impact (Soft)" https://cdn.pixabay.com/audio/2021/10/28/audio_c2fd542e55.mp3 (Pixabay Content License)
+- checkmark.mp3: "pencil_check_mark_2" https://cdn.pixabay.com/audio/2022/03/24/audio_0aefc7456d.mp3 (Pixabay Content License)

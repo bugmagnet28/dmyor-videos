@@ -55,7 +55,7 @@ const tg = document.getElementById("ticks");
 const ticks = [...Array(60)].map((_, i) => { const a = i / 60 * 2 * Math.PI, long = i % 5 === 0; const [x1, y1] = polar(a, long ? 268 : 278), [x2, y2] = polar(a, 306);
   return el("line", { x1, y1, x2, y2, stroke: "#2a2d33", "stroke-width": long ? 7 : 5, "stroke-linecap": "round" }, tg); });
 const onums = [3, 2, 1].map(n => { const e = el("text", { x: CX, y: CY + 6, class: "num" }, document.getElementById("onums")); e.textContent = n; return e; });
-[0, 1, 2].forEach(i => sfx(i, "tick", 1)); sfx(3.0, "tone", .7);
+[0, 1, 2].forEach(i => sfx(i, "tick", 1)); sfx(3.1, "swoosh", .5);
 ups.push(t => {
   const n = Math.min(60, Math.floor(t * 20) + 1);
   ticks.forEach((e, i) => e.setAttribute("stroke", i < n - 1 ? "#F2F2F0" : i === n - 1 ? OR : "#2a2d33"));
@@ -89,19 +89,19 @@ LN.forEach((l, i) => {
   const arr = el("path", { d: "M 430 800 C 500 740 580 740 650 800", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(arr, at(4, .35), at(4, .6));
   const head = el("path", { d: "M 625 772 L 652 802 L 615 812", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); draw(head, at(4, .58), at(4, .66));
   const b = T(g, "h2", 800, 820, "the new you"); appear(b, at(4, .6));
-  const u = el("path", { d: "M 680 850 H 920", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(u, at(4, .75), at(4, .9)); sfx(at(4, .6), "swipe", .4); }
+  const u = el("path", { d: "M 680 850 H 920", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(u, at(4, .75), at(4, .9)); }
 
 // ---------- 2-3 idea: the fresh start effect, a line between old you and new you ----------
 { const g = scene(LN[2].s, sceneEnd(3));
   const why = T(g, "hand", 540, 470, "so why?", { style: "font-size:72px" }); appear(why, at(2, .02)); ups.push(t => why.setAttribute("opacity", Math.min(+why.getAttribute("opacity"), 1 - R(t, at(2, .3), at(2, .38)))));
   const k = T(g, "sub", 540, 470, "PSYCHOLOGISTS CALL IT", { style: "letter-spacing:.16em;font-size:28px" }); appear(k, at(2, .38));
   const h = T(g, "h1", 540, 570, "The fresh start effect"); appear(h, at(2, .62), .5);
-  const ul = el("path", { d: "M 200 605 H 880", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(ul, at(2, .82), at(2, .99)); sfx(at(2, .62), "pop", .5);
-  const line = el("path", { d: "M 540 700 V 1240", stroke: OR, "stroke-width": 10, "stroke-linecap": "round" }, g); draw(line, at(3, .55), at(3, .75)); sfx(at(3, .55), "draw", .5);
+  const ul = el("path", { d: "M 200 605 H 880", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(ul, at(2, .82), at(2, .99));
+  const line = el("path", { d: "M 540 700 V 1240", stroke: OR, "stroke-width": 10, "stroke-linecap": "round" }, g); draw(line, at(3, .55), at(3, .75));
   const o = T(g, "h2", 300, 1000, "old you", { fill: SUB, opacity: .6 }); appear(o, at(3, .7));
   const n = T(g, "h2", 780, 1000, "new you"); appear(n, at(3, .82));
   [["new year", .05, 250], ["new month", .18, 540], ["a Monday", .32, 830]].forEach(([s, f, x]) => {
-    const c = el("g", {}, g); el("rect", { x: x - 125, y: 690, width: 250, height: 66, rx: 33, fill: INK }, c); T(c, "chip", x, 735, s); appear(c, at(3, f), .35, 12); sfx(at(3, f), "tap", .45);
+    const c = el("g", {}, g); el("rect", { x: x - 125, y: 690, width: 250, height: 66, rx: 33, fill: INK }, c); T(c, "chip", x, 735, s); appear(c, at(3, f), .35, 12);
     ups.push(t => c.style.display = t > at(3, .5) ? "none" : ""); }); }
 
 // ---------- 0-1 proof (opens the reel): blueprint chart of searches for "diet" ----------
@@ -114,15 +114,15 @@ LN.forEach((l, i) => {
   let d = "M 130 1000"; for (let w = 0; w < 7; w++) { const x = 160 + w * 110; d += ` L ${x} 1000 L ${x + 12} 960 L ${x + 30} 1000`; } d += " L 950 1000";
   const pre = el("path", { d: "M 130 1000 H 380", fill: "none", stroke: "#fff", "stroke-width": 5, "stroke-linejoin": "round" }, g);
   const spike = el("path", { d: "M 380 1000 L 410 1000 L 430 560 L 455 1000 L 470 1000", fill: "none", stroke: OR, "stroke-width": 7, "stroke-linejoin": "round", "stroke-linecap": "round" }, g);
-  draw(pre, at(0, .2), at(0, .45)); draw(spike, at(0, .5), at(0, .75)); sfx(at(0, .55), "riser", .5);
+  draw(pre, at(0, .2), at(0, .45)); draw(spike, at(0, .5), at(0, .75));
   const v = T(g, "bpv", 470, 600, "+82%"); appear(v, at(0, .75)); const vl = T(g, "bp", 475, 645, "ON JANUARY 1"); appear(vl, at(0, .8));
   let wd = "M 470 1000"; for (let w = 0; w < 4; w++) { const x = 520 + w * 105; wd += ` L ${x} 1000 L ${x + 14} 950 L ${x + 32} 1000`; } wd += " L 950 1000";
   const weeks = el("path", { d: wd, fill: "none", stroke: "#8ECAE6", "stroke-width": 5, "stroke-linejoin": "round" }, g); draw(weeks, at(1, 0), at(1, .8));
-  const wv = T(g, "bpv", 600, 880, "+14%", { style: "font-size:50px" }); appear(wv, at(1, .5)); const wl = T(g, "bp", 605, 920, "EVERY MONDAY"); appear(wl, at(1, .55)); sfx(at(1, .5), "pop", .45); }
+  const wv = T(g, "bpv", 600, 880, "+14%", { style: "font-size:50px" }); appear(wv, at(1, .5)); const wl = T(g, "bp", 605, 920, "EVERY MONDAY"); appear(wl, at(1, .55)); }
 
 // ---------- 5 turn: motivation drains week by week while visible results stay at zero ----------
 { const g = scene(LN[5].s, sceneEnd(5));
-  const hd = T(g, "h1", 540, 400, "Motivation fades."); appear(hd, at(5, .12)); sfx(at(5, .12), "whoosh", .35);
+  const hd = T(g, "h1", 540, 400, "Motivation fades."); appear(hd, at(5, .12));
   const W = 8, wk = [], t0 = at(5, .3), t1 = at(5, .78);
   for (let i = 0; i < W; i++) { const x = 160 + i * 108, c = el("g", {}, g);
     el("rect", { x: x - 44, y: 480, width: 88, height: 60, rx: 12, fill: "none", stroke: "#d8cdbb", "stroke-width": 3 }, c); T(c, "sub", x, 520, "W" + (i + 1), { style: "font-size:26px" }); wk.push(c); }
@@ -135,8 +135,8 @@ LN.forEach((l, i) => {
     mot.setAttribute("width", Math.max(56, 820 * (1 - .9 * k))); res.setAttribute("width", 56 * Math.min(1, R(t, t0, t0 + .3)));
     res.setAttribute("opacity", .35);
     wk.forEach((c, i) => { c.querySelector("rect").setAttribute("fill", i < wi ? "#efe6d8" : "none"); c.setAttribute("opacity", t < t0 - .2 ? .4 : 1); }); });
-  [0, 2, 4, 6].forEach(i => sfx(t0 + (t1 - t0) * (i / W), "tap", .3));
-  const fb = T(g, "h2", 540, 1120, "February: most resolutions gone", { style: "fill:#f17501" }); appear(fb, at(5, .82)); sfx(at(5, .82), "pop", .4); }
+  
+  const fb = T(g, "h2", 540, 1120, "February: most resolutions gone", { style: "fill:#f17501" }); appear(fb, at(5, .82)); }
 
 // ---------- 6 wish: no proof of progress, and a wish has no "today" in it ----------
 { const g = scene(LN[6].s, sceneEnd(6));
@@ -147,28 +147,27 @@ LN.forEach((l, i) => {
   const pf = T(g, "h2", 640, 1110, "no proof you're getting closer"); appear(pf, at(6, .3));
   const lab = T(g, "sub", 540, 470, "A RESOLUTION IS A WISH", { style: "letter-spacing:.16em;font-size:30px;font-weight:700", fill: OR }); appear(lab, at(6, .6));
   const q = T(g, "h2", 640, 1110, "but what do I do today?"); appear(q, at(6, .78));
-  ups.push(t => { lazy.style.display = t < at(6, .3) ? "" : "none"; pf.style.display = t >= at(6, .3) && t < at(6, .78) ? "" : "none"; });
-  sfx(at(6, .02), "draw", .4); sfx(at(6, .3), "toggle", .35); sfx(at(6, .78), "pop", .4); }
+  ups.push(t => { lazy.style.display = t < at(6, .3) ? "" : "none"; pf.style.display = t >= at(6, .3) && t < at(6, .78) ? "" : "none"; }); }
 
 // ---------- 9 choices: wish -> choices ----------
 { const g = scene(LN[7].s, sceneEnd(7));
   const w = T(g, "h2", 540, 560, "a wish", { fill: SUB }); appear(w, at(7, .15));
   const ar = el("path", { d: "M 540 610 V 760", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(ar, at(7, .45), at(7, .6));
   const hd = el("path", { d: "M 515 735 L 540 765 L 565 735", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); draw(hd, at(7, .58), at(7, .65));
-  const c = T(g, "h1", 540, 880, "choices", { style: "font-size:120px" }); appear(c, at(7, .7), .5); sfx(at(7, .7), "pop", .5);
+  const c = T(g, "h1", 540, 880, "choices", { style: "font-size:120px" }); appear(c, at(7, .7), .5);
   const u = el("path", { d: "M 330 915 C 450 945 630 945 750 915", fill: "none", stroke: OR, "stroke-width": 9, "stroke-linecap": "round" }, g); draw(u, at(7, .8), at(7, .98)); }
 
 // ---------- 10-11 example: the dream at the top, tonight's fork at the bottom ----------
 { const g = scene(LN[8].s, sceneEnd(9));
   const flag = el("g", {}, g); el("path", { d: "M 540 460 V 290", stroke: INK, "stroke-width": 7, "stroke-linecap": "round" }, flag);
-  el("path", { d: "M 540 295 L 650 325 L 540 355 Z", fill: OR }, flag); T(flag, "h2", 540, 530, "the dream: 24 books"); appear(flag, at(8, .5), .5); sfx(at(8, .5), "pop", .45);
+  el("path", { d: "M 540 295 L 650 325 L 540 355 Z", fill: OR }, flag); T(flag, "h2", 540, 530, "the dream: 24 books"); appear(flag, at(8, .5), .5);
   const trunk = el("path", { d: "M 540 1170 V 1000", stroke: OR, "stroke-width": 9, "stroke-linecap": "round" }, g); draw(trunk, at(9, .05), at(9, .3));
   const left = el("path", { d: "M 540 1000 C 540 900 300 920 300 820", fill: "none", stroke: "#b9b2a6", "stroke-width": 8, "stroke-linecap": "round", "stroke-dasharray": "2 18" }, g); draw(left, at(9, .55), at(9, .7));
   const right = el("path", { d: "M 540 1000 C 540 900 780 920 780 820", fill: "none", stroke: OR, "stroke-width": 9, "stroke-linecap": "round" }, g); draw(right, at(9, .78), at(9, .9));
   const up = el("path", { d: "M 780 660 C 780 590 640 600 560 560", fill: "none", stroke: OR, "stroke-width": 9, "stroke-linecap": "round" }, g); draw(up, at(9, .9), at(9, 1));
   const ph = el("g", {}, g); el("rect", { x: 255, y: 660, width: 90, height: 150, rx: 16, fill: "none", stroke: SUB, "stroke-width": 6 }, ph); T(ph, "sub", 290, 1030, "scroll a little longer", { style: "font-size:30px" }); appear(ph, at(9, .6));
   const bk = el("g", {}, g); el("path", { d: "M 700 810 Q 740 790 780 810 Q 820 790 860 810 V 720 Q 820 700 780 720 Q 740 700 700 720 Z M 780 720 V 810", fill: "#fff", stroke: OR, "stroke-width": 6, "stroke-linejoin": "round" }, bk);
-  T(bk, "h2", 800, 1030, "read a few pages", { style: "font-size:34px" }); appear(bk, at(9, .8)); sfx(at(9, .6), "tap", .4); sfx(at(9, .8), "swipe", .45);
+  T(bk, "h2", 800, 1030, "read a few pages", { style: "font-size:34px" }); appear(bk, at(9, .8));
   const tn = T(g, "hand", 540, 1235, "tonight", { style: "font-size:56px" }); appear(tn, at(9, .2)); }
 
 // ---------- 12 steps: the same choice, again and again, becomes a staircase to the dream ----------
@@ -176,7 +175,7 @@ LN.forEach((l, i) => {
   const N = 7, bw = 112;
   for (let i = 0; i < N; i++) { const x = 130 + i * bw, h = 70 + i * 70, y = 1200 - h, c = el("g", {}, g);
     el("rect", { x, y, width: bw - 8, height: h, rx: 6, fill: i === N - 1 ? GR : INK }, c); el("rect", { x, y, width: bw - 8, height: 16, rx: 5, fill: OR }, c);
-    const t0 = at(10, .05 + i * .07); ups.push(t => { const k = EO(R(t, t0, t0 + .35)); c.setAttribute("transform", `translate(0,${-(1 - k) * 500})`); c.setAttribute("opacity", C(k * 4)); }); sfx(t0 + .3, "stamp", .35); }
+    const t0 = at(10, .05 + i * .07); ups.push(t => { const k = EO(R(t, t0, t0 + .35)); c.setAttribute("transform", `translate(0,${-(1 - k) * 500})`); c.setAttribute("opacity", C(k * 4)); }); }
   const fl = el("g", {}, g); el("path", { d: "M 860 770 V 610", stroke: INK, "stroke-width": 7, "stroke-linecap": "round" }, fl); el("path", { d: "M 860 615 L 950 640 L 860 665 Z", fill: OR }, fl); appear(fl, at(10, .6));
   const dir = T(g, "hand", 420, 560, "a direction, not a wish"); appear(dir, at(10, .75)); }
 
@@ -187,26 +186,58 @@ LN.forEach((l, i) => {
     const t0 = miss ? at(11, .15) : i < 4 ? at(11, .02 + i * .03) : at(11, .55 + (i - 5) * .05); ups.push(t => c.setAttribute("opacity", E(R(t, t0, t0 + .2)))); }
   const m = T(g, "sub", 496, 890, "missed", { style: "font-size:28px" }); appear(m, at(11, .2));
   const arc = el("path", { d: "M 496 760 C 510 690 570 690 580 760", fill: "none", stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, g); draw(arc, at(11, .45), at(11, .6));
-  const again = T(g, "hand", 540, 1050, "make the choice again"); appear(again, at(11, .65)); sfx(at(11, .15), "toggle", .45); sfx(at(11, .65), "pop", .45); }
+  const again = T(g, "hand", 540, 1050, "make the choice again"); appear(again, at(11, .65)); }
 
 // ---------- 14-15 try this today: where you want to be, and one choice today ----------
 { const g = scene(LN[12].s, sceneEnd(13));
   const pad = el("g", {}, g); el("rect", { x: 110, y: 330, width: 860, height: 820, rx: 18, fill: "#fff", stroke: "#e7dccb", "stroke-width": 3 }, pad);
   for (let r = 0; r < 8; r++) el("path", { d: `M 150 ${450 + r * 90} H 930`, stroke: "#dfe7f3", "stroke-width": 3 }, pad); appear(pad, at(12, .05));
   const q1 = T(g, "sub", 160, 425, "BY DECEMBER 31, I WANT TO BE", { "text-anchor": "start", fill: OR, style: "letter-spacing:.14em;font-size:26px;font-weight:700" }); appear(q1, at(12, .3));
-  const l1 = el("path", { d: "M 160 525 C 400 520 650 528 900 522", fill: "none", stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }, g); draw(l1, at(12, .55), at(12, .9)); sfx(at(12, .55), "draw", .8);
+  const l1 = el("path", { d: "M 160 525 C 400 520 650 528 900 522", fill: "none", stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }, g); draw(l1, at(12, .55), at(12, .9));
   const fl = el("g", {}, g); el("path", { d: "M 860 505 V 395", stroke: INK, "stroke-width": 6, "stroke-linecap": "round" }, fl); el("path", { d: "M 860 400 L 925 418 L 860 436 Z", fill: OR }, fl); appear(fl, at(12, .85));
   const q2 = T(g, "sub", 160, 700, "ONE CHOICE I CAN MAKE TODAY", { "text-anchor": "start", fill: OR, style: "letter-spacing:.14em;font-size:26px;font-weight:700" }); appear(q2, at(13, .15));
-  const l2 = el("path", { d: "M 160 795 C 400 790 650 798 900 792", fill: "none", stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }, g); draw(l2, at(13, .4), at(13, .7)); sfx(at(13, .4), "draw", .8);
+  const l2 = el("path", { d: "M 160 795 C 400 790 650 798 900 792", fill: "none", stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }, g); draw(l2, at(13, .4), at(13, .7));
   const ar = el("path", { d: "M 540 900 C 640 900 760 760 840 560", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-dasharray": "3 16" }, g); draw(ar, at(13, .7), at(13, .95));
-  const cl = T(g, "hand", 420, 980, "a little closer", { style: "font-size:56px" }); appear(cl, at(13, .8)); sfx(at(13, .8), "pop", .7); }
+  const cl = T(g, "hand", 420, 980, "a little closer", { style: "font-size:56px" }); appear(cl, at(13, .8)); }
 
 // ---------- 16 call to action through the comments (no product pitch) ----------
 { const g = scene(LN[14].s, 999);
   const t = T(g, "h2", 540, 640, "how to break your goal", { fill: SUB }); appear(t, at(14, .05));
   const h = T(g, "h1", 540, 760, "into choices and steps"); appear(h, at(14, .2));
   const pill = el("g", {}, g); el("rect", { x: 190, y: 900, width: 700, height: 120, rx: 60, fill: OR }, pill); T(pill, "chip", 540, 978, 'Type “START” below', { style: "font-size:52px;font-weight:800" });
-  appear(pill, at(14, .55), .45); sfx(at(14, .55), "chime", .8); }
+  appear(pill, at(14, .55), .45); }
+
+// ---------- sound design (Pixabay clips, see mix.py LIB). Each event lands its hit on the given time. ----------
+{ const S = sfx;
+  // 0-1 proof chart: pencil line, wind rising into the spike, a clean ding on +82%, soft clicks on each Monday bump, glass ping on +14%
+  S(at(0, .2), "draw", .35); S(at(0, .72), "windriser", .55); S(at(0, .76), "ding", .7);
+  [0, 1, 2, 3].forEach(w => S(at(1, .2 * w + .08), "softclick", .45)); S(at(1, .5), "glassping", .6);
+  // 2-3 idea
+  S(at(2, .02), "minipop", .55); S(at(2, .62), "softimpact", .5); S(at(2, .82), "draw", .35);
+  [.05, .18, .32].forEach((f, i) => S(at(3, f), "bubble+" + [0, 3, 5][i], .6)); S(at(3, .55), "swoosh", .4); S(at(3, .82), "minipop", .45);
+  // 4 mirror
+  S(at(4, .38), "swoosh", .45); S(at(4, .62), "uipop", .55);
+  // 5 motivation fades: impact on the title, falling tones as the bar drains, a click per week, low impact on February
+  S(at(5, .12), "softimpact", .55); { const t0 = at(5, .3), t1 = at(5, .78); S(t0 + .1, "descend", .55);
+    for (let i = 1; i < 8; i++) { let t = t0; while (t < t1 && E(R(t, t0, t1)) * 8 < i) t += 1 / 60; S(t, "softclick", .35); } }
+  S(at(5, .62), "minipop", .35); S(at(5, .82), "softimpact", .45);
+  // 6 wish
+  S(at(6, .02), "draw", .35); S(at(6, .12), "minipop", .45); S(at(6, .3), "uipop", .5); S(at(6, .6), "minipop", .4); S(at(6, .78), "uipop", .5);
+  // 7 choices
+  S(at(7, .15), "minipop", .4); S(at(7, .5), "swoosh", .5); S(at(7, .72), "ding", .6);
+  // 8-9 the dream and tonight's fork
+  S(at(8, .5), "twinkle", .55); S(at(9, .1), "draw", .35); S(at(9, .2), "minipop", .35); S(at(9, .6), "softclick", .5); S(at(9, .82), "bookpage", .7); S(at(9, .95), "swoosh", .35);
+  // 10 staircase: a marimba note per block, climbing a pentatonic scale, sparkle on the flag
+  [0, 2, 4, 7, 9, 12, 14].forEach((st, i) => S(at(10, .05 + i * .07) + .3, "marimba+" + st, .7)); S(at(10, .62), "twinkle", .5);
+  // 11 missed day and starting again
+  [0, 1, 2, 3].forEach(i => S(at(11, .02 + i * .03) + .1, "marimba+" + [0, 2, 4, 7][i], .35)); S(at(11, .17), "descend", .3);
+  S(at(11, .47), "swoosh", .4); [5, 6, 7, 8, 9].forEach((i, k) => S(at(11, .55 + (i - 5) * .05) + .1, "marimba+" + [7, 9, 12, 14, 16][k], .35)); S(at(11, .67), "uipop", .5);
+  // 12-13 notebook
+  S(at(12, .05), "bookpage", .6); S(at(12, .3), "minipop", .35); S(at(12, .55), "write", .7); S(at(12, .86), "checkmark", .6);
+  S(at(13, .15), "minipop", .35); S(at(13, .4), "write", .7); S(at(13, .72), "swoosh", .35); S(at(13, .82), "checkmark", .6);
+  // 14 call to action
+  S(at(14, .05), "minipop", .4); S(at(14, .2), "softimpact", .4); S(at(14, .58), "success", .7);
+}
 
 window.DUR = LN[LN.length - 1].e + 1.6; window.SFX = SFX;
 window.seek = t => ups.forEach(f => f(t));
