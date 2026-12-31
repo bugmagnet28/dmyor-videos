@@ -71,8 +71,9 @@ Length follows the content (sample: about 90 s). Don't pad, don't cut the explan
   gone."), `...` only right after a lead-in phrase ("But here's the catch..."), **never inside a fact or before
   its key phrase** ("eighty percent... on January first" sounded wrong and was removed). No sound tags
   ([chuckle], [sigh]).
-- Brand name in spoken text: write **`Deem, yor`** (and `deem, yor dot com`). `Dmyor`, `Deemyor`, `Deem yor` and `Deem-yor`
-  all come out sounding like "demure" with this voice. Retry any line until Whisper hears "deem your".
+- Brand name in spoken text: write **`Deemior`** (one word; owner picked it by ear 2026-12-31). Never `Deem, yor`
+  (the comma makes it two words, "Dim, Yor"). Whisper transcribes it as "demure"; that is expected, just check the
+  rest of the line and that there is no break inside the name.
 - Write numbers as words in the spoken text ("eighty percent", "Twenty four"); captions use digits.
 - **Voice:** Chatterbox Turbo cloned from the locked narrator (`tts3/brand/narrator-ref.wav`, am_eric timbre):
   ```bash
@@ -98,6 +99,11 @@ Sanyam asks for it** (owner 2026-12-31). Never pick it on your own.
 | Art | hand-drawn lines (draw-on), Blueprint charts, staircase blocks, calendar pages, notebook cards | living blob shapes, abstract people, the abstract eye, the JAN 1 moon + tide window, flame head, ribbon mind |
 | Kit | helpers inside the sample film.html | `brand-style/night.js` (ngTide, ngEye, ngPerson, ngBlob, ngMoon) |
 | Sample | `reels/sample-fresh-start/film.html` | `reels/sample-abstract/film.html` |
+
+**Paper lesson must look hand-made, never like flat vector UI** (owner 2026-12-31: "looks AI generated"): the stage group
+gets the `hand` filter (low-frequency turbulence displacement, scale ~4.5, plus a soft dy 6 paper-cutout shadow), a
+paper-grain overlay (multiply, ~18%), a warm vignette, and a slow camera push-in per scene (scale +4.5%). Headlines
+big (70px+), labels 28px+. Reference: `reels/dmyor-loop/film.html` defs and `scene()`.
 
 Rules for both:
 - **Opener:** the 3 s ticking loader (60 watch-face ticks, number 3-2-1, "These 3 seconds clear your mind / of
