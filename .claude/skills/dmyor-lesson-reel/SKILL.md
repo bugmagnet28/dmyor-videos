@@ -88,8 +88,8 @@ Length follows the content (sample: about 90 s). Don't pad, don't cut the explan
 
 ## 5. Visuals (two house styles, same rules)
 
-Pick per topic: **Paper lesson** for method/explainer topics, **Night garden** for reflective/emotional topics.
-Both are first-class; alternate them through the week.
+**Main channel (@becauseidmyor): always Paper lesson.** Night garden is for a second channel and is used **only when
+Sanyam asks for it** (owner 2026-12-31). Never pick it on your own.
 
 | | Paper lesson | Night garden |
 |---|---|---|

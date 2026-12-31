@@ -14,6 +14,7 @@ brand format, built and approved on `reels/sample-fresh-start` (Paper lesson) an
   every take Whisper-verified.
 - Sound: Pixabay effects on every visual action. **No music in the file**: Sanyam adds music in the Instagram app and
   posts these reels manually (supersedes "Background music (owner 2026-11-15)" for this format).
+- Style: main channel = **Paper lesson** (cream). Night garden = second channel, only when Sanyam asks.
 - Covers: Instagram 1080x1920 + YouTube 1280x720 for every reel (`brand-style/thumb*.html`).
 - Old styles (Graphite & Sage explainers, pixel series, 3D, idea films) are retired for new reels unless Sanyam asks.
 
