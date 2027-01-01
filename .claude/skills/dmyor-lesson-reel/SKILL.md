@@ -56,7 +56,11 @@ Worked examples (copy, don't reinvent): `reels/choose-to-do/` (Paper with the ha
 | 12 | **Try today** | One concrete action with two prompts | "Write down where you want to be by the end of this year. Then ask yourself, what's one choice I can make today that moves me a little closer?" |
 | 13 | **Comment CTA** | Offer what we really have: details on breaking a goal into choices and steps | "If you want to see how to break your goal down into choices and small steps, type start in the comments, and I'll send you the details." |
 
-Length follows the content (sample: about 90 s). Don't pad, don't cut the explanation short.
+**Length: under 50 seconds, total** (owner rule 2027-01-01). About 120-130 spoken words. **No countdown opener**: start on the proof line at t=0. Compress the beat table: proof, why, catch, choices reframe + one story example, try today, short CTA.
+**Opening line (owner 2027-01-01): an authoritative, evergreen promise**, e.g. "Do these three things, in this exact order,
+and any vision you have starts turning into action." Then "Here's why..." into the research, then the numbered steps
+with one story example, the outcome, the CTA. Never newbie or seasonal openers ("If you want to actually reach your goal
+this year..."); reels must make sense in any month.
 
 ## 4. Narration (how it must sound)
 
@@ -109,7 +113,7 @@ sticky notes and cards sit perfectly horizontal, same size, aligned in a clean c
 scale-pop (use a short fade and rise). Applies to covers too. Reference: `reels/choose-to-do/film.html`.
 
 Rules for both:
-- **Opener:** the 3 s ticking loader (60 watch-face ticks, number 3-2-1, "These 3 seconds clear your mind / of
+- **Opener: REMOVED (2027-01-01, reels must be under 50 s).** Old: the 3 s ticking loader (60 watch-face ticks, number 3-2-1, "These 3 seconds clear your mind / of
   everything you just scrolled.", small grey `dmyor.` mark). This is the only place the mark appears in the reel.
 - **One visual idea per line**, anchored to the narration timing (`at(line, fraction)`), drawn on as the words land.
 - **Concrete pictures, not metaphor diagrams.** "Motivation fades" = a motivation bar draining week by week next

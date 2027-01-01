@@ -1,0 +1,208 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#121417}
+svg{display:block}
+.lab{font:700 26px IT;letter-spacing:.2em;fill:#f17501}
+.cap{font:600 52px IT;fill:#111128;text-anchor:middle}
+.h1{font:800 76px IT;fill:#111128;text-anchor:middle;letter-spacing:-.02em}
+.h2{font:700 46px IT;fill:#111128;text-anchor:middle}
+.sub{font:600 34px IT;fill:#5b5b72;text-anchor:middle}
+.hand{font:700 60px CV;fill:#f17501;text-anchor:middle}
+.chip{font:700 34px IT;fill:#fff;text-anchor:middle}
+.bp{font:600 26px IT;fill:#8ECAE6;letter-spacing:.1em}
+.bpv{font:800 64px IT;fill:#fff}
+.num{font:500 230px IT;text-anchor:middle;dominant-baseline:central;fill:#F2F2F0}
+.omsg{font:500 40px IT;text-anchor:middle;fill:#9a9ca3}
+.ologo{font:800 32px IT;text-anchor:middle;fill:#5d6068}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+  <filter id="hand" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="w"/>
+    <feDropShadow in="w" dx="0" dy="6" stdDeviation="5" flood-color="#5a4626" flood-opacity=".13"/>
+  </filter>
+  <filter id="paper" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3"/>
+    <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .5 0"/>
+  </filter>
+  <radialGradient id="vign" cx=".5" cy=".42" r=".75"><stop offset=".6" stop-color="#7a5a2a" stop-opacity="0"/><stop offset="1" stop-color="#7a5a2a" stop-opacity=".13"/></radialGradient>
+  <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1080" height="1920" fill="#FBF6EE"/>
+<g id="lesson">
+  <g id="stage" filter="url(#hand)"></g>
+  <rect width="1080" height="1920" filter="url(#paper)" opacity=".18" style="mix-blend-mode:multiply"/>
+  <rect width="1080" height="1920" fill="url(#vign)"/>
+  <g id="caps"></g>
+</g>
+</svg>
+<script src="../../brand-style/common.js"></script>
+<script src="timing.js"></script>
+<script>
+// Dream, obstacle, choice (Paper lesson, main channel, no opener). Source: Kappes & Oettingen 2011; Oettingen et al. 2009.
+const OFF = 0.15;                                   // narration starts here
+const LN = TIMING.lines.map(l => ({ ...l, s: l.start + OFF, e: l.end + OFF }));
+const INK = "#111128", SUB = "#5b5b72", OR = "#f17501", GR = "#22a85a", CREAM = "#FBF6EE";
+const stage = document.getElementById("stage"), caps = document.getElementById("caps");
+const SFX = [];                                    // [time, name, gain]
+const sfx = (t, n, g = 1) => SFX.push([+t.toFixed(3), n, g]);
+const ups = [];                                    // per-frame updaters
+
+// ---------- helpers ----------
+const scene = (a, b) => { const g = el("g", { opacity: 0 }, stage); ups.push(t => { const k = Math.min(R(t, a - .25, a + .25), 1 - R(t, b - .3, b)); g.setAttribute("opacity", E(C(k)));
+  const s = 1 + .045 * E(R(t, a - .25, Math.min(b, a + 9))), dy = (1 - E(R(t, a - .25, a + .3))) * 30;   // slow camera push-in per scene
+  g.setAttribute("transform", `translate(${540 * (1 - s)},${780 * (1 - s) + dy}) scale(${s})`); g.style.display = k <= 0 ? "none" : ""; }); return g; };
+const T = (g, cls, x, y, s, extra = {}) => { const e = el("text", Object.assign({ class: cls, x, y }, extra), g); e.innerHTML = s; if (extra["text-anchor"]) e.style.textAnchor = extra["text-anchor"]; return e; };
+const appear = (e, t0, d = .4, rise = 18) => { e.setAttribute("opacity", 0); ups.push(t => { const k = EO(R(t, t0, t0 + d)); e.setAttribute("opacity", k);
+  const tr = e.dataset.base || ""; e.setAttribute("transform", `${tr} translate(0,${(1 - k) * rise})`); }); };
+const draw = (e, t0, t1) => { const f = drawable(e); ups.push(t => f(E(R(t, t0, t1)))); };
+const at = (i, frac = 0) => LN[i].s + (LN[i].e - LN[i].s) * frac;
+const sceneEnd = i => (i + 1 < LN.length ? LN[i + 1].s : LN[i].e + 1.2);
+
+// ---------- captions: word by word, max 3 lines ----------
+function wrap(s, n = 24) { const w = s.split(" "), L = [[]]; let c = 0; for (const x of w) { if (c + x.length > n && L[L.length - 1].length) { L.push([]); c = 0; } L[L.length - 1].push(x); c += x.length + 1; } return L; }
+LN.forEach((l, i) => {
+  const g = el("g", {}, caps), lines = wrap(l.caption), words = []; const y0 = 1430 - (lines.length - 1) * 33;
+  lines.forEach((ws, j) => { const t = el("text", { class: "cap", x: 540, y: y0 + j * 66 }, g); ws.forEach(w => { const sp = el("tspan", {}, t); sp.textContent = w + " "; words.push(sp); }); });
+  const end = i + 1 < LN.length ? LN[i + 1].s - .05 : l.e + .3;
+  ups.push(t => { const vis = t >= l.s - .05 && t < end; g.style.display = vis ? "" : "none"; if (!vis) return;
+    words.forEach((sp, k) => sp.setAttribute("opacity", t >= l.s + (l.e - l.s) * .92 * k / words.length ? 1 : .18)); });
+});
+
+
+
+// ================= Dream, obstacle, choice =================
+const PAPER = "#fff", LINE = "#e7dccb", BLUE = "#8ECAE6", GREY = "#b9b2a6", NOTE = "#FFE58A";
+const wrapG = (parent, x = 0, y = 0) => { const g = el("g", {}, parent); g.dataset.base = `translate(${x},${y})`; g.setAttribute("transform", g.dataset.base); return g; };
+const cloudPath = (s = 1) => `M ${-150 * s} ${40 * s} C ${-220 * s} ${40 * s} ${-230 * s} ${-50 * s} ${-150 * s} ${-60 * s} C ${-150 * s} ${-140 * s} ${-40 * s} ${-160 * s} 0 ${-100 * s} C ${40 * s} ${-170 * s} ${170 * s} ${-150 * s} ${160 * s} ${-70 * s} C ${240 * s} ${-60 * s} ${230 * s} ${40 * s} ${150 * s} ${40 * s} Z`;
+const trophy = (g, x, y, s = 1, col = OR) => { const t = wrapG(g, x, y); t.setAttribute("transform", `translate(${x},${y}) scale(${s})`); t.dataset.base = t.getAttribute("transform");
+  el("path", { d: "M -40 -50 H 40 V -10 C 40 20 20 35 0 35 C -20 35 -40 20 -40 -10 Z", fill: col, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, t);
+  el("path", { d: "M -40 -38 C -70 -38 -70 0 -38 2 M 40 -38 C 70 -38 70 0 38 2", fill: "none", stroke: INK, "stroke-width": 5 }, t);
+  el("path", { d: "M 0 35 V 55 M -25 60 H 25", stroke: INK, "stroke-width": 7, "stroke-linecap": "round" }, t); return t; };
+
+// ---------- 0 promise: 3 things, in this exact order ----------
+{ const g = scene(-1, sceneEnd(0));
+  const h = T(g, "h1", 540, 470, "Do these 3 things", { style: "font-size:96px" }); appear(h, 0, .35, 10);
+  const o = T(g, "hand", 540, 560, "in this exact order", { style: "font-size:70px" }); appear(o, at(0, .3));
+  const u = el("path", { d: "M 330 590 C 450 606 630 606 750 592", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(u, at(0, .4), at(0, .52));
+  [0, 1, 2].forEach(i => { const r = wrapG(g); const y = 690 + i * 150;
+    el("rect", { x: 170, y, width: 740, height: 116, rx: 18, fill: PAPER, stroke: LINE, "stroke-width": 3 }, r);
+    el("circle", { cx: 240, cy: y + 58, r: 34, fill: "none", stroke: INK, "stroke-width": 5 }, r); T(r, "h2", 240, y + 74, String(i + 1), { style: "font-size:42px" });
+    el("rect", { x: 310, y: y + 44, width: 420 - i * 60, height: 28, rx: 14, fill: "#efe6d8" }, r); appear(r, at(0, .15 + i * .08), .35, 14); });
+  const va = T(g, "h2", 540, 1200, 'vision <tspan fill="#f17501">→</tspan> action', { style: "font-size:54px" }); appear(va, at(0, .78)); }
+
+// ---------- 1-2 proof: picturing only the happy ending drains energy; blood pressure drops ----------
+{ const g = scene(LN[1].s, sceneEnd(2));
+  el("rect", { x: 80, y: 300, width: 920, height: 960, rx: 28, fill: "#0B2545" }, g); el("rect", { x: 80, y: 300, width: 920, height: 960, rx: 28, fill: "url(#g1)" }, g);
+  T(g, "bp", 130, 370, "PICTURING ONLY THE HAPPY ENDING");
+  T(g, "bp", 130, 1220, "SOURCE: KAPPES &amp; OETTINGEN, NEW YORK UNIVERSITY, 2011", { style: "font-size:20px;opacity:.75" });
+  const cl = wrapG(g, 540, 560); appear(cl, at(1, .12), .4, 10);
+  el("path", { d: cloudPath(1.05), fill: "#123a66", stroke: "#fff", "stroke-width": 5, "stroke-linejoin": "round" }, cl); trophy(cl, 0, -40, 1, OR);
+  // energy battery
+  T(g, "bp", 180, 760, "ENERGY TO ACT", { style: "fill:#fff" });
+  el("rect", { x: 180, y: 785, width: 660, height: 90, rx: 18, fill: "none", stroke: "#fff", "stroke-width": 5 }, g); el("rect", { x: 846, y: 810, width: 22, height: 40, rx: 6, fill: "#fff" }, g);
+  const bat = el("rect", { x: 194, y: 799, width: 632, height: 62, rx: 10, fill: GR }, g);
+  ups.push(t => { const k = E(R(t, at(1, .45), at(1, .95))); bat.setAttribute("width", Math.max(24, 632 * (1 - .85 * k))); bat.setAttribute("fill", k > .6 ? OR : k > .3 ? "#f2b233" : GR); });
+  // blood pressure line
+  const bl = T(g, "bp", 180, 930, "BLOOD PRESSURE", { style: "fill:#fff" }); appear(bl, at(2, .02));
+  const bpL = el("path", { d: "M 180 1000 C 260 990 320 1010 400 1000 C 470 992 520 1005 560 1020 C 640 1060 720 1080 840 1090", fill: "none", stroke: BLUE, "stroke-width": 7, "stroke-linecap": "round" }, g); draw(bpL, at(2, .05), at(2, .4));
+  const dn = T(g, "bpv", 860, 1080, "↓", { style: "font-size:60px;fill:#8ECAE6" }); appear(dn, at(2, .38));
+  const done = wrapG(g, 540, 1160); appear(done, at(2, .6), .35, 10);
+  el("rect", { x: -230, y: -36, width: 460, height: 60, rx: 12, fill: "none", stroke: OR, "stroke-width": 5 }, done); T(done, "bp", 0, 4, "“ALREADY DONE”", { "text-anchor": "middle", style: "font-size:30px;fill:#f17501" }); }
+
+// ---------- 3 proof: dream + obstacle = more energy ----------
+{ const g = scene(LN[3].s, sceneEnd(3));
+  el("rect", { x: 80, y: 300, width: 920, height: 960, rx: 28, fill: "#0B2545" }, g); el("rect", { x: 80, y: 300, width: 920, height: 960, rx: 28, fill: "url(#g1)" }, g);
+  T(g, "bp", 130, 370, "ENERGY TO ACT");
+  T(g, "bp", 130, 1220, "SOURCE: OETTINGEN ET AL., 2009", { style: "font-size:20px;opacity:.75" });
+  const base = 1090;
+  [[330, 220, BLUE, "DREAM ONLY", at(3, .02)], [750, 560, OR, "DREAM + OBSTACLE", at(3, .45)]].forEach(([x, h, col, lab, t0]) => {
+    const b = el("rect", { x: x - 110, y: base, width: 220, height: 0, rx: 12, fill: col }, g);
+    const l = T(g, "bp", x, base + 50, lab, { "text-anchor": "middle", style: "font-size:24px;fill:#fff" }); appear(l, t0);
+    ups.push(t => { const k = EO(R(t, t0, t0 + .7)); b.setAttribute("y", base - h * k); b.setAttribute("height", h * k); }); });
+  const more = T(g, "bpv", 750, 470, "MORE", { "text-anchor": "middle", style: "font-size:64px" }); appear(more, at(3, .8));
+  const less = T(g, "bp", 330, 840, "LESS", { "text-anchor": "middle", style: "font-size:30px;fill:#8ECAE6" }); appear(less, at(3, .25)); }
+
+// ---------- 4-6 the three steps: checklist on top, the example below ----------
+{ const g = scene(LN[4].s, sceneEnd(6));
+  const rows = [["Picture the dream", 4], ["Picture what will stop you", 5], ["Make the choice tonight", 6]];
+  rows.forEach(([s, li], i) => { const y = 300 + i * 120, r = wrapG(g);
+    el("rect", { x: 110, y, width: 860, height: 100, rx: 16, fill: PAPER, stroke: LINE, "stroke-width": 3 }, r);
+    el("rect", { x: 140, y: y + 25, width: 50, height: 50, rx: 10, fill: "none", stroke: INK, "stroke-width": 5 }, r);
+    T(r, "h2", 220, y + 64, `${i + 1}. ${s}`, { "text-anchor": "start", style: "font-size:40px" });
+    const ck = el("path", { d: `M 148 ${y + 50} L 162 ${y + 66} L 190 ${y + 30}`, fill: "none", stroke: GR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, r);
+    draw(ck, at(li, .7), at(li, .82));
+    ups.push(t => r.style.opacity = t < LN[li].s - .2 ? .35 : 1); appear(r, at(4, 0) - .1 + i * .08, .3, 10); });
+  // step 1 illustration: dream cloud with a flag, arrow "then don't stop there"
+  const s1 = wrapG(g); ups.push(t => s1.style.display = t < LN[5].s ? "" : "none");
+  const c1 = wrapG(s1, 540, 880); appear(c1, at(4, .12), .4, 10); el("path", { d: cloudPath(1), fill: PAPER, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, c1);
+  el("path", { d: "M -20 10 V -110", stroke: INK, "stroke-width": 6, "stroke-linecap": "round" }, c1); el("path", { d: "M -20 -108 L 60 -86 L -20 -64 Z", fill: OR }, c1);
+  const ds = T(s1, "hand", 540, 1090, "then don't stop there ↓", { style: "font-size:60px" }); appear(ds, at(4, .6));
+  // step 2 illustration: warm bed, alarm clock
+  const s2 = wrapG(g); ups.push(t => s2.style.display = t >= LN[5].s && t < LN[6].s ? "" : "none");
+  const bed = wrapG(s2, 0, 0); appear(bed, at(5, .35), .4, 10);
+  el("rect", { x: 200, y: 900, width: 620, height: 150, rx: 16, fill: "#f3e3c8", stroke: INK, "stroke-width": 5 }, bed);
+  el("rect", { x: 190, y: 800, width: 30, height: 300, rx: 8, fill: INK }, bed); el("rect", { x: 810, y: 860, width: 24, height: 240, rx: 8, fill: INK }, bed);
+  el("rect", { x: 240, y: 850, width: 160, height: 70, rx: 30, fill: PAPER, stroke: INK, "stroke-width": 5 }, bed);
+  el("path", { d: "M 380 900 C 480 860 620 880 800 900 V 1000 H 380 Z", fill: OR, opacity: .85, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, bed);
+  [0, 1, 2].forEach(i => { const w = el("path", { d: `M ${480 + i * 90} 820 c 10 -20 -10 -30 0 -50 c 10 -20 -10 -30 0 -50`, fill: "none", stroke: OR, "stroke-width": 5, "stroke-linecap": "round" }, s2);
+    ups.push(t => w.setAttribute("opacity", .6 * R(t, at(5, .8), at(5, .9)) * (0.6 + .4 * Math.sin(t * 3 + i)))); });
+  const wm = T(s2, "hand", 540, 1170, "the bed is warm", { style: "font-size:64px" }); appear(wm, at(5, .82));
+  const rq = T(s2, "h2", 540, 760, "run every morning?", { fill: SUB }); appear(rq, at(5, .32));
+  // step 3 illustration: alarm -> shoes on
+  const s3 = wrapG(g); ups.push(t => s3.style.display = t >= LN[6].s ? "" : "none");
+  const clk = wrapG(s3, 300, 900); appear(clk, at(6, .4), .35, 10);
+  el("circle", { r: 90, fill: PAPER, stroke: INK, "stroke-width": 6 }, clk); el("path", { d: "M 0 0 V -55 M 0 0 L 38 18", stroke: INK, "stroke-width": 7, "stroke-linecap": "round" }, clk);
+  el("path", { d: "M -80 -70 a 30 30 0 0 1 45 -30 M 80 -70 a 30 30 0 0 0 -45 -30", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, clk);
+  ups.push(t => { const k = t > at(6, .45) && t < at(6, .62) ? Math.sin(t * 60) * 4 : 0; clk.setAttribute("transform", `translate(${300 + k},900)`); });
+  const ar = el("path", { d: "M 430 900 H 560", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, s3); draw(ar, at(6, .6), at(6, .68));
+  const ah = el("path", { d: "M 535 875 L 565 900 L 535 925", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, s3); draw(ah, at(6, .66), at(6, .7));
+  const sh = wrapG(s3, 760, 930); appear(sh, at(6, .68), .35, 10);
+  [-70, 60].forEach(dx => { el("path", { d: `M ${dx - 60} 20 V -30 C ${dx - 60} -50 ${dx - 20} -55 ${dx - 5} -30 L ${dx + 15} -5 C ${dx + 40} 0 ${dx + 70} 5 ${dx + 70} 20 Z`, fill: OR, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, sh);
+    el("path", { d: `M ${dx - 62} 20 H ${dx + 72}`, stroke: INK, "stroke-width": 10, "stroke-linecap": "round" }, sh);
+    el("path", { d: `M ${dx - 30} -34 l 14 8 M ${dx - 18} -42 l 14 8 M ${dx - 6} -50 l 14 8`, stroke: PAPER, "stroke-width": 5, "stroke-linecap": "round" }, sh);
+    el("path", { d: `M ${dx - 58} 6 H ${dx + 66}`, stroke: PAPER, "stroke-width": 4, "stroke-linecap": "round" }, sh); });
+  const bt = T(s3, "hand", 540, 1140, "shoes on, before I think", { style: "font-size:64px" }); appear(bt, at(6, .8));
+  const tn = T(s3, "h2", 540, 760, "decided tonight", { fill: SUB }); appear(tn, at(6, .1)); }
+
+// ---------- 7 outcome: dream -> obstacle -> choice -> action ----------
+{ const g = scene(LN[7].s, sceneEnd(7));
+  [["DREAM", 200, .02], ["OBSTACLE", 540, .14], ["CHOICE", 880, .26]].forEach(([s, x, f], i) => { const c = wrapG(g);
+    el("rect", { x: x - 150, y: 560, width: 300, height: 140, rx: 18, fill: i === 2 ? OR : PAPER, stroke: i === 2 ? OR : INK, "stroke-width": 5 }, c);
+    T(c, "h2", x, 645, s, { fill: i === 2 ? "#fff" : INK, style: "font-size:40px;font-weight:800;letter-spacing:.04em" }); appear(c, at(7, f), .3, 12);
+    if (i < 2) { const a = el("path", { d: `M ${x + 150} 630 H ${x + 190}`, stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, g); draw(a, at(7, f + .08), at(7, f + .12)); } });
+  const dwn = el("path", { d: "M 540 740 V 860", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(dwn, at(7, .45), at(7, .55));
+  const dh = el("path", { d: "M 515 835 L 540 865 L 565 835", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); draw(dh, at(7, .53), at(7, .58));
+  const act = T(g, "h1", 540, 1000, "action", { style: "font-size:130px" }); appear(act, at(7, .6), .45);
+  const u = el("path", { d: "M 350 1040 C 460 1066 620 1066 730 1040", fill: "none", stroke: OR, "stroke-width": 9, "stroke-linecap": "round" }, g); draw(u, at(7, .75), at(7, .92)); }
+
+// ---------- 8 CTA ----------
+{ const g = scene(LN[8].s, 999);
+  const t = T(g, "h2", 540, 640, "how to break your goal", { fill: SUB }); appear(t, at(8, .05));
+  const h = T(g, "h1", 540, 760, "into choices"); appear(h, at(8, .2));
+  const pill = el("g", {}, g); el("rect", { x: 190, y: 900, width: 700, height: 120, rx: 60, fill: OR }, pill); T(pill, "chip", 540, 978, 'Type “START” below', { style: "font-size:52px;font-weight:800" });
+  appear(pill, at(8, .5), .45); }
+
+// ---------- sound design (Pixabay clips, see mix.py LIB) ----------
+{ const S = sfx;
+  S(.05, "softimpact", .6); S(at(0, .3), "pen", .5); S(at(0, .42), "draw", .35); [0, 1, 2].forEach(i => S(at(0, .15 + i * .08) + .05, "marimba+" + [0, 4, 7][i], .5)); S(at(0, .78), "swoosh", .45);
+  S(at(1, .0), "swoosh", .4); S(at(1, .12), "twinkle", .55); S(at(1, .45), "descend", .55);
+  S(at(2, .05), "draw", .35); S(at(2, .38), "softclick", .5); S(at(2, .6), "minipop", .5);
+  S(at(3, .02), "uipop", .4); S(at(3, .45), "windriser", .55); S(at(3, .8), "ding", .7);
+  S(at(4, 0), "bookpage", .5); S(at(4, .12), "bubble+4", .55); S(at(4, .6), "pen", .5); S(at(4, .72), "checkmark", .7);
+  S(at(5, .32), "minipop", .4); S(at(5, .35), "softimpact", .4); S(at(5, .82), "uipop", .4); S(at(5, .72), "checkmark", .7);
+  S(at(6, .1), "minipop", .4); S(at(6, .45), "ding+5", .5); S(at(6, .62), "swoosh", .4); S(at(6, .7), "bubble+7", .6); S(at(6, .72), "checkmark", .7);
+  [0, 1, 2].forEach(i => S(at(7, .02 + i * .12) + .05, "marimba+" + [0, 4, 7][i], .6)); S(at(7, .6), "success", .6);
+  S(at(8, .05), "minipop", .4); S(at(8, .2), "softimpact", .4); S(at(8, .52), "success", .6);
+}
+
+window.DUR = LN[LN.length - 1].e + 1.0; window.SFX = SFX;
+window.seek = t => ups.forEach(f => f(t));
+seek(0); ready();
+</script></body></html>

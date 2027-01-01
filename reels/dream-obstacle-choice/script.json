@@ -1,0 +1,64 @@
+{
+ "title": "Dream, obstacle, choice",
+ "source": "Kappes & Oettingen (2011), Positive fantasies about idealized futures sap energy, J. Experimental Social Psychology 47(4). Oettingen et al. (2009), Mental contrasting and goal commitment: the mediating role of energization, PSPB 35(5).",
+ "lines": [
+  [
+   "promise",
+   "Do these three things, in this exact order, and any vision you have starts turning into action.",
+   "Do these 3 things, in this exact order, and any vision starts turning into action.",
+   0.22,
+   0.9
+  ],
+  [
+   "proof",
+   "Here's why the order matters. Psychologists in New York found that picturing only the happy ending can drain the energy you need to chase it!",
+   "Picturing ONLY the happy ending can drain the energy you need to chase it.",
+   0.22,
+   1.0
+  ],
+  [
+   "proof",
+   "People who imagined a perfect future had lower blood pressure. Their body relaxed, as if the goal was already done.",
+   "Their blood pressure dropped. The body relaxed, as if the goal was already done.",
+   0.22
+  ],
+  [
+   "proof",
+   "But when people followed that dream with the obstacle in their way, they got more energy, not less.",
+   "Dream + the obstacle in the way = MORE energy, not less.",
+   0.22,
+   0.9
+  ],
+  [
+   "step1",
+   "One, picture the dream. Then don't stop there.",
+   "1. Picture the dream. Then don't stop there.",
+   0.22
+  ],
+  [
+   "step2",
+   "Two, picture what will stop you. Let's say you want to run every morning. What stops you? The bed is warm.",
+   "2. Picture what will stop you. Run every morning? The bed is warm.",
+   0.22
+  ],
+  [
+   "step3",
+   "Three, make the choice for that moment, tonight. When the alarm rings, shoes on, before I think.",
+   "3. Make the choice tonight: alarm rings, shoes on, before I think.",
+   0.22
+  ],
+  [
+   "outcome",
+   "Dream, then the obstacle, then your choice. That's how a dream turns into action!",
+   "Dream. Obstacle. Choice. That's how a dream turns into action.",
+   0.22,
+   1.0
+  ],
+  [
+   "cta",
+   "Want to see how to break your goal into choices? Type start in the comments.",
+   "Type START in the comments.",
+   0.4
+  ]
+ ]
+}
