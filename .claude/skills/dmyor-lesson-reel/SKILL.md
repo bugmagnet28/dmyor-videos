@@ -104,6 +104,9 @@ Sanyam asks for it** (owner 2026-12-31). Never pick it on your own.
 gets the `hand` filter (low-frequency turbulence displacement, scale ~4.5, plus a soft dy 6 paper-cutout shadow), a
 paper-grain overlay (multiply, ~18%), a warm vignette, and a slow camera push-in per scene (scale +4.5%). Headlines
 big (70px+), labels 28px+. Reference: `reels/dmyor-loop/film.html` defs and `scene()`.
+**Nothing tilted** (owner 2027-01-01: tilted stamps and scattered sticky notes "look AI generated"): banners, stamps,
+sticky notes and cards sit perfectly horizontal, same size, aligned in a clean column or grid; no rotate(), no stamp
+scale-pop (use a short fade and rise). Applies to covers too. Reference: `reels/choose-to-do/film.html`.
 
 Rules for both:
 - **Opener:** the 3 s ticking loader (60 watch-face ticks, number 3-2-1, "These 3 seconds clear your mind / of

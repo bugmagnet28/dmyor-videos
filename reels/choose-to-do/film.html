@@ -102,7 +102,7 @@ const NOTE = "#FFE58A", PAPER = "#fff", LINE = "#e7dccb", BLUE = "#8ECAE6", GREY
 const wrapG = (parent, x, y) => { const g = el("g", {}, parent); g.dataset.base = `translate(${x},${y})`; g.setAttribute("transform", g.dataset.base); return g; };
 const strike = (g, x1, x2, y, t0, t1, color = OR) => { const p = el("path", { d: `M ${x1} ${y} C ${(x1 + x2) / 2} ${y - 6} ${(x1 + x2) / 2} ${y + 6} ${x2} ${y - 2}`, fill: "none", stroke: color, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(p, t0, t1); return p; };
 const sticky = (parent, x, y, rot, text, size = 52) => { const g = wrapG(parent, x, y); const inner = el("g", { transform: `rotate(${rot})` }, g);
-  el("rect", { x: -190, y: -95, width: 380, height: 190, rx: 6, fill: NOTE }, inner); el("rect", { x: -190, y: -95, width: 380, height: 30, fill: "#f5d56a" }, inner);
+  el("rect", { x: -240, y: -95, width: 480, height: 190, rx: 6, fill: NOTE }, inner); el("rect", { x: -240, y: -95, width: 480, height: 30, fill: "#f5d56a" }, inner);
   T(inner, "hand", 0, 30, text, { fill: INK, style: `font-size:${size}px` }); return g; };
 
 // ---------- 0-2 proof: 1,066 people tracked for a year, START vs STOP, 59% vs 47% ----------
@@ -156,8 +156,8 @@ const sticky = (parent, x, y, rot, text, size = 52) => { const g = wrapG(parent,
 // ---------- 5 mirror: last night's resolutions ----------
 { const g = scene(LN[5].s, sceneEnd(5));
   const h = T(g, "sub", 540, 400, "LAST NIGHT, YOU WROTE", { style: "letter-spacing:.16em;font-size:30px;font-weight:700", fill: OR }); appear(h, at(5, .02));
-  [["Quit junk food", 340, 600, -4, .3], ["Stop scrolling", 720, 800, 3, .52], ["Stop wasting money", 420, 1030, -2, .72]].forEach(([s, x, y, r, f]) => {
-    const n = sticky(g, x, y, r, s, s.length > 15 ? 46 : 54); appear(n, at(5, f), .35, 40); }); }
+  [["Quit junk food", 540, 580, 0, .3], ["Stop scrolling", 540, 810, 0, .52], ["Stop wasting money", 540, 1040, 0, .72]].forEach(([s, x, y, r, f]) => {
+    const n = sticky(g, x, y, r, s, 52); appear(n, at(5, f), .35, 40); }); }
 
 // ---------- 6 turn: a stop goal never ends; lose one evening and the whole year feels failed ----------
 { const g = scene(LN[6].s, sceneEnd(6));
@@ -171,9 +171,9 @@ const sticky = (parent, x, y, rot, text, size = 52) => { const g = wrapG(parent,
     const t0 = lost ? at(6, .6) : at(6, .28 + i * .022); m.setAttribute("opacity", 0); ups.push(t => m.setAttribute("opacity", R(t, t0, t0 + .12)));
     appear(c, at(6, .25 + i * .012), .25, 0); marks.push([m, lost]); }
   ups.push(t => { const k = R(t, at(6, .68), at(6, .82)); marks.forEach(([m, lost]) => { if (!lost && t > at(6, .68)) m.setAttribute("opacity", 1 - .8 * k); }); });
-  const st = wrapG(g, 540, 1090); const si = el("g", {}, st); el("rect", { x: -300, y: -62, width: 600, height: 124, rx: 14, fill: "none", stroke: OR, "stroke-width": 8, transform: "rotate(-4)" }, si);
-  T(si, "h2", 0, 16, "FAILED THE YEAR?", { fill: OR, transform: "rotate(-4)", style: "font-size:56px;font-weight:800" });
-  ups.push(t => { const k = R(t, at(6, .8), at(6, .86)); si.setAttribute("opacity", k); si.setAttribute("transform", `scale(${1.6 - .6 * E(k)})`); }); }
+  const st = wrapG(g, 540, 1090); const si = el("g", {}, st); el("rect", { x: -300, y: -60, width: 600, height: 120, rx: 14, fill: "none", stroke: OR, "stroke-width": 6 }, si);
+  T(si, "h2", 0, 16, "failed the whole year?", { fill: OR, style: "font-size:50px;font-weight:700" });
+  ups.push(t => { const k = EO(R(t, at(6, .8), at(6, .88))); si.setAttribute("opacity", k); si.setAttribute("transform", `translate(0,${(1 - k) * 14})`); }); }
 
 // ---------- 7 empathy: willpower runs out by the end of the day ----------
 { const g = scene(LN[7].s, sceneEnd(7));
@@ -197,7 +197,7 @@ const sticky = (parent, x, y, rot, text, size = 52) => { const g = wrapG(parent,
 
 // ---------- 9 story: after dinner, the craving shows up; the choice is already made ----------
 { const g = scene(LN[9].s, sceneEnd(9));
-  const goal = sticky(g, 540, 430, -3, "Quit junk food", 54); appear(goal, at(9, .02), .35, 30);
+  const goal = sticky(g, 540, 430, 0, "Quit junk food", 54); appear(goal, at(9, .02), .35, 30);
   const clk = wrapG(g, 540, 0); appear(clk, at(9, .2)); T(clk, "hand", 0, 640, "tonight, after dinner", { style: "font-size:62px", fill: SUB });
   // craving: chips bag
   const bag = wrapG(g, 330, 880); appear(bag, at(9, .38), .35, 30);
@@ -217,7 +217,7 @@ const sticky = (parent, x, y, rot, text, size = 52) => { const g = wrapG(parent,
   const row = (y, from, to, f0, f1, icon) => {
     const a = T(g, "h2", 540, y, from, { fill: SUB }); appear(a, at(10, f0)); const w = from.length * 11.5; strike(g, 540 - w, 540 + w, y - 12, at(10, f0 + .12), at(10, f0 + .2), GREY);
     const ar = el("path", { d: `M 540 ${y + 30} V ${y + 90}`, stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, g); draw(ar, at(10, f0 + .18), at(10, f0 + .24));
-    const n = sticky(g, 540, y + 190, f0 < .3 ? -2 : 2, to, 48); n.querySelector("rect").setAttribute("width", 560); n.querySelector("rect").setAttribute("x", -280);
+    const n = sticky(g, 540, y + 190, 0, to, 48); n.querySelector("rect").setAttribute("width", 560); n.querySelector("rect").setAttribute("x", -280);
     n.querySelectorAll("rect")[1].setAttribute("width", 560); n.querySelectorAll("rect")[1].setAttribute("x", -280); appear(n, at(10, f1), .35, 30); icon(n); };
   row(400, "Stop scrolling", "Read 10 pages before bed", .02, .22, n => {});
   row(820, "Stop wasting money", "Save a little every Sunday", .5, .72, n => {}); }

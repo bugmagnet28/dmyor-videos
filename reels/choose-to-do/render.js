@@ -12,6 +12,6 @@ const D = __dirname, FPS = 30;
   for (let f = 0; f < N; f++) { await pg.evaluate(t => seek(t), f / FPS); const b = await pg.screenshot({ type: "png" }); if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once("drain", r)); if (f % 300 === 0) console.log("frame", f, "/", N); }
   ff.stdin.end(); await new Promise(r => ff.on("close", r)); await br.close();
   execFileSync("python3", [path.join(D, "mix.py")], { stdio: "inherit" });
-  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(D, "film.mp4"), "-i", path.join(D, "mix.wav"), "-c:v", "libx264", "-crf", "21", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-shortest", path.join(D, "final.mp4")]);
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(D, "film.mp4"), "-i", path.join(D, "mix.wav"), "-c:v", "libx264", "-crf", "25", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-shortest", path.join(D, "final.mp4")]);
   console.log("final ok", dur.toFixed(1) + "s");
 })();

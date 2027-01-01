@@ -87,10 +87,10 @@ function doorArt(g) {   // open door with light behind, goal note, key; ~420 x 6
 function startArt(g) {   // crossed-out STOP note behind, START note on top; ~620 x 460, origin centre
   const n = (x, y, r, txt, sz) => { const e = el("g", { transform: `translate(${x},${y}) rotate(${r})` }, g); el("rect", { x: -200, y: -110, width: 400, height: 220, fill: "#000", opacity: .08, transform: "translate(8,10)" }, e);
     el("rect", { x: -200, y: -110, width: 400, height: 220, fill: "#FFE58A" }, e); el("rect", { x: -200, y: -110, width: 400, height: 32, fill: "#F7D65E" }, e); T(e, "hand", 0, 30, txt, `font-size:${sz}px;fill:${INK}`); return e; };
-  const a = n(-110, -110, -7, "Stop scrolling", 64); a.setAttribute("opacity", ".75");
-  el("path", { d: "M -290 -92 C -180 -106 -60 -80 70 -104", fill: "none", stroke: OR, "stroke-width": 11, "stroke-linecap": "round" }, g);
-  n(110, 110, 4, "Read 10 pages", 66);
-  el("path", { d: "M 250 0 L 285 35 L 350 -40", fill: "none", stroke: GR, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); }
+  const a = n(0, -120, 0, "Stop scrolling", 64); a.setAttribute("opacity", ".75");
+  el("path", { d: "M -160 -100 C -60 -106 60 -94 160 -100", fill: "none", stroke: OR, "stroke-width": 11, "stroke-linecap": "round" }, g);
+  n(0, 140, 0, "Read 10 pages", 66);
+  el("path", { d: "M 220 150 L 250 180 L 310 110", fill: "none", stroke: GR, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); }
 
 const L = {
   chart: { ig() { chart(grp(540, 700)); T(st, "big", 540, 1200, "Why January 1", "font-size:104px"); T(st, "big", 540, 1310, "feels easier", "font-size:104px"); scrib(st, 300, 780, 1345); mark(540, 1620); },
