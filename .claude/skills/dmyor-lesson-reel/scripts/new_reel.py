@@ -2,7 +2,7 @@
 
   python3 .claude/skills/dmyor-lesson-reel/scripts/new_reel.py <slug> paper|night
 
-Copies film.html, render.js and mix.py from reels/sample-fresh-start (paper) or reels/sample-abstract (night),
+Copies film.html, render.js and mix.py from reels/choose-to-do (paper, hand-made look) or reels/sample-abstract (night),
 points them at the new reel's own narration and timing, and writes a script.json skeleton with the approved beats.
 Then: write script.json, voice it with tts3/narrate.py, and replace the scene blocks in film.html.
 """
@@ -10,7 +10,7 @@ import json, pathlib, shutil, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 slug, style = sys.argv[1], sys.argv[2]
-src = ROOT / "reels" / {"paper": "sample-fresh-start", "night": "sample-abstract"}[style]
+src = ROOT / "reels" / {"paper": "choose-to-do", "night": "sample-abstract"}[style]
 dst = ROOT / "reels" / slug
 if dst.exists():
     sys.exit(f"{dst} already exists")

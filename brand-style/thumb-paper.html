@@ -20,7 +20,7 @@ svg{display:block}
 </defs><rect id="bg" fill="#FBF6EE"/><g id="st" filter="url(#hand)"></g><rect id="gr" filter="url(#paper)" opacity=".18" style="mix-blend-mode:multiply"/><rect id="vg" fill="url(#vign)"/></svg>
 <script src="common.js"></script>
 <script>
-// Thumbnail / cover template for the cream "paper" lesson style. ?c=chart|question|stairs|note|loop|pinned|doors  ?fmt=ig|yt
+// Thumbnail / cover template for the cream "paper" lesson style. ?c=chart|question|stairs|note|loop|pinned|doors|start  ?fmt=ig|yt
 const Q = new URLSearchParams(location.search), CON = Q.get("c") || "chart", FMT = Q.get("fmt") || "ig";
 const [W, H] = FMT === "yt" ? [1280, 720] : [1080, 1920];
 const svg = document.getElementById("s"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -84,6 +84,14 @@ function doorArt(g) {   // open door with light behind, goal note, key; ~420 x 6
   T(n, "hand", 0, 14, "run a marathon", `font-size:48px;fill:${INK}`); T(n, "sub", 0, 66, "2027", "font-size:24px;fill:#7a6a2a;font-weight:700");
   el("path", { d: "M -80 -30 a 30 30 0 1 0 .1 0 M -50 0 H 110 M 80 0 V 28 M 100 0 V 20", fill: "none", stroke: OR, "stroke-width": 12, "stroke-linecap": "round", "stroke-linejoin": "round", transform: "translate(-40,220) rotate(-12)" }, g); }
 
+function startArt(g) {   // crossed-out STOP note behind, START note on top; ~620 x 460, origin centre
+  const n = (x, y, r, txt, sz) => { const e = el("g", { transform: `translate(${x},${y}) rotate(${r})` }, g); el("rect", { x: -200, y: -110, width: 400, height: 220, fill: "#000", opacity: .08, transform: "translate(8,10)" }, e);
+    el("rect", { x: -200, y: -110, width: 400, height: 220, fill: "#FFE58A" }, e); el("rect", { x: -200, y: -110, width: 400, height: 32, fill: "#F7D65E" }, e); T(e, "hand", 0, 30, txt, `font-size:${sz}px;fill:${INK}`); return e; };
+  const a = n(-110, -110, -7, "Stop scrolling", 64); a.setAttribute("opacity", ".75");
+  el("path", { d: "M -290 -92 C -180 -106 -60 -80 70 -104", fill: "none", stroke: OR, "stroke-width": 11, "stroke-linecap": "round" }, g);
+  n(110, 110, 4, "Read 10 pages", 66);
+  el("path", { d: "M 250 0 L 285 35 L 350 -40", fill: "none", stroke: GR, "stroke-width": 14, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); }
+
 const L = {
   chart: { ig() { chart(grp(540, 700)); T(st, "big", 540, 1200, "Why January 1", "font-size:104px"); T(st, "big", 540, 1310, "feels easier", "font-size:104px"); scrib(st, 300, 780, 1345); mark(540, 1620); },
            yt() { chart(grp(330, 360, .68)); T(st, "big", 690, 300, "Why January 1", "font-size:84px", "start"); T(st, "big", 690, 395, "feels easier", "font-size:84px", "start"); scrib(st, 690, 1160, 425, 8);
@@ -97,6 +105,10 @@ const L = {
   note: { ig() { note(grp(540, 680)); T(st, "big", 540, 1200, "You're not", "font-size:130px"); T(st, "big", 540, 1330, `<tspan fill="${OR}">lazy.</tspan>`, "font-size:130px"); scrib(st, 420, 680, 1360); mark(540, 1620); },
           yt() { note(grp(330, 370, .7)); T(st, "big", 690, 320, "You're not", "font-size:116px", "start"); T(st, "big", 690, 440, `<tspan fill="${OR}">lazy.</tspan>`, "font-size:116px", "start"); scrib(st, 690, 960, 470, 9);
                  T(st, "sub", 694, 550, "your resolution is just a wish", "font-size:36px", "start"); mark(1230, 690, "end"); } },
+  start: { ig() { startArt(grp(540, 700)); T(st, "big", 540, 1170, "How to keep your", "font-size:100px"); T(st, "big", 540, 1282, `<tspan fill="${OR}">resolution</tspan> this year`, "font-size:100px"); scrib(st, 150, 560, 1312);
+                  T(st, "hand", 540, 1420, "change one word", "font-size:64px"); mark(540, 1620); },
+           yt() { startArt(grp(320, 370, .72)); T(st, "big", 660, 290, "How to keep", "font-size:84px", "start"); T(st, "big", 660, 390, `your <tspan fill="${OR}">resolution</tspan>`, "font-size:84px", "start");
+                  scrib(st, 860, 1230, 420, 8); T(st, "hand", 664, 520, "change one word", "font-size:60px", "start"); mark(1230, 690, "end"); } },
   loop: { ig() { loopArt(grp(540, 700)); T(st, "big", 540, 1150, "How to break the", "font-size:100px"); T(st, "big", 540, 1262, `<tspan fill="${OR}">loop of failure</tspan>`, "font-size:108px"); scrib(st, 210, 870, 1295);
                  T(st, "sub", 540, 1390, "and make 2027 the year it sticks"); mark(540, 1620); },
           yt() { loopArt(grp(300, 360, .9)); T(st, "big", 600, 290, "How to break the", "font-size:74px", "start"); T(st, "big", 600, 392, `<tspan fill="${OR}">loop of failure</tspan>`, "font-size:82px", "start");

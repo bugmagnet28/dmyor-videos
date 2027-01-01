@@ -10,7 +10,7 @@ building `reels/sample-fresh-start` (Paper lesson) and `reels/sample-abstract` (
 **The aim is a reel Sanyam approves without another round of edits.** If a rule below would be broken, fix it
 before showing him, not after.
 
-Worked examples (copy, don't reinvent): `reels/sample-fresh-start/` and `reels/sample-abstract/`.
+Worked examples (copy, don't reinvent): `reels/choose-to-do/` (Paper with the hand-made look, the scaffold source), `reels/sample-fresh-start/` and `reels/sample-abstract/`.
 
 ## 1. Why these reels exist
 

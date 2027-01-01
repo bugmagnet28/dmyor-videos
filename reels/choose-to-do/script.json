@@ -1,0 +1,21 @@
+{
+ "title": "Choose to do, not to stop",
+ "source": "Oscarsson, Carlbring, Andersson & Rozental (2020), A large-scale experiment on New Year's resolutions, PLOS ONE. 1,066 people, 1 year: approach goals 58.9% successful vs avoidance goals 47.1%.",
+ "lines": [
+  ["proof", "Researchers in Stockholm followed over a thousand people and their New Year's resolutions for an entire year!", "Researchers in Stockholm followed 1,000+ people and their resolutions for a full year.", 0.35, 1.0],
+  ["proof", "And one small thing decided who made it. People who wrote their goal as something to start had a much better success rate than people who wrote it as something to stop.", "People who wrote a goal to START did much better than people who wrote a goal to STOP.", 0.45],
+  ["proof", "Fifty nine percent, against forty seven.", "59% vs 47%", 0.5],
+  ["why", "So why would the wording matter that much?", "So why would the wording matter that much?", 0.35],
+  ["idea", "Because stop gives you nothing to choose. It only gives you something to fight, every single day.", "\"Stop\" gives you nothing to choose. Only something to fight, every day.", 0.45],
+  ["mirror", "Think about the resolution you made last night. Quit junk food. Stop scrolling. Stop wasting money.", "Quit junk food. Stop scrolling. Stop wasting money.", 0.45],
+  ["turn", "But here's the catch... a stop goal never ends. You have to win against the craving every evening, and the one time you lose, it feels like you failed the whole year.", "A stop goal never ends. Lose once, and it feels like you failed the whole year.", 0.5],
+  ["empathy", "And it's not because you're weak. Willpower just runs out by the end of the day. Fighting is not a plan.", "It's not because you're weak. Willpower runs out. Fighting is not a plan.", 0.5],
+  ["reframe", "So what if, instead of something to stop, you gave yourself a choice to make?", "What if, instead of something to stop, you gave yourself a choice to make?", 0.4],
+  ["story", "Let's say your goal is to quit junk food. Tonight, after dinner, the craving shows up. Instead of fighting it, you've already decided. After dinner, I eat a bowl of fruit.", "Quit junk food  →  After dinner, I eat a bowl of fruit.", 0.45],
+  ["story", "Stop scrolling becomes, I read ten pages before bed. Stop wasting money becomes, I put a little money in savings every Sunday.", "Stop scrolling → Read 10 pages before bed.  Stop wasting money → Save a little every Sunday.", 0.45],
+  ["compound", "Each one is a small choice you can actually win today. And every time you make it, you're not resisting anymore. You're moving!", "A small choice you can win today. Not resisting. Moving.", 0.5],
+  ["restart", "And if you miss one evening? That's okay! The next choice is right there, tomorrow after dinner.", "Missed one? The next choice is tomorrow after dinner.", 0.5],
+  ["today", "So take the resolution you made for this year, and rewrite it. Not what you'll stop, but what you'll start. One choice you can make today.", "Rewrite your resolution: not what you'll stop, but one choice you'll START today.", 0.5],
+  ["cta", "If you want to see how to break your goal down into choices and small steps, type start in the comments, and I'll send you the details.", "Type START in the comments for the details.", 0.6]
+ ]
+}

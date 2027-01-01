@@ -1,0 +1,302 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-500.woff2);font-weight:500}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#121417}
+svg{display:block}
+.lab{font:700 26px IT;letter-spacing:.2em;fill:#f17501}
+.cap{font:600 52px IT;fill:#111128;text-anchor:middle}
+.h1{font:800 76px IT;fill:#111128;text-anchor:middle;letter-spacing:-.02em}
+.h2{font:700 46px IT;fill:#111128;text-anchor:middle}
+.sub{font:600 34px IT;fill:#5b5b72;text-anchor:middle}
+.hand{font:700 60px CV;fill:#f17501;text-anchor:middle}
+.chip{font:700 34px IT;fill:#fff;text-anchor:middle}
+.bp{font:600 26px IT;fill:#8ECAE6;letter-spacing:.1em}
+.bpv{font:800 64px IT;fill:#fff}
+.num{font:500 230px IT;text-anchor:middle;dominant-baseline:central;fill:#F2F2F0}
+.omsg{font:500 40px IT;text-anchor:middle;fill:#9a9ca3}
+.ologo{font:800 32px IT;text-anchor:middle;fill:#5d6068}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+  <filter id="hand" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="w"/>
+    <feDropShadow in="w" dx="0" dy="6" stdDeviation="5" flood-color="#5a4626" flood-opacity=".13"/>
+  </filter>
+  <filter id="paper" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920">
+    <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3"/>
+    <feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .5 0"/>
+  </filter>
+  <radialGradient id="vign" cx=".5" cy=".42" r=".75"><stop offset=".6" stop-color="#7a5a2a" stop-opacity="0"/><stop offset="1" stop-color="#7a5a2a" stop-opacity=".13"/></radialGradient>
+  <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="1080" height="1920" fill="#FBF6EE"/>
+<g id="lesson">
+  <g id="stage" filter="url(#hand)"></g>
+  <rect width="1080" height="1920" filter="url(#paper)" opacity=".18" style="mix-blend-mode:multiply"/>
+  <rect width="1080" height="1920" fill="url(#vign)"/>
+  <g id="caps"></g>
+</g>
+<g id="opener">
+  <rect width="1080" height="1920" fill="#121417"/>
+  <g id="ticks"></g><g id="onums"></g>
+  <text class="omsg" x="540" y="1300">These 3 seconds clear your mind</text>
+  <text class="omsg" x="540" y="1356">of everything you just scrolled.</text>
+  <text class="ologo" x="540" y="1780">dmyor<tspan fill="#f17501">.</tspan></text>
+</g>
+</svg>
+<script src="../../brand-style/common.js"></script>
+<script src="timing.js"></script>
+<script>
+// Choose to do, not to stop (Paper lesson, main channel). Source: Oscarsson et al. 2020, PLOS ONE.
+const OFF = 3.4;                                   // narration starts here
+const LN = TIMING.lines.map(l => ({ ...l, s: l.start + OFF, e: l.end + OFF }));
+const INK = "#111128", SUB = "#5b5b72", OR = "#f17501", GR = "#22a85a", CREAM = "#FBF6EE";
+const stage = document.getElementById("stage"), caps = document.getElementById("caps");
+const SFX = [];                                    // [time, name, gain]
+const sfx = (t, n, g = 1) => SFX.push([+t.toFixed(3), n, g]);
+const ups = [];                                    // per-frame updaters
+
+// ---------- opener: 60 ticks, number in the middle ----------
+const CX = 540, CY = 840, polar = (a, r) => [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+const tg = document.getElementById("ticks");
+const ticks = [...Array(60)].map((_, i) => { const a = i / 60 * 2 * Math.PI, long = i % 5 === 0; const [x1, y1] = polar(a, long ? 268 : 278), [x2, y2] = polar(a, 306);
+  return el("line", { x1, y1, x2, y2, stroke: "#2a2d33", "stroke-width": long ? 7 : 5, "stroke-linecap": "round" }, tg); });
+const onums = [3, 2, 1].map(n => { const e = el("text", { x: CX, y: CY + 6, class: "num" }, document.getElementById("onums")); e.textContent = n; return e; });
+[0, 1, 2].forEach(i => sfx(i, "tick", 1)); sfx(3.1, "swoosh", .5);
+ups.push(t => {
+  const n = Math.min(60, Math.floor(t * 20) + 1);
+  ticks.forEach((e, i) => e.setAttribute("stroke", i < n - 1 ? "#F2F2F0" : i === n - 1 ? OR : "#2a2d33"));
+  onums.forEach((e, i) => e.setAttribute("opacity", (i === 0 ? 1 : R(t, i - .1, i + .04)) * (i === 2 ? 1 : 1 - R(t, i + .88, i + 1))));
+  const o = document.getElementById("opener"); const f = R(t, 3.0, 3.5); o.setAttribute("opacity", 1 - f); o.style.display = f >= 1 ? "none" : "";
+});
+
+// ---------- helpers ----------
+const scene = (a, b) => { const g = el("g", { opacity: 0 }, stage); ups.push(t => { const k = Math.min(R(t, a - .25, a + .25), 1 - R(t, b - .3, b)); g.setAttribute("opacity", E(C(k)));
+  const s = 1 + .045 * E(R(t, a - .25, Math.min(b, a + 9))), dy = (1 - E(R(t, a - .25, a + .3))) * 30;   // slow camera push-in per scene
+  g.setAttribute("transform", `translate(${540 * (1 - s)},${780 * (1 - s) + dy}) scale(${s})`); g.style.display = k <= 0 ? "none" : ""; }); return g; };
+const T = (g, cls, x, y, s, extra = {}) => { const e = el("text", Object.assign({ class: cls, x, y }, extra), g); e.innerHTML = s; if (extra["text-anchor"]) e.style.textAnchor = extra["text-anchor"]; return e; };
+const appear = (e, t0, d = .4, rise = 18) => { e.setAttribute("opacity", 0); ups.push(t => { const k = EO(R(t, t0, t0 + d)); e.setAttribute("opacity", k);
+  const tr = e.dataset.base || ""; e.setAttribute("transform", `${tr} translate(0,${(1 - k) * rise})`); }); };
+const draw = (e, t0, t1) => { const f = drawable(e); ups.push(t => f(E(R(t, t0, t1)))); };
+const at = (i, frac = 0) => LN[i].s + (LN[i].e - LN[i].s) * frac;
+const sceneEnd = i => (i + 1 < LN.length ? LN[i + 1].s : LN[i].e + 1.2);
+
+// ---------- captions: word by word, max 3 lines ----------
+function wrap(s, n = 24) { const w = s.split(" "), L = [[]]; let c = 0; for (const x of w) { if (c + x.length > n && L[L.length - 1].length) { L.push([]); c = 0; } L[L.length - 1].push(x); c += x.length + 1; } return L; }
+LN.forEach((l, i) => {
+  const g = el("g", {}, caps), lines = wrap(l.caption), words = []; const y0 = 1430 - (lines.length - 1) * 33;
+  lines.forEach((ws, j) => { const t = el("text", { class: "cap", x: 540, y: y0 + j * 66 }, g); ws.forEach(w => { const sp = el("tspan", {}, t); sp.textContent = w + " "; words.push(sp); }); });
+  const end = i + 1 < LN.length ? LN[i + 1].s - .05 : l.e + .3;
+  ups.push(t => { const vis = t >= l.s - .05 && t < end; g.style.display = vis ? "" : "none"; if (!vis) return;
+    words.forEach((sp, k) => sp.setAttribute("opacity", t >= l.s + (l.e - l.s) * .92 * k / words.length ? 1 : .18)); });
+});
+
+
+// ================= Choose to do, not to stop =================
+const NOTE = "#FFE58A", PAPER = "#fff", LINE = "#e7dccb", BLUE = "#8ECAE6", GREY = "#b9b2a6";
+const wrapG = (parent, x, y) => { const g = el("g", {}, parent); g.dataset.base = `translate(${x},${y})`; g.setAttribute("transform", g.dataset.base); return g; };
+const strike = (g, x1, x2, y, t0, t1, color = OR) => { const p = el("path", { d: `M ${x1} ${y} C ${(x1 + x2) / 2} ${y - 6} ${(x1 + x2) / 2} ${y + 6} ${x2} ${y - 2}`, fill: "none", stroke: color, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(p, t0, t1); return p; };
+const sticky = (parent, x, y, rot, text, size = 52) => { const g = wrapG(parent, x, y); const inner = el("g", { transform: `rotate(${rot})` }, g);
+  el("rect", { x: -190, y: -95, width: 380, height: 190, rx: 6, fill: NOTE }, inner); el("rect", { x: -190, y: -95, width: 380, height: 30, fill: "#f5d56a" }, inner);
+  T(inner, "hand", 0, 30, text, { fill: INK, style: `font-size:${size}px` }); return g; };
+
+// ---------- 0-2 proof: 1,066 people tracked for a year, START vs STOP, 59% vs 47% ----------
+{ const g = scene(LN[0].s, sceneEnd(2));
+  el("rect", { x: 80, y: 300, width: 920, height: 960, rx: 28, fill: "#0B2545" }, g); el("rect", { x: 80, y: 300, width: 920, height: 960, rx: 28, fill: "url(#g1)" }, g);
+  T(g, "bp", 130, 370, "NEW YEAR'S RESOLUTIONS, TRACKED");
+  T(g, "bp", 130, 1220, "SOURCE: OSCARSSON ET AL., STOCKHOLM UNIVERSITY, PLOS ONE 2020", { style: "font-size:19px;opacity:.75" });
+  // people grid: 20 x 9 dots fill in, then split into two groups
+  const dots = [], cols = 20, rows = 9;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const i = r * cols + c, x = 160 + c * 40, y = 470 + r * 40;
+    const d = el("circle", { cx: x, cy: y, r: 12, fill: "#fff", opacity: 0 }, g); dots.push([d, x, y, c < 10]);
+    const t0 = at(0, .08 + .35 * (i / (cols * rows))); ups.push(t => { const k = R(t, t0, t0 + .15), sp = E(R(t, at(1, .35), at(1, .6))), out = 1 - R(t, at(2, .0), at(2, .15));
+      d.setAttribute("opacity", k * out); d.setAttribute("fill", sp > 0 ? (c < 10 ? OR : BLUE) : "#fff"); d.setAttribute("cx", x + (c < 10 ? -30 : 30) * sp); }); }
+  const n = T(g, "bpv", 130, 880, "1,066 people"); appear(n, at(0, .4));
+  // year strip: 12 months fill across
+  const months = "JFMAMJJASOND".split(""), mg = el("g", {}, g); ups.push(t => mg.style.opacity = 1 - R(t, at(1, .3), at(1, .45)));
+  months.forEach((m, i) => { const x = 160 + i * 66; el("rect", { x, y: 940, width: 56, height: 56, rx: 10, fill: "none", stroke: "#fff", "stroke-opacity": .35, "stroke-width": 2 }, mg);
+    const f = el("rect", { x, y: 940, width: 56, height: 56, rx: 10, fill: BLUE, opacity: 0 }, mg); T(mg, "bp", x + 28, 978, m, { "text-anchor": "middle", style: "font-size:22px;fill:#fff" });
+    const t0 = at(0, .55 + i * .035); ups.push(t => f.setAttribute("opacity", .55 * R(t, t0, t0 + .08) * (1 - R(t, at(1, .3), at(1, .45))))); });
+  const yr = T(g, "bp", 130, 1050, "FOR ONE FULL YEAR", { style: "fill:#fff" }); appear(yr, at(0, .8));
+  ups.push(t => { const k = 1 - R(t, at(1, .3), at(1, .45)); [n, yr].forEach(e => e.style.opacity = k); });
+  // two groups
+  const ls = T(g, "bpv", 330, 880, "START", { "text-anchor": "middle", style: "font-size:58px;fill:#f17501" }); appear(ls, at(1, .45));
+  const ls2 = T(g, "bp", 330, 925, "SOMETHING NEW", { "text-anchor": "middle" }); appear(ls2, at(1, .5));
+  const rs = T(g, "bpv", 750, 880, "STOP", { "text-anchor": "middle", style: "font-size:58px;fill:#8ECAE6" }); appear(rs, at(1, .7));
+  const rs2 = T(g, "bp", 750, 925, "SOMETHING OLD", { "text-anchor": "middle" }); appear(rs2, at(1, .75));
+  // 59 vs 47 bars
+  const base = 1120, H = 7.0;
+  [[330, 59, OR, at(2, .05)], [750, 47, BLUE, at(2, .4)]].forEach(([x, v, col, t0]) => {
+    const b = el("rect", { x: x - 90, y: base, width: 180, height: 0, rx: 10, fill: col }, g), lab = T(g, "bpv", x, base, "", { "text-anchor": "middle", style: "font-size:76px" });
+    ups.push(t => { const k = EO(R(t, t0, t0 + .7)), h = v * H * k; b.setAttribute("y", base - h); b.setAttribute("height", h);
+      lab.setAttribute("y", base - h - 24); lab.textContent = Math.round(v * k) + "%"; lab.style.opacity = R(t, t0, t0 + .1);
+      const hide = t < at(2, 0); [ls, rs, ls2, rs2].forEach(e => e.dataset.y || 0); }); });
+  ups.push(t => { const up = E(R(t, at(2, 0), at(2, .2))); [ls, rs].forEach(e => e.setAttribute("y", 880 - 330 * up)); [ls2, rs2].forEach(e => e.setAttribute("y", 925 - 330 * up)); });
+  const ok = T(g, "bp", 330, 1162, "SUCCEEDED", { "text-anchor": "middle", style: "font-size:22px" }); appear(ok, at(2, .5)); const ok2 = T(g, "bp", 750, 1162, "SUCCEEDED", { "text-anchor": "middle", style: "font-size:22px" }); appear(ok2, at(2, .6)); }
+
+// ---------- 3-4 why: "stop" gives you nothing to choose, only something to fight ----------
+{ const g = scene(LN[3].s, sceneEnd(4));
+  const why = T(g, "hand", 540, 760, "so why?", { style: "font-size:130px" }); appear(why, at(3, .05)); ups.push(t => why.style.opacity = 1 - R(t, at(4, 0), at(4, .08)));
+  const sg = wrapG(g, 540, 560); appear(sg, at(4, .05), .4, 0);
+  const oct = [...Array(8)].map((_, i) => { const a = Math.PI / 8 + i * Math.PI / 4; return `${150 * Math.cos(a)},${150 * Math.sin(a)}`; }).join(" ");
+  el("polygon", { points: oct, fill: PAPER, stroke: INK, "stroke-width": 8, "stroke-linejoin": "round" }, sg); T(sg, "h1", 0, 28, "STOP", { style: "font-size:84px" });
+  const c1 = wrapG(g, 0, 0); appear(c1, at(4, .22));
+  el("rect", { x: 250, y: 790, width: 70, height: 70, rx: 12, fill: "none", stroke: GREY, "stroke-width": 6 }, c1); T(c1, "h2", 350, 842, "nothing to choose", { "text-anchor": "start", fill: SUB });
+  const c2 = wrapG(g, 0, 0); appear(c2, at(4, .55));
+  T(c2, "h2", 540, 990, "only something to fight", { fill: INK });
+  const days = "MTWTFSS".split("");
+  days.forEach((d, i) => { const x = 240 + i * 100, cg = wrapG(g, 0, 0); el("circle", { cx: x, cy: 1110, r: 34, fill: "none", stroke: OR, "stroke-width": 6 }, cg);
+    T(cg, "sub", x, 1122, d, { style: "font-size:30px;font-weight:700", fill: OR }); appear(cg, at(4, .7 + i * .035), .25, 10); }); }
+
+// ---------- 5 mirror: last night's resolutions ----------
+{ const g = scene(LN[5].s, sceneEnd(5));
+  const h = T(g, "sub", 540, 400, "LAST NIGHT, YOU WROTE", { style: "letter-spacing:.16em;font-size:30px;font-weight:700", fill: OR }); appear(h, at(5, .02));
+  [["Quit junk food", 340, 600, -4, .3], ["Stop scrolling", 720, 800, 3, .52], ["Stop wasting money", 420, 1030, -2, .72]].forEach(([s, x, y, r, f]) => {
+    const n = sticky(g, x, y, r, s, s.length > 15 ? 46 : 54); appear(n, at(5, f), .35, 40); }); }
+
+// ---------- 6 turn: a stop goal never ends; lose one evening and the whole year feels failed ----------
+{ const g = scene(LN[6].s, sceneEnd(6));
+  const h = T(g, "h1", 540, 420, "It never ends."); appear(h, at(6, .12));
+  const lab = T(g, "sub", 540, 500, "EVERY EVENING, YOU VS THE CRAVING", { style: "letter-spacing:.12em;font-size:26px;font-weight:700" }); appear(lab, at(6, .25));
+  const N = 14, marks = [];
+  for (let i = 0; i < N; i++) { const x = 170 + (i % 7) * 123, y = 640 + Math.floor(i / 7) * 150, lost = i === 11, c = wrapG(g, 0, 0);
+    el("rect", { x: x - 48, y: y - 48, width: 96, height: 96, rx: 14, fill: PAPER, stroke: LINE, "stroke-width": 3 }, c);
+    const m = lost ? el("path", { d: `M ${x - 22} ${y - 22} L ${x + 22} ${y + 22} M ${x + 22} ${y - 22} L ${x - 22} ${y + 22}`, stroke: OR, "stroke-width": 9, "stroke-linecap": "round" }, c)
+                   : el("path", { d: `M ${x - 22} ${y + 2} L ${x - 6} ${y + 18} L ${x + 24} ${y - 18}`, fill: "none", stroke: GR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, c);
+    const t0 = lost ? at(6, .6) : at(6, .28 + i * .022); m.setAttribute("opacity", 0); ups.push(t => m.setAttribute("opacity", R(t, t0, t0 + .12)));
+    appear(c, at(6, .25 + i * .012), .25, 0); marks.push([m, lost]); }
+  ups.push(t => { const k = R(t, at(6, .68), at(6, .82)); marks.forEach(([m, lost]) => { if (!lost && t > at(6, .68)) m.setAttribute("opacity", 1 - .8 * k); }); });
+  const st = wrapG(g, 540, 1090); const si = el("g", {}, st); el("rect", { x: -300, y: -62, width: 600, height: 124, rx: 14, fill: "none", stroke: OR, "stroke-width": 8, transform: "rotate(-4)" }, si);
+  T(si, "h2", 0, 16, "FAILED THE YEAR?", { fill: OR, transform: "rotate(-4)", style: "font-size:56px;font-weight:800" });
+  ups.push(t => { const k = R(t, at(6, .8), at(6, .86)); si.setAttribute("opacity", k); si.setAttribute("transform", `scale(${1.6 - .6 * E(k)})`); }); }
+
+// ---------- 7 empathy: willpower runs out by the end of the day ----------
+{ const g = scene(LN[7].s, sceneEnd(7));
+  const h = T(g, "h2", 540, 440, "not weak", { fill: SUB }); appear(h, at(7, .05)); strike(g, 430, 650, 428, at(7, .2), at(7, .3), GREY);
+  T(g, "sub", 160, 590, "WILLPOWER", { "text-anchor": "start", style: "letter-spacing:.14em;font-size:28px;font-weight:700", fill: OR });
+  el("rect", { x: 150, y: 620, width: 740, height: 150, rx: 24, fill: "none", stroke: INK, "stroke-width": 7 }, g); el("rect", { x: 895, y: 660, width: 30, height: 70, rx: 8, fill: INK }, g);
+  const lv = el("rect", { x: 168, y: 638, width: 704, height: 114, rx: 14, fill: GR }, g);
+  const clock = T(g, "h1", 540, 900, "8 am", { style: "font-size:64px" });
+  const hrs = ["8 am", "11 am", "2 pm", "5 pm", "8 pm", "10 pm"], t0 = at(7, .25), t1 = at(7, .7);
+  ups.push(t => { const k = E(R(t, t0, t1)); lv.setAttribute("width", Math.max(20, 704 * (1 - .95 * k))); lv.setAttribute("fill", k > .7 ? OR : k > .4 ? "#f2b233" : GR);
+    clock.textContent = hrs[Math.min(hrs.length - 1, Math.floor(k * hrs.length))]; });
+  const fp = T(g, "h1", 540, 1130, "Fighting is not a plan."); appear(fp, at(7, .78), .5); }
+
+// ---------- 8 reframe: something to stop -> a choice to make ----------
+{ const g = scene(LN[8].s, sceneEnd(8));
+  const a = T(g, "h2", 540, 560, "something to stop", { fill: SUB }); appear(a, at(8, .12)); strike(g, 330, 750, 548, at(8, .4), at(8, .5), GREY);
+  const ar = el("path", { d: "M 540 620 V 760", stroke: OR, "stroke-width": 8, "stroke-linecap": "round" }, g); draw(ar, at(8, .5), at(8, .62));
+  const hd = el("path", { d: "M 515 735 L 540 765 L 565 735", fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); draw(hd, at(8, .6), at(8, .66));
+  const c = T(g, "h1", 540, 880, "a choice to make", { style: "font-size:96px" }); appear(c, at(8, .68), .5);
+  const u = el("path", { d: "M 200 915 C 400 945 680 945 880 915", fill: "none", stroke: OR, "stroke-width": 9, "stroke-linecap": "round" }, g); draw(u, at(8, .82), at(8, .98)); }
+
+// ---------- 9 story: after dinner, the craving shows up; the choice is already made ----------
+{ const g = scene(LN[9].s, sceneEnd(9));
+  const goal = sticky(g, 540, 430, -3, "Quit junk food", 54); appear(goal, at(9, .02), .35, 30);
+  const clk = wrapG(g, 540, 0); appear(clk, at(9, .2)); T(clk, "hand", 0, 640, "tonight, after dinner", { style: "font-size:62px", fill: SUB });
+  // craving: chips bag
+  const bag = wrapG(g, 330, 880); appear(bag, at(9, .38), .35, 30);
+  el("path", { d: "M -90 -120 L -70 -140 L -50 -120 L -30 -140 L -10 -120 L 10 -140 L 30 -120 L 50 -140 L 70 -120 L 90 -140 L 80 120 L -80 120 Z", fill: "#e84a3c", stroke: INK, "stroke-width": 6, "stroke-linejoin": "round" }, bag);
+  el("ellipse", { cx: 0, cy: 0, rx: 52, ry: 40, fill: "#ffd23f", stroke: INK, "stroke-width": 5 }, bag); T(bag, "chip", 0, 12, "CHIPS", { style: "font-size:26px", fill: INK });
+  const cv = T(g, "sub", 330, 1060, "the craving", { style: "font-size:32px" }); appear(cv, at(9, .42));
+  ups.push(t => { const k = R(t, at(9, .6), at(9, .75)); bag.style.opacity = 1 - .65 * k; cv.style.opacity = Math.min(+cv.getAttribute("opacity"), 1 - .65 * k); });
+  // decided: fruit bowl
+  const bowl = wrapG(g, 760, 900); appear(bowl, at(9, .72), .45, 30);
+  [["#f17501", -50, -40], ["#e84a3c", 10, -58], ["#22a85a", 60, -34], ["#ffd23f", -10, -20]].forEach(([c, x, y]) => el("circle", { cx: x, cy: y, r: 38, fill: c, stroke: INK, "stroke-width": 5 }, bowl));
+  el("path", { d: "M -130 -10 H 130 C 130 80 70 120 0 120 C -70 120 -130 80 -130 -10 Z", fill: PAPER, stroke: INK, "stroke-width": 6, "stroke-linejoin": "round" }, bowl);
+  const dec = T(g, "h2", 760, 1090, "already decided", { style: "font-size:40px" }); appear(dec, at(9, .78));
+  const chk = el("path", { d: "M 860 760 L 885 785 L 930 735", fill: "none", stroke: GR, "stroke-width": 10, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); draw(chk, at(9, .9), at(9, .97)); }
+
+// ---------- 10 story 2: stop -> start, two more rewrites ----------
+{ const g = scene(LN[10].s, sceneEnd(10));
+  const row = (y, from, to, f0, f1, icon) => {
+    const a = T(g, "h2", 540, y, from, { fill: SUB }); appear(a, at(10, f0)); const w = from.length * 11.5; strike(g, 540 - w, 540 + w, y - 12, at(10, f0 + .12), at(10, f0 + .2), GREY);
+    const ar = el("path", { d: `M 540 ${y + 30} V ${y + 90}`, stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, g); draw(ar, at(10, f0 + .18), at(10, f0 + .24));
+    const n = sticky(g, 540, y + 190, f0 < .3 ? -2 : 2, to, 48); n.querySelector("rect").setAttribute("width", 560); n.querySelector("rect").setAttribute("x", -280);
+    n.querySelectorAll("rect")[1].setAttribute("width", 560); n.querySelectorAll("rect")[1].setAttribute("x", -280); appear(n, at(10, f1), .35, 30); icon(n); };
+  row(400, "Stop scrolling", "Read 10 pages before bed", .02, .22, n => {});
+  row(820, "Stop wasting money", "Save a little every Sunday", .5, .72, n => {}); }
+
+// ---------- 11 compound: every choice you win is a step forward ----------
+{ const g = scene(LN[11].s, sceneEnd(11));
+  const N = 7, bw = 112;
+  for (let i = 0; i < N; i++) { const x = 130 + i * bw, h = 70 + i * 70, y = 1200 - h, c = el("g", {}, g);
+    el("rect", { x, y, width: bw - 8, height: h, rx: 6, fill: i === N - 1 ? GR : INK }, c); el("rect", { x, y, width: bw - 8, height: 16, rx: 5, fill: OR }, c);
+    const t0 = at(11, .05 + i * .06); ups.push(t => { const k = EO(R(t, t0, t0 + .35)); c.setAttribute("transform", `translate(0,${-(1 - k) * 500})`); c.setAttribute("opacity", C(k * 4)); }); }
+  const dot = el("circle", { r: 24, fill: OR, stroke: INK, "stroke-width": 5 }, g);
+  ups.push(t => { const k = R(t, at(11, .5), at(11, .95)), i = Math.min(N - 1, Math.floor(k * N)), f = k * N - i, x = 130 + i * bw + 52, y = 1200 - (70 + i * 70) - 26 - Math.sin(Math.min(1, f * 1.6) * Math.PI) * 30;
+    dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.setAttribute("opacity", R(t, at(11, .45), at(11, .5))); });
+  const a = T(g, "hand", 330, 520, "not resisting", { fill: SUB, style: "font-size:58px" }); appear(a, at(11, .55)); strike(g, 200, 460, 505, at(11, .68), at(11, .75), GREY);
+  const b = T(g, "hand", 420, 620, "moving!", { style: "font-size:92px" }); appear(b, at(11, .78)); }
+
+// ---------- 12 restart: missed one evening, the next choice is tomorrow ----------
+{ const g = scene(LN[12].s, sceneEnd(12));
+  T(g, "h2", 540, 520, "every evening is a new choice");
+  for (let i = 0; i < 10; i++) { const x = 160 + i * 84, miss = i === 4, c = el("circle", { cx: x, cy: 800, r: 26, fill: miss ? "none" : OR, stroke: miss ? GREY : OR, "stroke-width": 5, opacity: 0 }, g);
+    const t0 = miss ? at(12, .15) : i < 4 ? at(12, .02 + i * .03) : at(12, .6 + (i - 5) * .05); ups.push(t => c.setAttribute("opacity", E(R(t, t0, t0 + .2)))); }
+  const m = T(g, "sub", 496, 890, "missed", { style: "font-size:28px" }); appear(m, at(12, .2));
+  const ok = T(g, "hand", 540, 660, "that's okay!", { style: "font-size:64px" }); appear(ok, at(12, .4));
+  const arc = el("path", { d: "M 496 760 C 510 690 570 690 580 760", fill: "none", stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, g); draw(arc, at(12, .5), at(12, .62));
+  const tm = T(g, "h2", 540, 1050, "tomorrow, after dinner"); appear(tm, at(12, .72)); }
+
+// ---------- 13 try today: rewrite the resolution ----------
+{ const g = scene(LN[13].s, sceneEnd(13));
+  const pad = el("g", {}, g); el("rect", { x: 110, y: 330, width: 860, height: 820, rx: 18, fill: PAPER, stroke: LINE, "stroke-width": 3 }, pad);
+  for (let r = 0; r < 8; r++) el("path", { d: `M 150 ${450 + r * 90} H 930`, stroke: "#dfe7f3", "stroke-width": 3 }, pad); appear(pad, at(13, .02));
+  const q1 = T(g, "sub", 160, 425, "MY 2027 RESOLUTION", { "text-anchor": "start", fill: OR, style: "letter-spacing:.14em;font-size:26px;font-weight:700" }); appear(q1, at(13, .12));
+  const s1 = T(g, "hand", 170, 520, "Stop ________", { "text-anchor": "start", fill: SUB, style: "font-size:64px" }); appear(s1, at(13, .2));
+  strike(g, 160, 520, 500, at(13, .5), at(13, .58));
+  const s2 = T(g, "hand", 170, 700, "Start ________", { "text-anchor": "start", fill: INK, style: "font-size:76px" }); appear(s2, at(13, .62));
+  const q2 = T(g, "sub", 160, 880, "ONE CHOICE I'LL MAKE TODAY", { "text-anchor": "start", fill: OR, style: "letter-spacing:.14em;font-size:26px;font-weight:700" }); appear(q2, at(13, .8));
+  const l2 = el("path", { d: "M 160 975 C 400 970 650 978 900 972", fill: "none", stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }, g); draw(l2, at(13, .84), at(13, .98)); }
+
+// ---------- 14 call to action through the comments (no product pitch) ----------
+{ const g = scene(LN[14].s, 999);
+  const t = T(g, "h2", 540, 640, "how to break your goal", { fill: SUB }); appear(t, at(14, .05));
+  const h = T(g, "h1", 540, 760, "into choices and steps"); appear(h, at(14, .2));
+  const pill = el("g", {}, g); el("rect", { x: 190, y: 900, width: 700, height: 120, rx: 60, fill: OR }, pill); T(pill, "chip", 540, 978, 'Type “START” below', { style: "font-size:52px;font-weight:800" });
+  appear(pill, at(14, .55), .45); }
+
+// ---------- sound design (Pixabay clips, see mix.py LIB). Each event lands its hit on the given time. ----------
+{ const S = sfx;
+  // 0-2 proof: dots pop in, month clicks, split swoosh, bars rise with a ding and a ping
+  [0, .1, .2, .3].forEach((f, i) => S(at(0, .08 + f), "bubble+" + [0, 2, 4, 7][i], .35)); S(at(0, .4), "minipop", .5);
+  for (let i = 0; i < 12; i += 2) S(at(0, .55 + i * .035), "softclick", .4); S(at(0, .82), "uipop", .45);
+  S(at(1, .35), "swoosh", .5); S(at(1, .45), "minipop", .5); S(at(1, .7), "minipop", .5);
+  S(at(2, .02), "windriser", .5); S(at(2, .12), "ding", .7); S(at(2, .45), "glassping", .5);
+  // 3-4 why: stop sign impact, empty box, days tick in
+  S(at(3, .05), "minipop", .5); S(at(4, .05), "softimpact", .6); S(at(4, .22), "softclick", .5); S(at(4, .55), "uipop", .45);
+  [0, 1, 2, 3, 4, 5, 6].forEach(i => S(at(4, .7 + i * .035) + .05, "marimba+" + [0, 0, 0, 0, 0, 0, 0][i], .22));
+  // 5 sticky notes
+  [.02, .3, .52, .72].forEach((f, i) => S(at(5, f) + .1, i ? "sticky" : "minipop", i ? .8 : .4));
+  // 6 evenings: a tick per win, descend on the lost one, stamp
+  S(at(6, .12), "softimpact", .5); for (let i = 0; i < 14; i += 2) if (i !== 11) S(at(6, .28 + i * .022) + .05, "softclick", .35);
+  S(at(6, .6), "descend", .5); S(at(6, .84), "stamp", .9);
+  // 7 willpower drains, then the line lands
+  S(at(7, .22), "draw", .3); S(at(7, .28), "descend", .45); S(at(7, .78), "softimpact", .5);
+  // 8 reframe
+  S(at(8, .12), "minipop", .4); S(at(8, .42), "pen", .6); S(at(8, .52), "swoosh", .5); S(at(8, .7), "ding", .6);
+  // 9 dinner: note, craving pops, bowl, check
+  S(at(9, .04), "sticky", .7); S(at(9, .4), "uipop", .5); S(at(9, .62), "swoosh", .35); S(at(9, .74), "bubble+4", .6); S(at(9, .92), "checkmark", .7);
+  // 10 two rewrites
+  [.02, .5].forEach(f => { S(at(10, f), "minipop", .4); S(at(10, f + .13), "pen", .55); S(at(10, f + .22) + .1, "sticky", .8); });
+  // 11 staircase climb
+  [0, 2, 4, 7, 9, 12, 14].forEach((st, i) => S(at(11, .05 + i * .06) + .3, "marimba+" + st, .6)); S(at(11, .78), "success", .6);
+  // 12 restart
+  [0, 1, 2, 3].forEach(i => S(at(12, .02 + i * .03) + .1, "marimba+" + [0, 2, 4, 7][i], .35)); S(at(12, .17), "descend", .3); S(at(12, .4), "twinkle", .45);
+  S(at(12, .52), "swoosh", .4); [5, 6, 7, 8, 9].forEach((i, k) => S(at(12, .6 + (i - 5) * .05) + .1, "marimba+" + [7, 9, 12, 14, 16][k], .35));
+  // 13 notebook
+  S(at(13, .02), "bookpage", .6); S(at(13, .2), "write", .6); S(at(13, .5), "pen", .6); S(at(13, .62), "write", .7); S(at(13, .84), "write", .5);
+  // 14 call to action
+  S(at(14, .05), "minipop", .4); S(at(14, .2), "softimpact", .4); S(at(14, .58), "success", .7);
+}
+
+window.DUR = LN[LN.length - 1].e + 1.6; window.SFX = SFX;
+window.seek = t => ups.forEach(f => f(t));
+seek(0); ready();
+</script></body></html>
