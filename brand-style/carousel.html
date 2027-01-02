@@ -1,0 +1,208 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:CV;src:url(../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
+html,body{margin:0;overflow:hidden;background:#FBF6EE;width:1080px;height:1350px}
+svg{display:block}
+.big{font:800 88px IT;fill:#111128;letter-spacing:-.03em}
+.h2{font:700 48px IT;fill:#111128}
+.body{font:600 40px IT;fill:#3c3c52}
+.sub{font:600 34px IT;fill:#5b5b72}
+.kick{font:700 26px IT;fill:#f17501;letter-spacing:.16em}
+.hand{font:700 60px CV;fill:#f17501}
+.bp{font:600 24px IT;fill:#8ECAE6;letter-spacing:.1em}
+.bpt{font:700 38px IT;fill:#fff}
+.bpv{font:800 72px IT;fill:#fff}
+.chip{font:800 40px IT;fill:#fff}
+.mark{font:800 30px IT;fill:#9a96a8;letter-spacing:-.02em}
+.pg{font:700 24px IT;fill:#9a96a8;letter-spacing:.08em}
+</style></head><body>
+<svg id="s" width="1080" height="1350" viewBox="0 0 1080 1350"><defs>
+  <filter id="hand" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1350" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="w"/><feDropShadow in="w" dx="0" dy="6" stdDeviation="5" flood-color="#5a4626" flood-opacity=".13"/></filter>
+  <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .5 0"/></filter>
+  <radialGradient id="vign" cx=".5" cy=".42" r=".75"><stop offset=".6" stop-color="#7a5a2a" stop-opacity="0"/><stop offset="1" stop-color="#7a5a2a" stop-opacity=".13"/></radialGradient>
+  <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/></pattern>
+</defs><rect width="1080" height="1350" fill="#FBF6EE"/><g id="st" filter="url(#hand)"></g><g id="ui"></g>
+<rect width="1080" height="1350" filter="url(#paper)" opacity=".18" style="mix-blend-mode:multiply"/><rect width="1080" height="1350" fill="url(#vign)"/></svg>
+<script src="common.js"></script>
+<script>
+// Instagram carousel template (Paper lesson style, 1080x1350). ?c=choose|doc|fresh&p=1..N   window.N = slide count
+const Q = new URLSearchParams(location.search), CAR = Q.get("c") || "choose", P = +(Q.get("p") || 1);
+const st = document.getElementById("st"), ui = document.getElementById("ui");
+const INK = "#111128", SUB = "#5b5b72", OR = "#f17501", GR = "#22a85a", NAVY = "#0B2545", BLUE = "#8ECAE6", PAPER = "#fff", LINE = "#e7dccb", NOTE = "#FFE58A", GREY = "#b9b2a6";
+const T = (g, cls, x, y, s, style = "", anchor = "middle") => { const e = el("text", { class: cls, x, y, style: `text-anchor:${anchor};${style}` }, g); e.innerHTML = s; return e; };
+const G = (x = 0, y = 0, s = 1, p = st) => el("g", { transform: `translate(${x},${y}) scale(${s})` }, p);
+const scrib = (g, x1, x2, y, w = 8) => el("path", { d: `M ${x1} ${y} C ${x1 + (x2 - x1) * .3} ${y + 9} ${x1 + (x2 - x1) * .7} ${y - 5} ${x2} ${y + 3}`, fill: "none", stroke: OR, "stroke-width": w, "stroke-linecap": "round" }, g);
+const strike = (g, x1, x2, y, c = OR) => el("path", { d: `M ${x1} ${y} C ${(x1 + x2) / 2} ${y - 5} ${(x1 + x2) / 2} ${y + 5} ${x2} ${y - 2}`, fill: "none", stroke: c, "stroke-width": 7, "stroke-linecap": "round" }, g);
+const lines = (g, cls, x, y, arr, lh, style = "", a = "middle") => arr.forEach((s, i) => T(g, cls, x, y + i * lh, s, style, a));
+const kicker = s => T(st, "kick", 540, 170, s);
+const card = (g, x, y, w, h, fill = PAPER, stroke = LINE, sw = 3) => el("rect", { x, y, width: w, height: h, rx: 20, fill, stroke, "stroke-width": sw }, g);
+const note = (g, x, y, w, text, size = 50, color = INK) => { const n = G(x, y, 1, g); el("rect", { x: -w / 2, y: -80, width: w, height: 160, rx: 6, fill: NOTE }, n); el("rect", { x: -w / 2, y: -80, width: w, height: 26, fill: "#f5d56a" }, n);
+  T(n, "hand", 0, 26, text, `font-size:${size}px;fill:${color}`); return n; };
+const check = (g, x, y, s = 1, c = GR) => el("path", { d: `M ${x - 22 * s} ${y} L ${x - 6 * s} ${y + 16 * s} L ${x + 24 * s} ${y - 20 * s}`, fill: "none", stroke: c, "stroke-width": 9 * s, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+const arrowDown = (g, x, y1, y2) => { el("path", { d: `M ${x} ${y1} V ${y2} M ${x - 22} ${y2 - 26} L ${x} ${y2} L ${x + 22} ${y2 - 26}`, fill: "none", stroke: OR, "stroke-width": 8, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); };
+// research card: proof of the source on the slide
+function study(y, who, title, journal, doi, h = 330) {
+  const g = G(0, y); card(g, 90, 0, 900, h, NAVY, NAVY, 0); el("rect", { x: 90, y: 0, width: 900, height: h, rx: 20, fill: "url(#g1)" }, g);
+  T(g, "bp", 140, 62, "THE RESEARCH", "", "start"); T(g, "bpt", 140, 122, who, "font-size:36px", "start");
+  lines(g, "bpt", 140, 182, title, 46, "font-size:32px;font-weight:600;fill:#dfe9f5", "start");
+  T(g, "bp", 140, h - 70, journal, "font-size:22px;letter-spacing:.06em", "start"); T(g, "bp", 140, h - 34, doi, "font-size:22px;letter-spacing:.04em;fill:#f7b267", "start"); return g; }
+function cloud(g, x, y, s = 1, fill = PAPER) { const c = G(x, y, s, g); el("path", { d: "M -150 40 C -220 40 -230 -50 -150 -60 C -150 -140 -40 -160 0 -100 C 40 -170 170 -150 160 -70 C 240 -60 230 40 150 40 Z", fill, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, c); return c; }
+function bed(g, x, y, s = 1) { const b = G(x, y, s, g);
+  el("rect", { x: -310, y: 0, width: 620, height: 150, rx: 16, fill: "#f3e3c8", stroke: INK, "stroke-width": 5 }, b); el("rect", { x: -320, y: -100, width: 30, height: 300, rx: 8, fill: INK }, b); el("rect", { x: 300, y: -40, width: 24, height: 240, rx: 8, fill: INK }, b);
+  el("rect", { x: -270, y: -50, width: 160, height: 70, rx: 30, fill: PAPER, stroke: INK, "stroke-width": 5 }, b); el("path", { d: "M -130 0 C -30 -40 110 -20 290 0 V 100 H -130 Z", fill: OR, opacity: .85, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, b); return b; }
+function shoes(g, x, y, s = 1) { const sh = G(x, y, s, g);
+  [-70, 60].forEach(dx => { el("path", { d: `M ${dx - 60} 20 V -30 C ${dx - 60} -50 ${dx - 20} -55 ${dx - 5} -30 L ${dx + 15} -5 C ${dx + 40} 0 ${dx + 70} 5 ${dx + 70} 20 Z`, fill: OR, stroke: INK, "stroke-width": 5, "stroke-linejoin": "round" }, sh);
+    el("path", { d: `M ${dx - 62} 20 H ${dx + 72}`, stroke: INK, "stroke-width": 10, "stroke-linecap": "round" }, sh);
+    el("path", { d: `M ${dx - 30} -34 l 14 8 M ${dx - 18} -42 l 14 8 M ${dx - 6} -50 l 14 8`, stroke: PAPER, "stroke-width": 5, "stroke-linecap": "round" }, sh); }); return sh; }
+function bars(g, items, base, scale) { items.forEach(([x, v, col, lab, val]) => { el("rect", { x: x - 110, y: base - v * scale, width: 220, height: v * scale, rx: 12, fill: col }, g);
+  if (val) T(g, "bpv", x, base - v * scale - 26, val); T(g, "bp", x, base + 44, lab, "fill:#fff;font-size:24px"); }); }
+function cta(lines2) {   // last slide: interactive close
+  lines(st, "big", 540, 330, lines2, 100, "font-size:80px");
+  const c1 = G(0, 0); card(c1, 110, 600, 860, 130); el("circle", { cx: 175, cy: 682 - 14, r: 12, fill: OR }, c1); T(c1, "h2", 210, 682, "Comment <tspan fill='#f17501'>START</tspan>", "font-size:46px", "start"); T(c1, "sub", 200, 0, "");
+  T(st, "sub", 540, 780, "and I'll send you how to break your goal", "font-size:32px"); T(st, "sub", 540, 826, "into choices and small steps", "font-size:32px");
+  const c2 = G(0, 0); card(c2, 110, 900, 860, 130); el("circle", { cx: 175, cy: 982 - 14, r: 12, fill: OR }, c2); T(c2, "h2", 210, 982, "Save this for your next goal", "font-size:46px", "start");
+  const c3 = G(0, 0); card(c3, 110, 1060, 860, 130); el("circle", { cx: 175, cy: 1142 - 14, r: 12, fill: OR }, c3); T(c3, "h2", 210, 1142, "Send it to someone who needs it", "font-size:46px", "start"); }
+
+const CARS = {
+// ================= 1. Stop vs Start (reel: choose-to-do) =================
+choose: [
+  () => { kicker("BEFORE YOU WRITE YOUR NEXT GOAL");
+    lines(st, "big", 540, 330, ["Most goals are", `written the <tspan fill="${OR}">wrong</tspan> way.`], 104); scrib(st, 560, 800, 450);
+    note(st, 540, 680, 520, "Stop scrolling", 64); strike(st, 330, 750, 700);
+    arrowDown(st, 540, 790, 880); note(st, 540, 1010, 520, "Read 10 pages", 64); check(st, 860, 990, 1.3);
+    T(st, "hand", 540, 1215, "one word changes the odds", "font-size:58px"); },
+  () => { kicker("A 1-YEAR EXPERIMENT");
+    lines(st, "big", 540, 300, ["1,066 people.", "Their resolutions.", "One full year."], 100, "font-size:84px");
+    study(640, "Stockholm University, 2020", ["A large-scale experiment on New Year's", "resolutions: approach-oriented goals are", "more successful than avoidance-oriented"], "OSCARSSON ET AL. · PLOS ONE 15(12)", "doi.org/10.1371/journal.pone.0234097", 400);
+    T(st, "sub", 540, 1180, "They compared two ways of writing a goal.", "font-size:36px"); },
+  () => { kicker("YOUR GUESS");
+    lines(st, "big", 540, 300, ["Which kind of goal", "succeeded more?"], 100, "font-size:84px");
+    [[300, "STOP", "something", "Quit sugar", BLUE], [780, "START", "something", "Eat fruit after dinner", OR]].forEach(([x, a, b, ex, col]) => { const g = G(0, 0);
+      card(g, x - 210, 520, 420, 470, PAPER, col, 6); T(g, "big", x, 660, a, `font-size:84px;fill:${col}`); T(g, "sub", x, 720, b, "font-size:34px");
+      el("path", { d: `M ${x - 150} 780 H ${x + 150}`, stroke: LINE, "stroke-width": 3 }, g); T(g, "hand", x, 870, ex, "font-size:44px;fill:" + INK); });
+    T(st, "h2", 540, 1130, "Guess in your head, then swipe →", "font-size:44px;fill:" + OR); },
+  () => { kicker("THE RESULT");
+    const g = G(0, 0); card(g, 90, 240, 900, 820, NAVY, NAVY, 0); el("rect", { x: 90, y: 240, width: 900, height: 820, rx: 20, fill: "url(#g1)" }, g);
+    T(g, "bp", 140, 300, "RESOLUTIONS KEPT AFTER ONE YEAR", "", "start"); bars(g, [[340, 59, OR, "START GOALS", "59%"], [740, 47, BLUE, "STOP GOALS", "47%"]], 950, 8);
+    T(g, "bp", 140, 1030, "SOURCE: OSCARSSON ET AL., PLOS ONE, 2020", "font-size:20px;opacity:.75", "start");
+    T(st, "h2", 540, 1170, `Goals to <tspan fill="${OR}">start</tspan> something won.`, "font-size:52px"); },
+  () => { kicker("WHY");
+    lines(st, "big", 540, 300, [`"Stop" gives you`, "nothing to choose."], 100, "font-size:84px");
+    T(st, "body", 540, 500, "Only something to fight, every evening.", "font-size:40px");
+    T(st, "kick", 160, 650, "WILLPOWER", "", "start"); el("rect", { x: 150, y: 680, width: 740, height: 130, rx: 24, fill: "none", stroke: INK, "stroke-width": 7 }, st); el("rect", { x: 896, y: 715, width: 28, height: 60, rx: 8, fill: INK }, st);
+    el("rect", { x: 168, y: 698, width: 120, height: 94, rx: 14, fill: OR }, st); T(st, "h2", 540, 890, "by 10 pm", "font-size:52px");
+    lines(st, "body", 540, 1040, [`"Start" gives you one small choice`, "you can actually win today."], 56, "font-size:40px;fill:" + INK); },
+  () => { kicker("REWRITE IT LIKE THIS");
+    [["Quit junk food", "After dinner, I eat a bowl of fruit"], ["Stop scrolling", "I read 10 pages before bed"], ["Stop wasting money", "I save a little every Sunday"]].forEach(([a, b], i) => { const y = 280 + i * 330, g = G(0, 0);
+      T(g, "h2", 540, y, a, "fill:" + SUB); const w = a.length * 12.5; strike(g, 540 - w, 540 + w, y - 14, GREY); arrowDown(g, 540, y + 24, y + 80); note(g, 540, y + 180, 820, b, 50); }); },
+  () => { kicker("AND IF YOU MISS ONE?");
+    lines(st, "big", 540, 300, ["That's okay.", `The next choice is`, `<tspan fill="${OR}">tomorrow.</tspan>`], 100, "font-size:84px");
+    for (let i = 0; i < 10; i++) { const x = 160 + i * 84, m = i === 4; el("circle", { cx: x, cy: 720, r: 28, fill: m ? "none" : OR, stroke: m ? GREY : OR, "stroke-width": 5 }, st); }
+    T(st, "sub", 496, 800, "missed", "font-size:28px"); el("path", { d: "M 496 680 C 510 610 570 610 580 680", fill: "none", stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, st);
+    lines(st, "body", 540, 960, ["One missed evening doesn't break it.", "Just make the next choice."], 60); },
+  () => { kicker("YOUR TURN");
+    lines(st, "big", 540, 290, ["Rewrite your goal", "in the comments"], 96, "font-size:80px");
+    const g = G(0, 0); card(g, 110, 440, 860, 300); T(g, "hand", 170, 540, "Stop ____________", "font-size:60px;fill:" + SUB, "start"); strike(g, 160, 560, 522);
+    T(g, "hand", 170, 660, "Start ____________", "font-size:66px;fill:" + INK, "start");
+    const c1 = G(0, 0); card(c1, 110, 800, 860, 120); el("circle", { cx: 175, cy: 876 - 14, r: 12, fill: OR }, c1); T(c1, "h2", 210, 876, "Comment <tspan fill='#f17501'>START</tspan> for the full breakdown", "font-size:38px", "start");
+    const c2 = G(0, 0); card(c2, 110, 950, 860, 120); el("circle", { cx: 175, cy: 1026 - 14, r: 12, fill: OR }, c2); T(c2, "h2", 210, 1026, "Save this for your next goal", "font-size:40px", "start");
+    const c3 = G(0, 0); card(c3, 110, 1100, 860, 120); el("circle", { cx: 175, cy: 1176 - 14, r: 12, fill: OR }, c3); T(c3, "h2", 210, 1176, "Send it to a friend with a goal", "font-size:40px", "start"); },
+],
+// ================= 2. Dream, obstacle, choice (reel: dream-obstacle-choice) =================
+doc: [
+  () => { kicker("SOMETHING NOBODY TELLS YOU");
+    lines(st, "big", 540, 330, ["Picturing your dream", `can <tspan fill="${OR}">drain</tspan> the energy`, "to chase it."], 100, "font-size:80px"); scrib(st, 380, 600, 450);
+    cloud(st, 540, 780, 1.3); T(st, "hand", 540, 770, "the perfect future", "font-size:50px;fill:" + INK);
+    T(st, "h2", 540, 1130, "Here's the 3-step fix, in order →", "font-size:46px;fill:" + OR); },
+  () => { kicker("THE RESEARCH");
+    lines(st, "big", 540, 290, ["Only the happy ending?", "Your body relaxes."], 96, "font-size:76px");
+    study(450, "New York University, 2011", ["Positive fantasies about idealized", "futures sap energy"], "KAPPES &amp; OETTINGEN · J. EXP. SOCIAL PSYCHOLOGY 47(4)", "doi.org/10.1016/j.jesp.2011.02.003", 370);
+    lines(st, "body", 540, 900, ["People who imagined a perfect future", "had lower blood pressure, a sign of", "less energy, as if the goal was", "already done."], 56, "font-size:38px"); },
+  () => { kicker("BUT HERE'S THE TWIST");
+    const g = G(0, 0); card(g, 90, 220, 900, 760, NAVY, NAVY, 0); el("rect", { x: 90, y: 220, width: 900, height: 760, rx: 20, fill: "url(#g1)" }, g);
+    T(g, "bp", 140, 280, "ENERGY TO ACT", "", "start"); bars(g, [[330, 24, BLUE, "DREAM ONLY", "LESS"], [750, 60, OR, "DREAM + OBSTACLE", "MORE"]], 860, 8); T(g, "bp", 140, 950, "OETTINGEN ET AL. · PSPB 35(5), 2009 · doi.org/10.1177/0146167208330856", "font-size:18px;opacity:.8", "start");
+    lines(st, "body", 540, 1080, ["Add the obstacle right after the dream,", "and people got more energy, not less."], 56, "font-size:38px;fill:" + INK); },
+  () => { kicker("STEP 1 OF 3");
+    lines(st, "big", 540, 300, ["Picture the dream."], 100, "font-size:84px");
+    cloud(st, 540, 700, 1.5); const f = G(540, 690, 1.5); el("path", { d: "M -20 10 V -110", stroke: INK, "stroke-width": 6, "stroke-linecap": "round" }, f); el("path", { d: "M -20 -108 L 60 -86 L -20 -64 Z", fill: OR }, f);
+    lines(st, "body", 540, 970, ["Make it specific.", "Running every morning, feeling lighter."], 56, "font-size:38px");
+    T(st, "hand", 540, 1170, "then don't stop there ↓", "font-size:60px"); },
+  () => { kicker("STEP 2 OF 3");
+    lines(st, "big", 540, 290, ["Picture what", `will <tspan fill="${OR}">stop</tspan> you.`], 100, "font-size:84px");
+    bed(st, 540, 640, .95); T(st, "hand", 540, 930, "the bed is warm", "font-size:64px");
+    lines(st, "body", 540, 1060, ["Be honest. Name the one real thing,", "inside you or around you."], 56, "font-size:38px"); },
+  () => { kicker("STEP 3 OF 3");
+    lines(st, "big", 540, 290, ["Decide the choice", "for that moment."], 100, "font-size:84px");
+    const g = G(0, 0); card(g, 110, 470, 860, 330);
+    T(g, "kick", 160, 540, "WHEN", "", "start"); T(g, "h2", 160, 600, "the alarm rings,", "font-size:50px", "start");
+    T(g, "kick", 160, 680, "I WILL", "", "start"); T(g, "h2", 160, 740, `put my shoes on, <tspan fill="${OR}">before I think.</tspan>`, "font-size:46px", "start");
+    shoes(st, 540, 960, 1.2);
+    T(st, "body", 540, 1130, "Decided tonight, not at 6 am.", "font-size:40px"); },
+  () => { kicker("TRY IT NOW");
+    lines(st, "big", 540, 280, ["Fill this in"], 100, "font-size:84px"); T(st, "sub", 540, 350, "screenshot it, or write it in the comments", "font-size:32px");
+    [["MY DREAM", 440], ["WHAT WILL STOP ME", 660], ["MY CHOICE: WHEN ___, I WILL ___", 880]].forEach(([k, y], i) => { const g = G(0, 0); card(g, 110, y, 860, 180);
+      el("circle", { cx: 180, cy: y + 90, r: 34, fill: i === 2 ? OR : "none", stroke: i === 2 ? OR : INK, "stroke-width": 5 }, g); T(g, "h2", 180, y + 106, String(i + 1), `font-size:40px;fill:${i === 2 ? "#fff" : INK}`);
+      T(g, "kick", 250, y + 70, k, "font-size:24px", "start"); el("path", { d: `M 250 ${y + 130} H 910`, stroke: LINE, "stroke-width": 4 }, g); });
+    T(st, "hand", 540, 1170, "dream → obstacle → choice", "font-size:58px"); },
+  () => { kicker("KEEP THIS");
+    lines(st, "big", 540, 280, ["What's the obstacle", "that always stops you?"], 96, "font-size:72px");
+    const c1 = G(0, 0); card(c1, 110, 470, 860, 120); el("circle", { cx: 175, cy: 546 - 14, r: 12, fill: OR }, c1); T(c1, "h2", 210, 546, "Tell me below. I reply to everyone.", "font-size:38px", "start");
+    const c2 = G(0, 0); card(c2, 110, 620, 860, 120); el("circle", { cx: 175, cy: 696 - 14, r: 12, fill: OR }, c2); T(c2, "h2", 210, 696, "Comment <tspan fill='#f17501'>START</tspan> for the full breakdown", "font-size:38px", "start");
+    const c3 = G(0, 0); card(c3, 110, 770, 860, 120); el("circle", { cx: 175, cy: 846 - 14, r: 12, fill: OR }, c3); T(c3, "h2", 210, 846, "Save this for your next goal", "font-size:40px", "start");
+    const c4 = G(0, 0); card(c4, 110, 920, 860, 120); el("circle", { cx: 175, cy: 996 - 14, r: 12, fill: OR }, c4); T(c4, "h2", 210, 996, "Send it to a friend who dreams big", "font-size:40px", "start");
+    T(st, "sub", 540, 1170, "Sources: Kappes &amp; Oettingen 2011; Oettingen et al. 2009", "font-size:26px"); },
+],
+// ================= 3. The fresh start effect (reel: sample-fresh-start) =================
+fresh: [
+  () => { kicker("EVER NOTICED THIS?");
+    lines(st, "big", 540, 330, ["Why starting feels", `easier on a <tspan fill="${OR}">Monday</tspan>`, "or a 1st."], 100, "font-size:80px"); scrib(st, 560, 830, 450);
+    const g = G(540, 800); [["MON", -260], ["1st", 0], ["JAN 1", 260]].forEach(([s, x], i) => { el("rect", { x: x - 105, y: -120, width: 210, height: 230, rx: 16, fill: PAPER, stroke: OR, "stroke-width": 6 }, g);
+      el("rect", { x: x - 105, y: -120, width: 210, height: 56, rx: 14, fill: OR }, g); T(g, "big", x, 40, s, "font-size:" + (s.length > 3 ? 56 : 66) + "px"); });
+    T(st, "h2", 540, 1130, "It has a name. Swipe →", "font-size:46px;fill:" + OR); },
+  () => { kicker("THE RESEARCH");
+    lines(st, "big", 540, 290, [`Searches for "diet"`, `jump <tspan fill="${OR}">82%</tspan> on Jan 1.`], 100, "font-size:80px");
+    study(470, "Wharton, 2014", ["The fresh start effect: temporal", "landmarks motivate aspirational behavior"], "DAI, MILKMAN &amp; RIIS · MANAGEMENT SCIENCE 60(10)", "doi.org/10.1287/mnsc.2014.1901", 370);
+    lines(st, "body", 540, 930, ["They rise at the start of every week too.", "So do gym visits and goal sign-ups."], 56, "font-size:38px"); },
+  () => { kicker("WHY IT HAPPENS");
+    lines(st, "big", 540, 300, ["The fresh start effect"], 100, "font-size:76px"); scrib(st, 190, 890, 340);
+    el("path", { d: "M 540 470 V 960", stroke: OR, "stroke-width": 10, "stroke-linecap": "round" }, st);
+    T(st, "h2", 300, 730, "old you", "fill:" + SUB); T(st, "h2", 780, 730, "new you");
+    lines(st, "body", 540, 1070, ["A new date draws a line", "between your past and your future."], 56, "font-size:40px"); },
+  () => { kicker("THE CATCH");
+    lines(st, "big", 540, 300, ["The motivation fades."], 100, "font-size:80px");
+    T(st, "kick", 150, 470, "MOTIVATION", "", "start"); el("rect", { x: 150, y: 490, width: 780, height: 60, rx: 30, fill: "#efe6d8" }, st); el("rect", { x: 150, y: 490, width: 140, height: 60, rx: 30, fill: OR }, st);
+    T(st, "kick", 150, 630, "RESULTS YOU CAN SEE", "fill:" + INK, "start"); el("rect", { x: 150, y: 650, width: 780, height: 60, rx: 30, fill: "#efe6d8" }, st); el("rect", { x: 150, y: 650, width: 60, height: 60, rx: 30, fill: INK, opacity: .35 }, st);
+    T(st, "hand", 700, 800, "still nothing", "font-size:54px;fill:" + SUB);
+    lines(st, "body", 540, 960, ["Real goals take months.", "For weeks you see no proof,", "and a fresh start alone can't carry you."], 56, "font-size:38px"); },
+  () => { kicker("THE FIX");
+    lines(st, "big", 540, 290, ["Turn the goal", `into <tspan fill="${OR}">choices.</tspan>`], 100, "font-size:84px");
+    const g = G(0, 0); card(g, 110, 470, 860, 150); T(g, "kick", 160, 530, "THE DREAM", "", "start"); T(g, "h2", 160, 590, "Read 24 books this year", "font-size:46px", "start");
+    arrowDown(st, 540, 650, 740);
+    const h = G(0, 0); card(h, 110, 770, 860, 250, PAPER, OR, 5); T(h, "kick", 160, 830, "THE CHOICE TONIGHT", "", "start");
+    T(h, "h2", 160, 900, "Scroll a little longer", "font-size:44px;fill:" + SUB, "start"); strike(h, 150, 610, 886, GREY);
+    T(h, "h2", 160, 975, "or read a few pages", "font-size:46px", "start"); check(h, 880, 960, 1.2);
+    T(st, "body", 540, 1130, "Make it enough times and it becomes direction.", "font-size:36px"); },
+  () => { kicker("MISSED A DAY?");
+    lines(st, "big", 540, 300, ["You don't need", "to wait for Monday."], 100, "font-size:80px");
+    for (let i = 0; i < 10; i++) { const x = 160 + i * 84, m = i === 4; el("circle", { cx: x, cy: 700, r: 28, fill: m ? "none" : OR, stroke: m ? GREY : OR, "stroke-width": 5 }, st); }
+    el("path", { d: "M 496 660 C 510 590 570 590 580 660", fill: "none", stroke: OR, "stroke-width": 7, "stroke-linecap": "round" }, st);
+    lines(st, "body", 540, 900, ["Every choice is its own fresh start.", "Make the next one, any time."], 60, "font-size:40px"); },
+  () => { kicker("TRY THIS TODAY");
+    const g = G(0, 0); card(g, 110, 230, 860, 560);
+    T(g, "kick", 160, 310, "BY DECEMBER 31, I WANT TO BE", "", "start"); el("path", { d: "M 160 420 H 920", stroke: LINE, "stroke-width": 4 }, g);
+    T(g, "kick", 160, 540, "ONE CHOICE I CAN MAKE TODAY", "", "start"); el("path", { d: "M 160 650 H 920", stroke: LINE, "stroke-width": 4 }, g);
+    const c1 = G(0, 0); card(c1, 110, 850, 860, 120); el("circle", { cx: 175, cy: 926 - 14, r: 12, fill: OR }, c1); T(c1, "h2", 210, 926, "Comment <tspan fill='#f17501'>START</tspan> for the full breakdown", "font-size:38px", "start");
+    const c2 = G(0, 0); card(c2, 110, 1000, 860, 120); el("circle", { cx: 175, cy: 1076 - 14, r: 12, fill: OR }, c2); T(c2, "h2", 210, 1076, "Save this for your next Monday", "font-size:40px", "start"); },
+],
+};
+
+const S = CARS[CAR]; window.N = S.length; S[P - 1]();
+// page counter + brand mark + swipe hint (UI layer, unfiltered for crisp small text)
+T(ui, "pg", 990, 100, `${P} / ${S.length}`, "", "end"); T(ui, "mark", 90, 1290, 'dmyor<tspan fill="#f17501">.</tspan>', "", "start");
+if (P < S.length) T(ui, "pg", 990, 1290, "SWIPE →", "fill:#f17501", "end");
+ready();
+</script></body></html>

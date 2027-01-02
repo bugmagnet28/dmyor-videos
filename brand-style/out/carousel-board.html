@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Carousels</title>
+<style>body{margin:0;padding:24px;background:#FBF6EE;font:16px system-ui;color:#111128}.r{display:flex;gap:12px;overflow-x:auto;padding-bottom:12px}img{width:270px;border-radius:8px;box-shadow:0 3px 12px #0002}h2{margin:28px 0 10px}</style>
+<h1>Carousels</h1>
+<script>
+[["Stop vs Start","choose-to-do",8],["Dream, obstacle, choice","dream-obstacle-choice",8],["The fresh start effect","sample-fresh-start",7]].forEach(([t,s,n])=>{
+document.write(`<h2>${t}</h2><div class="r">`+[...Array(n)].map((_,i)=>`<img src="../../reels/${s}/carousel/${String(i+1).padStart(2,"0")}.png">`).join("")+"</div>")});
+</script>

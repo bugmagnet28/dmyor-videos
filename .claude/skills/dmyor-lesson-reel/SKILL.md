@@ -141,6 +141,21 @@ Rules for both:
   ("two faced" by purc) can't be embedded. `studio/tools/music_bed.py` exists if a licensed track is ever chosen.
   (`studio/tools/add_music.py` is the older mood-arc tool for other formats; don't use it here.)
 
+## 6b. Captions must carry the proof (owner 2027-01-02)
+
+Every caption (post.md) ends with a "📚 Research this is based on:" block: full APA-style citation (authors, year,
+title, journal, volume, pages) plus the doi.org link, verified by search before writing. Viewers asked for proof; the
+caption is where it lives, so the video stays clean.
+
+## 6c. Every reel also gets a carousel (owner 2027-01-02)
+
+Instagram carousel, 1080x1350, same Paper hand-made look: `brand-style/carousel.html?c=<key>&p=N`, render with
+`node brand-style/render_carousel.js <key>` -> `reels/<slug>/carousel/NN.png`, plus `carousel/caption.md`.
+Logic, one idea per slide: 1 the hook (what they'll learn, "swipe"), 2 the research card (who, year, paper title,
+journal, doi = on-slide proof), then the finding (a guess-then-reveal pair is good), why, the steps with a concrete
+example, a fill-in or "your turn" slide, last slide CTA (comment START, save, send). Page counter "n / N", "SWIPE →",
+small `dmyor.` mark. No emoji in slides (they render grey); flat aligned cards, nothing tilted. Any slide count.
+
 ## 7. Covers and thumbnails
 
 Every reel ships covers in **Instagram 1080x1920** (key content inside the 3:4 grid crop) and **YouTube 1280x720**:

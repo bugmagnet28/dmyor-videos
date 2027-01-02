@@ -17,7 +17,9 @@ Dream. Obstacle. Choice. That's how a dream turns into action.
 What's the one obstacle that always stops you? Drop it below 👇
 Want to see how to break your goal into choices? Comment START and I'll send you the details.
 
-Sources: Kappes & Oettingen (2011), "Positive fantasies about idealized futures sap energy," Journal of Experimental Social Psychology 47(4). Oettingen et al. (2009), "Mental contrasting and goal commitment: The mediating role of energization," Personality and Social Psychology Bulletin 35(5).
+📚 Research this is based on:
+1. Kappes, H. B. & Oettingen, G. (2011). Positive fantasies about idealized futures sap energy. Journal of Experimental Social Psychology, 47(4), 719-729. doi.org/10.1016/j.jesp.2011.02.003
+2. Oettingen, G., Mayer, D., Sevincer, A. T., et al. (2009). Mental contrasting and goal commitment: The mediating role of energization. Personality and Social Psychology Bulletin, 35(5), 608-622. doi.org/10.1177/0146167208330856
 
 #goals #goalsetting #psychology #motivation #habits #selfimprovement #mindset #productivity #visionboard #dmyor
 

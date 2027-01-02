@@ -20,7 +20,9 @@ Missed one? The next choice is tomorrow. Keep choosing.
 Try it now: rewrite your 2027 resolution as one thing you'll start today, and drop it in the comments 👇
 Want to see how to break your goal into choices and small steps? Comment START and I'll send you the details.
 
-Source: Oscarsson, Carlbring, Andersson & Rozental (2020). "A large-scale experiment on New Year's resolutions: Approach-oriented goals are more successful than avoidance-oriented goals." PLOS ONE 15(12): e0234097.
+📚 Research this is based on:
+Oscarsson, M., Carlbring, P., Andersson, G. & Rozental, A. (2020). A large-scale experiment on New Year's resolutions: Approach-oriented goals are more successful than avoidance-oriented goals. PLOS ONE, 15(12), e0234097.
+Read it free: doi.org/10.1371/journal.pone.0234097
 
 #newyearsresolution #newyear2027 #goals2027 #goalsetting #habits #selfimprovement #psychology #mindset #productivity #dmyor
 
