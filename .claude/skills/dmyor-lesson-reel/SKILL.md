@@ -156,6 +156,14 @@ journal, doi = on-slide proof), then the finding (a guess-then-reveal pair is go
 example, a fill-in or "your turn" slide, last slide CTA (comment START, save, send). Page counter "n / N", "SWIPE →",
 small `dmyor.` mark. No emoji in slides (they render grey); flat aligned cards, nothing tilted. Any slide count.
 
+**Slide 1 = a poster, not a slide** (owner 2027-01-02: the old cream cover "looks like any AI would generate").
+Thumbnail rules (from research): ONE focal point, headline 3-5 words that reads at grid size, high contrast, a curiosity
+gap that slide 2 answers, one credibility line. House recipe (see `// COVER` in carousel.html, helpers `poster/mega/serif/marker/scribble`):
+full-bleed colour (orange, ink or cream; rotate so the grid alternates), one giant Inter Tight 900 word or hero object
+filling the frame, an Instrument Serif italic line for voice, a Caveat marker tease with "→" ("write this instead →",
+"unless you add step 2 →"). No kicker, no sticky notes, no small UI-like cards on the cover. Nothing touching the edges
+(keep 80px margin). Evergreen words only (no month names). Check it at 1/3 size before shipping.
+
 ## 7. Covers and thumbnails
 
 Every reel ships covers in **Instagram 1080x1920** (key content inside the 3:4 grid crop) and **YouTube 1280x720**:

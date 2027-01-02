@@ -3,6 +3,8 @@
 @font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-600.woff2);font-weight:600}
 @font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-700.woff2);font-weight:700}
 @font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-800.woff2);font-weight:800}
+@font-face{font-family:IT;src:url(../pinterest/2027-goals/fonts/InterTight-normal-900.woff2);font-weight:900}
+@font-face{font-family:IS;src:url(../pinterest/2027-goals/fonts/InstrumentSerif-italic-400.woff2);font-style:italic}
 @font-face{font-family:CV;src:url(../pinterest/2027-goals/fonts/Caveat-normal-700.woff2)}
 html,body{margin:0;overflow:hidden;background:#FBF6EE;width:1080px;height:1350px}
 svg{display:block}
@@ -25,7 +27,7 @@ svg{display:block}
   <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .15  0 0 0 .5 0"/></filter>
   <radialGradient id="vign" cx=".5" cy=".42" r=".75"><stop offset=".6" stop-color="#7a5a2a" stop-opacity="0"/><stop offset="1" stop-color="#7a5a2a" stop-opacity=".13"/></radialGradient>
   <pattern id="g1" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/></pattern>
-</defs><rect width="1080" height="1350" fill="#FBF6EE"/><g id="st" filter="url(#hand)"></g><g id="ui"></g>
+</defs><rect id="bg" width="1080" height="1350" fill="#FBF6EE"/><g id="st" filter="url(#hand)"></g><g id="ui"></g>
 <rect width="1080" height="1350" filter="url(#paper)" opacity=".18" style="mix-blend-mode:multiply"/><rect width="1080" height="1350" fill="url(#vign)"/></svg>
 <script src="common.js"></script>
 <script>
@@ -67,14 +69,24 @@ function cta(lines2) {   // last slide: interactive close
   const c2 = G(0, 0); card(c2, 110, 900, 860, 130); el("circle", { cx: 175, cy: 982 - 14, r: 12, fill: OR }, c2); T(c2, "h2", 210, 982, "Save this for your next goal", "font-size:46px", "start");
   const c3 = G(0, 0); card(c3, 110, 1060, 860, 130); el("circle", { cx: 175, cy: 1142 - 14, r: 12, fill: OR }, c3); T(c3, "h2", 210, 1142, "Send it to someone who needs it", "font-size:46px", "start"); }
 
+// ---- COVER (slide 1): poster style. One focal idea, 3-5 word headline, full colour, readable at grid size ----
+let UIC = null;   // UI colour override for dark covers
+const fit = (e, maxW) => { const w = e.getComputedTextLength(); if (w > maxW) { const fs = parseFloat(getComputedStyle(e).fontSize); e.style.fontSize = (fs * maxW / w) + "px"; } return e; };
+const poster = (bg, ui) => { document.getElementById("bg").setAttribute("fill", bg); UIC = ui; };
+const serif = (g, x, y, s, size, col, a = "middle") => T(g, "", x, y, s, `font:italic 400 ${size}px IS;fill:${col};letter-spacing:-.01em`, a);
+const mega = (g, x, y, s, size, col, a = "middle") => T(g, "", x, y, s, `font:900 ${size}px IT;fill:${col};letter-spacing:-.045em`, a);
+const marker = (g, x, y, s, size, col, a = "middle") => T(g, "", x, y, s, `font:700 ${size}px CV;fill:${col}`, a);
+const scribble = (g, x1, x2, y, col, w = 26) => { let d = `M ${x1} ${y + 30}`; const n = 7; for (let i = 1; i <= n; i++) { const x = x1 + (x2 - x1) * i / n; d += ` L ${x} ${y + (i % 2 ? -34 : 30) + (i * 3 % 7)}`; }
+  return el("path", { d, fill: "none", stroke: col, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" }, g); };
+
 const CARS = {
 // ================= 1. Stop vs Start (reel: choose-to-do) =================
 choose: [
-  () => { kicker("BEFORE YOU WRITE YOUR NEXT GOAL");
-    lines(st, "big", 540, 330, ["Most goals are", `written the <tspan fill="${OR}">wrong</tspan> way.`], 104); scrib(st, 560, 800, 450);
-    note(st, 540, 680, 520, "Stop scrolling", 64); strike(st, 330, 750, 700);
-    arrowDown(st, 540, 790, 880); note(st, 540, 1010, 520, "Read 10 pages", 64); check(st, 860, 990, 1.3);
-    T(st, "hand", 540, 1215, "one word changes the odds", "font-size:58px"); },
+  () => { poster(OR, { t: "#111128", a: "#FBF6EE" });   // COVER
+    serif(st, 540, 260, "This one word is", 96, INK); serif(st, 540, 360, "ruining your goals.", 96, INK);
+    mega(st, 540, 830, "STOP", 330, INK); scribble(st, 140, 940, 700, "#FBF6EE", 30);
+    marker(st, 540, 1065, "write this instead &#8594;", 104, "#FBF6EE");
+    T(st, "", 540, 1170, "1,066 PEOPLE &#183; ONE YEAR &#183; STOCKHOLM UNIVERSITY", "font:800 26px IT;fill:#111128;letter-spacing:.14em;opacity:.8"); },
   () => { kicker("A 1-YEAR EXPERIMENT");
     lines(st, "big", 540, 300, ["1,066 people.", "Their resolutions.", "One full year."], 100, "font-size:84px");
     study(640, "Stockholm University, 2020", ["A large-scale experiment on New Year's", "resolutions: approach-oriented goals are", "more successful than avoidance-oriented"], "OSCARSSON ET AL. · PLOS ONE 15(12)", "doi.org/10.1371/journal.pone.0234097", 400);
@@ -114,10 +126,13 @@ choose: [
 ],
 // ================= 2. Dream, obstacle, choice (reel: dream-obstacle-choice) =================
 doc: [
-  () => { kicker("SOMETHING NOBODY TELLS YOU");
-    lines(st, "big", 540, 330, ["Picturing your dream", `can <tspan fill="${OR}">drain</tspan> the energy`, "to chase it."], 100, "font-size:80px"); scrib(st, 380, 600, 450);
-    cloud(st, 540, 780, 1.3); T(st, "hand", 540, 770, "the perfect future", "font-size:50px;fill:" + INK);
-    T(st, "h2", 540, 1130, "Here's the 3-step fix, in order →", "font-size:46px;fill:" + OR); },
+  () => { poster(INK, { t: "#8d8ba6", a: OR });   // COVER
+    serif(st, 540, 215, "what NYU found about daydreaming", 64, "#d9d4c7");
+    cloud(st, 540, 600, 1.9, "#FBF6EE");
+    const b = G(540, 560); el("rect", { x: -160, y: -62, width: 300, height: 124, rx: 22, fill: "none", stroke: INK, "stroke-width": 12 }, b); el("rect", { x: 146, y: -26, width: 24, height: 52, rx: 6, fill: INK }, b);
+    el("rect", { x: -142, y: -44, width: 44, height: 88, rx: 10, fill: OR }, b);
+    mega(st, 540, 925, "Dreaming", 168, "#FBF6EE"); mega(st, 540, 1085, `<tspan fill="${OR}">drains</tspan> you.`, 168, "#FBF6EE");
+    marker(st, 540, 1195, "unless you add step 2 &#8594;", 76, OR); },
   () => { kicker("THE RESEARCH");
     lines(st, "big", 540, 290, ["Only the happy ending?", "Your body relaxes."], 96, "font-size:76px");
     study(450, "New York University, 2011", ["Positive fantasies about idealized", "futures sap energy"], "KAPPES &amp; OETTINGEN · J. EXP. SOCIAL PSYCHOLOGY 47(4)", "doi.org/10.1016/j.jesp.2011.02.003", 370);
@@ -158,11 +173,13 @@ doc: [
 ],
 // ================= 3. The fresh start effect (reel: sample-fresh-start) =================
 fresh: [
-  () => { kicker("EVER NOTICED THIS?");
-    lines(st, "big", 540, 330, ["Why starting feels", `easier on a <tspan fill="${OR}">Monday</tspan>`, "or a 1st."], 100, "font-size:80px"); scrib(st, 560, 830, 450);
-    const g = G(540, 800); [["MON", -260], ["1st", 0], ["JAN 1", 260]].forEach(([s, x], i) => { el("rect", { x: x - 105, y: -120, width: 210, height: 230, rx: 16, fill: PAPER, stroke: OR, "stroke-width": 6 }, g);
-      el("rect", { x: x - 105, y: -120, width: 210, height: 56, rx: 14, fill: OR }, g); T(g, "big", x, 40, s, "font-size:" + (s.length > 3 ? 56 : 66) + "px"); });
-    T(st, "h2", 540, 1130, "It has a name. Swipe →", "font-size:46px;fill:" + OR); },
+  () => { poster("#FBF6EE");   // COVER
+    mega(st, 540, 270, "Why Mondays", 128, INK); mega(st, 540, 405, `<tspan fill="${OR}">actually</tspan> work.`, 128, INK);
+    const c = G(540, 0); el("rect", { x: -270, y: 520, width: 540, height: 540, rx: 28, fill: "#fff", stroke: INK, "stroke-width": 10 }, c);
+    el("path", { d: "M -270 548 Q -270 520 -242 520 H 242 Q 270 520 270 548 V 660 H -270 Z", fill: OR, stroke: INK, "stroke-width": 10 }, c);
+    [-150, 150].forEach(x => el("rect", { x: x - 16, y: 480, width: 32, height: 90, rx: 16, fill: INK }, c));
+    mega(c, 0, 632, "DAY 1", 60, "#fff"); T(c, "", 0, 960, "MON", "font:900 215px IT;fill:#111128;letter-spacing:-.05em");
+    marker(st, 540, 1190, "and the catch nobody tells you &#8594;", 72, OR); },
   () => { kicker("THE RESEARCH");
     lines(st, "big", 540, 290, [`Searches for "diet"`, `jump <tspan fill="${OR}">82%</tspan> on Jan 1.`], 100, "font-size:80px");
     study(470, "Wharton, 2014", ["The fresh start effect: temporal", "landmarks motivate aspirational behavior"], "DAI, MILKMAN &amp; RIIS · MANAGEMENT SCIENCE 60(10)", "doi.org/10.1287/mnsc.2014.1901", 370);
@@ -202,7 +219,8 @@ fresh: [
 
 const S = CARS[CAR]; window.N = S.length; S[P - 1]();
 // page counter + brand mark + swipe hint (UI layer, unfiltered for crisp small text)
-T(ui, "pg", 990, 100, `${P} / ${S.length}`, "", "end"); T(ui, "mark", 90, 1290, 'dmyor<tspan fill="#f17501">.</tspan>', "", "start");
-if (P < S.length) T(ui, "pg", 990, 1290, "SWIPE →", "fill:#f17501", "end");
+const uc = UIC || { t: "#9a96a8", a: "#f17501" };
+T(ui, "pg", 990, 100, `${P} / ${S.length}`, "fill:" + uc.t, "end"); T(ui, "mark", 90, 1290, `dmyor<tspan fill="${uc.a}">.</tspan>`, "fill:" + uc.t, "start");
+if (P < S.length) T(ui, "pg", 990, 1290, "SWIPE →", "fill:" + uc.a, "end");
 ready();
 </script></body></html>
